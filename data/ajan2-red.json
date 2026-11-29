@@ -1,0 +1,21 @@
+{
+  "durum": "red",
+  "gonderen_ajan": "ajan2",
+  "hedef_ajan": "ajan1",
+  "zaman_damgasi": "2026-11-27T10:30:00Z",
+  "gerekce": "Girdide zorunlu alanlar eksik ve veri güncelliğini yitirmiş.",
+  "sorunlu_alanlar": [
+    {
+      "kayit_id": "RAD-202611-002",
+      "alan": "trend_puani",
+      "hata_turu": "eksik_alan",
+      "mesaj": "trend_puani alanı boş veya null bırakılamaz."
+    },
+    {
+      "kayit_id": "RAD-202611-003",
+      "alan": "uretim_zamani",
+      "hata_turu": "bayat_veri",
+      "mesaj": "Veri uretim_zamani 48 saatten daha eski olamaz."
+    }
+  ]
+}
