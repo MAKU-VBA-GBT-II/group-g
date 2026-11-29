@@ -1,0 +1,32 @@
+{
+  "aktif_arac": "mock",
+  "araclar": {
+    "vibe": {
+      "tanim": "Mistral Vibe ACP (Yerleşik)",
+      "komut": "vibe-acp",
+      "args": []
+    },
+    "claude": {
+      "tanim": "Claude Code ACP Adaptörü (npm)",
+      "komut": "npx",
+      "args": ["-y", "@agentclientprotocol/claude-agent-acp"]
+    },
+    "codex": {
+      "tanim": "Codex (ChatGPT) ACP Adaptörü (npm)",
+      "komut": "npx",
+      "args": ["-y", "@agentclientprotocol/codex-acp"]
+    },
+    "mock": {
+      "tanim": "Yerel Test ve Demo Zed ACP Ajanı",
+      "komut": "python",
+      "args": ["src/acp_mock_ajan.py"]
+    }
+  },
+  "izin_politikasi": {
+    "varsayilan_karar": "sor",
+    "otomatik_onaylanan_araclar": ["fs/readFile"],
+    "onay_istenen_araclar": ["terminal/runCommand", "fs/writeFile"]
+  },
+  "log_dizini": "logs",
+  "oturum_log_dosyasi": "logs/session.jsonl"
+}
