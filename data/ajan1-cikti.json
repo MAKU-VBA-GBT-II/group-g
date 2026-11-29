@@ -2,18 +2,18 @@
   "durum": "onay",
   "gonderen_ajan": "ajan1",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-11-29T12:15:54Z",
+  "zaman_damgasi": "2026-11-29T12:37:38Z",
   "kategori": "Moda",
   "toplam_kayit": 4,
   "veriler": [
     {
       "reklam_id": "RAD-202611-001",
       "kaynak": "Google Trends",
-      "uretim_zamani": "2026-11-29T12:15:46Z",
+      "uretim_zamani": "2026-11-29T12:37:30Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Google Trends TR (Alisveris): samsung galaxy s25",
-      "reklam_metni": "Türkiye genelinde son 24 saatte 500+ arama hacmi ve %900 artış oranıyla öne çıkan canlı trend terimi.",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 1 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi.",
       "reklam_formati": "Metin",
       "trend_kelime": "samsung-galaxy-s25",
       "trend_puani": 58,
@@ -22,7 +22,7 @@
     {
       "reklam_id": "RAD-202611-002",
       "kaynak": "Google Trends",
-      "uretim_zamani": "2026-11-29T12:15:46Z",
+      "uretim_zamani": "2026-11-29T12:37:30Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Google Trends TR (Alisveris): maps",
@@ -35,7 +35,7 @@
     {
       "reklam_id": "RAD-202611-003",
       "kaynak": "Google Trends",
-      "uretim_zamani": "2026-11-29T12:15:54Z",
+      "uretim_zamani": "2026-11-29T12:37:38Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Google Trends TR (Genel): gaziantep fk - amed",
@@ -48,7 +48,7 @@
     {
       "reklam_id": "RAD-202611-004",
       "kaynak": "Google Trends",
-      "uretim_zamani": "2026-11-29T12:15:54Z",
+      "uretim_zamani": "2026-11-29T12:37:38Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Google Trends TR (Genel): real madrid - alavés",
