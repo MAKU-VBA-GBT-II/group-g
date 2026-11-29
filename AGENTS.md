@@ -19,10 +19,23 @@ Bu dosya, PrimeBee ekibinin skill envanteridir: hangi skill nerede, kime ait ve 
 | **Özge Nur Doğu** | BE | **FE (Frontend / Görselleştirici)** | Grafik taslakları, 3'lü görselleştirme seti (zaman serisi, kırılım, dağılım) |
 | **Ceren Doğrul** | Junior | **Junior (Kontrol & Ön İnceleme)** | Şema kontrolü, simülasyon parametre denemeleri, test ön incelemesi |
 
+## Görev 3 Rol Dağılımı — Çok Ajanlı Şirket Programı (Duyuru 10–11)
+
+| Üye | Yeni Görev Rolü | ACP Aracı / Abonelik | Sorumluluk Alanı |
+|---|---|---|---|
+| **Dilara Başer** | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Antigravity / Zed ACP) | ACP alt süreç bağlantısı, izin/ilerleme yönetimi, oturum logları, sprint koordinasyonu |
+| **Ceren Doğrul** | **Çekirdek ve Arayüz Desteği (Junior)** | Gemini Plus & Claude | Çekirdek log doğrulaması ve arayüz testleri |
+| **Tuana Gürkan** | **Ajan 1 (Web Veri Toplama)** | Gemini Plus (Antigravity ACP) | Tarayıcı tabanlı canlı web verisi toplama, PII temizliği, sözleşmeye uygun JSON teslimi |
+| **Özge Nur Doğu** | **Ajan 2 (Birleştirme & Analiz)** | Claude | Sentetik veriyle birleştirme, NLP metin türetme, TF-IDF benzerlik ve red mekanizması |
+| **Nuri Enes Seyhan** | **Ajan 3 (Denetim & Son Çıktı)** | Gemini | Denetim kuralları, CPA eşik kontrolü, onay/red döngüsü ve nihai çıktı raporu |
+
 ## Skill envanteri
 
 | Skill | Yol | Sahibi (rol) | Ne işe yarar | Nasıl kullanılır |
 |---|---|---|---|---|
+| ajan1-alma | [`skills/ajan1-alma/SKILL.md`](skills/ajan1-alma/SKILL.md) | Tuana Gürkan (Ajan 1) | Google Trends Türkiye üzerinden Playwright ile `robots.txt` ve rate-limit kurallarına uyarak canlı trend verisi toplar (#71). | Ajana: "ajan1-alma skill'ini kullanarak canlı web verisi topla" · Elle: `python src/ajan1_toplayici.py` |
+| ajan1-isleme | [`skills/ajan1-isleme/SKILL.md`](skills/ajan1-isleme/SKILL.md) | Tuana Gürkan (Ajan 1) | Toplanan ham web verisini PII temizliğinden geçirir, formatları ve sentetik referans CPA değerini normalize eder (#71). | Ajana: "ajan1-isleme skill'ini kullanarak web verisini temizle ve normalize et" |
+| ajan1-teslim | [`skills/ajan1-teslim/SKILL.md`](skills/ajan1-teslim/SKILL.md) | Tuana Gürkan (Ajan 1) | Çıktıyı `docs/mesaj-bicimi.md` zarf şemasına göre doğrular ve `data/ajan1-cikti.json` dosyasına yazar; hatada red zarfı döner (#71). | Ajana: "ajan1-teslim skill'ini kullanarak Ajan 1 çıktısını doğrula ve teslim et" |
 | pm-rapor | [`skills/pm-rapor/SKILL.md`](skills/pm-rapor/SKILL.md) | Dilara Başer (PM) | Haftalık sprint raporunu (`reports/report-wXX.md`) GitHub'daki Issue, yorum, PR ve commit izlerinden derler. | Ajana: "pm-rapor skill'ini kullanarak sprint raporu yaz" |
 | dq-sozluk | [`skills/dq-sozluk/SKILL.md`](skills/dq-sozluk/SKILL.md) | Tuana Gürkan (DQ, Görev 2) | Görev 2 veri sözlüğünü (`docs/veri-sozlugu.md`) üretir: alanlar, tipler, kurallar, parametreler ve 5 metrik formülü (#40). | Ajana: "dq-sozluk skill'ini kullanarak docs/veri-sozlugu.md yaz" |
 | be-simulasyon | [`skills/be-simulasyon/SKILL.md`](skills/be-simulasyon/SKILL.md) | Nuri Enes Seyhan (BE, Görev 2) | Görev 2 kampanya verisini (`data/`) şemaya birebir, parametreli ve sabit tohumlu simülasyonla üretir (#41). | Ajana: "be-simulasyon skill'ini kullanarak kampanya verisi üret" · Elle: `python src/simulasyon.py` |

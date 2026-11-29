@@ -1,0 +1,62 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan1",
+  "hedef_ajan": "ajan2",
+  "zaman_damgasi": "2026-11-29T12:15:54Z",
+  "kategori": "Moda",
+  "toplam_kayit": 4,
+  "veriler": [
+    {
+      "reklam_id": "RAD-202611-001",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-11-29T12:15:46Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Alisveris): samsung galaxy s25",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 500+ arama hacmi ve %900 artış oranıyla öne çıkan canlı trend terimi.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "samsung-galaxy-s25",
+      "trend_puani": 58,
+      "tahmini_rakip_cpa_tl": 74.31
+    },
+    {
+      "reklam_id": "RAD-202611-002",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-11-29T12:15:46Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Alisveris): maps",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 100+ arama hacmi ve %75 artış oranıyla öne çıkan canlı trend terimi.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "maps",
+      "trend_puani": 49,
+      "tahmini_rakip_cpa_tl": 74.31
+    },
+    {
+      "reklam_id": "RAD-202611-003",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-11-29T12:15:54Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Genel): gaziantep fk - amed",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 500 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: gaziantep fk - amed sportif faaliyetler puan durumları, gaziantep fk.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "gaziantep-fk-amed",
+      "trend_puani": 95,
+      "tahmini_rakip_cpa_tl": 74.31
+    },
+    {
+      "reklam_id": "RAD-202611-004",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-11-29T12:15:54Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Genel): real madrid - alavés",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 200 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: real madrid, real madrid vs alavés.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "real-madrid-alaves",
+      "trend_puani": 87,
+      "tahmini_rakip_cpa_tl": 74.31
+    }
+  ]
+}
