@@ -33,6 +33,7 @@ Bu dosya, PrimeBee ekibinin skill envanteridir: hangi skill nerede, kime ait ve 
 
 | Skill | Yol | Sahibi (rol) | Ne işe yarar | Nasıl kullanılır |
 |---|---|---|---|---|
+| cekirdek-acp | [`skills/cekirdek-acp/SKILL.md`](skills/cekirdek-acp/SKILL.md) | Dilara Başer (Çekirdek & PM) | `config.json` ile Zed ACP alt süreç bağlantısı kurar, terminal/araç izinlerini yönetir ve oturum logu tutar (#70). | Ajana: "cekirdek-acp skill'ini kullanarak ACP bağlantısını ve oturumu yönet" · Elle: `python src/cekirdek.py` |
 | ajan1-alma | [`skills/ajan1-alma/SKILL.md`](skills/ajan1-alma/SKILL.md) | Tuana Gürkan (Ajan 1) | Google Trends Türkiye üzerinden Playwright ile `robots.txt` ve rate-limit kurallarına uyarak canlı trend verisi toplar (#71). | Ajana: "ajan1-alma skill'ini kullanarak canlı web verisi topla" · Elle: `python src/ajan1_toplayici.py` |
 | ajan1-isleme | [`skills/ajan1-isleme/SKILL.md`](skills/ajan1-isleme/SKILL.md) | Tuana Gürkan (Ajan 1) | Toplanan ham web verisini PII temizliğinden geçirir, formatları ve sentetik referans CPA değerini normalize eder (#71). | Ajana: "ajan1-isleme skill'ini kullanarak web verisini temizle ve normalize et" |
 | ajan1-teslim | [`skills/ajan1-teslim/SKILL.md`](skills/ajan1-teslim/SKILL.md) | Tuana Gürkan (Ajan 1) | Çıktıyı `docs/mesaj-bicimi.md` zarf şemasına göre doğrular ve `data/ajan1-cikti.json` dosyasına yazar; hatada red zarfı döner (#71). | Ajana: "ajan1-teslim skill'ini kullanarak Ajan 1 çıktısını doğrula ve teslim et" |
