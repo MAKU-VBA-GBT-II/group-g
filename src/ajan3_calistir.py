@@ -1,0 +1,53 @@
+"""Ajan 3: Ajan 2 çıktısını alır, denetler, işler ve onay/red zarfı teslim eder."""
+import argparse
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ajan3_dogrula as alma
+import ajan3_isle as isleme
+import ajan3_teslim as teslim
+
+KOK = Path(__file__).resolve().parent.parent
+
+
+def main():
+    parser = argparse.ArgumentParser(description="Ajan 3: CPA denetimi ve nihai onay/red çıktısı")
+    parser.add_argument("--girdi", type=Path, default=KOK / "data" / "ajan2-uretilen.json")
+    parser.add_argument("--cikti", type=Path, default=KOK / "data" / "ajan3-onay.json")
+    parser.add_argument("--red-cikti", type=Path, default=KOK / "data" / "ajan3-red.json")
+    parser.add_argument("--simdi", default=None, help="Test için sabit UTC zaman (YYYY-MM-DDTHH:MM:SSZ)")
+    args = parser.parse_args()
+
+    if not args.girdi.exists():
+        sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")
+    try:
+        mesaj = json.loads(args.girdi.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as hata:
+        mesaj = None
+        sorunlar = [{"kayit_id": "-", "alan": "mesaj", "hata_turu": "zarf_hatasi", "mesaj": f"Geçerli JSON değil: {hata}"}]
+
+    simdi = alma.zaman_oku(args.simdi) if args.simdi else datetime.now(timezone.utc).replace(microsecond=0)
+    if mesaj is not None:
+        sorunlar = alma.dogrula(mesaj, simdi)
+    if sorunlar:
+        red = alma.red_zarfi(sorunlar, simdi)
+        args.red_cikti.parent.mkdir(parents=True, exist_ok=True)
+        teslim.json_yaz(red, args.red_cikti)
+        print(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
+        return
+
+    sonuc = isleme.denetle(mesaj, simdi)
+    hedef = args.red_cikti if sonuc["durum"] == "red" else args.cikti
+    hedef.parent.mkdir(parents=True, exist_ok=True)
+    teslim.json_yaz(sonuc, hedef)
+    if sonuc["durum"] == "red":
+        print(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} kampanya) -> {hedef}")
+    else:
+        print(f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} kampanya nihai rapora dahil -> {hedef}")
+
+
+if __name__ == "__main__":
+    main()

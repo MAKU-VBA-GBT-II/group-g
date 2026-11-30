@@ -1,0 +1,28 @@
+---
+name: ajan3-teslim
+description: Ajan 3 nihai onay raporunu veya docs/mesaj-bicimi.md §4 biçimindeki red zarfını UTF-8 JSON olarak teslim eder.
+---
+
+# Ajan 3 - Teslim
+
+## Amaç
+Denetim sonucunu iki ondalık hassasiyetli, UTF-8 ve doğrulanabilir JSON dosyaları olarak repoya teslim eder.
+
+## Çıktılar
+- Onay: `data/ajan3-onay.json`
+- Red: `data/ajan3-red.json`
+
+## Çalıştırma
+```bash
+python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --simdi 2026-11-30T23:45:00Z
+python src/ajan3_calistir.py --girdi data/ornek-ajan2.json --simdi 2026-11-30T23:45:00Z
+```
+
+## Teslim Kuralları
+- JSON geçerli ve okunabilir olmalıdır.
+- TL ve benzerlik alanları metinler/dosyalar üzerinde 2 ondalık basamak içerir.
+- Red zarfı `durum`, `gonderen_ajan=ajan3`, `hedef_ajan=ajan2`, `zaman_damgasi`, `gerekce` ve `sorunlu_alanlar` alanlarını eksiksiz taşır.
+- Gerçek kişi veya PII eklenmez.
+
+## Örnek Girdi/Çıktı
+Girdi `CMP-OPT-03` için 123.46/80.00 değerini taşırsa çıktı `durum:red` ve `hata_turu:esik_asimi` döner.
