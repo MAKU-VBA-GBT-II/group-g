@@ -12,6 +12,12 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 
+if sys.platform == "win32":
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()

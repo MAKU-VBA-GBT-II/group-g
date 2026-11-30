@@ -24,6 +24,16 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def _guvenli_yazdir(metin: str, **kwargs) -> None:
+    """Windows CP1254 veya farklı terminal kodlamalarında UnicodeEncodeError vermeden yazdırır."""
+    try:
+        print(metin, **kwargs)
+    except UnicodeEncodeError:
+        kodlama = sys.stdout.encoding or "ascii"
+        guvenli = metin.encode(kodlama, errors="replace").decode(kodlama)
+        print(guvenli, **kwargs)
+
+
 class CekirdekACP:
     def __init__(
         self,
@@ -102,14 +112,21 @@ class CekirdekACP:
         print(f"\n[Çekirdek] ACP Aracı Başlatılıyor: {arac_bilgi.get('tanim', self.arac_adi)}")
         print(f"[Çekirdek] Çalıştırılan Komut: {' '.join(komut)}")
 
+        alt_env = dict(os.environ)
+        alt_env["PYTHONIOENCODING"] = "utf-8"
+        alt_env["PYTHONUTF8"] = "1"
+
         self.proc = subprocess.Popen(
             komut,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             bufsize=1,
             cwd=str(self.config_path.parent),
+            env=alt_env,
         )
 
         self.log_yaz("process_started", {
@@ -264,9 +281,9 @@ class CekirdekACP:
                 update = mesaj.get("params", {}).get("update", {})
                 u_type = update.get("type")
                 if u_type == "progress":
-                    print(f"  ⚡ [Canlı İlerleme] {update.get('message')}")
+                    _guvenli_yazdir(f"  * [Canlı İlerleme] {update.get('message')}")
                 elif u_type == "tool_result":
-                    print(f"  ✓ [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}")
+                    _guvenli_yazdir(f"  + [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}")
                 self.log_yaz("session_update", update)
 
             # 3. Prompt'un nihai yanıtı geldiyse:
