@@ -52,7 +52,7 @@ Grubumuzdaki 5 üyenin görev dağılımı ve kullanacakları yerel yapay zekâ 
 
 | Ad Soyad | GitHub Kullanıcı Adı | Yeni Görev Rolü | Yapay Zekâ Aboneliği | Rol Sorumluluğu |
 |---|---|---|---|---|
-| **Dilara BAŞER** | `@baserdilara94-ui` | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Google Antigravity İstemcisi) | ACP bağlantısı, ajanları çalıştırma/mesaj taşıma, ayar ve ilerleme ekranı, oturum logları |
+| **Dilara BAŞER** | `@baserdilara94-ui` | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Google Antigravity CLI — `agy acp`) | ACP bağlantısı, ajanları çalıştırma/mesaj taşıma, ayar ve ilerleme ekranı, oturum logları |
 | **Ceren DOĞRUL** | `@cerendogrul120-byte` | **Çekirdek ve Arayüz Desteği (Junior)** | Gemini Plus & Claude (Ücretsiz) | Çekirdek log mekanizması, oturum kayıtlarının doğrulanması ve arayüz testleri |
 | **Tuana GÜRKAN** | `@tuanagurkan77` | **Ajan 1** | Gemini Plus | Web verisi alma skill'i, Playwright/tarayıcı otomasyonu, veri doğrulama ve teslim skill'i |
 | **Özge Nur DOĞU** | `@Ozge-nur` | **Ajan 2** | Claude (Ücretsiz) | Şirket sentetik verisi birleştirme, metin üretme ve benzerlik hesaplama skill'i |

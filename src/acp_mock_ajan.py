@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
-"""Zed ACP (Agent Client Protocol) Uyumlu Test ve Demo Ajanı.
+"""Zed ACP (Agent Client Protocol) v1 Uyumlu Yerel Test ve Demo Ajanı.
 
-Bu betik, agentclientprotocol.com standardına uygun olarak stdin/stdout
-üzerinden JSON-RPC 2.0 mesajlaşması yürütür. Çekirdek'in ACP alt süreç
-bağlantısını, izin mekanizmasını ve araç çalıştırma loglarını yerel olarak
-test etmek için kullanılır.
+Bu betik, agentclientprotocol.com v1 standardına uygun olarak stdin/stdout
+üzerinden JSON-RPC 2.0 mesajlaşması yürütür:
+- initialize (protocolVersion: 1)
+- session/new
+- session/prompt
+- session/request_permission (options + outcome.optionId)
+- session/update (tool_call, tool_call_update, agent_message_chunk)
 """
 
 import json
@@ -51,22 +54,18 @@ def run_acp_agent() -> None:
                 "jsonrpc": "2.0",
                 "id": req_id,
                 "result": {
-                    "protocolVersion": "2024-11-05",
+                    "protocolVersion": 1,
                     "agentInfo": {
                         "name": "PrimeBee-ZedACP-TestAgent",
-                        "version": "1.0.0",
-                        "description": "Zed ACP standart test ve demo ajan adaptörü",
+                        "title": "PrimeBee Zed ACP v1 Test Ajanı",
+                        "version": "1.1.0",
                     },
-                    "capabilities": {
-                        "tools": ["terminal/runCommand", "fs/readFile", "fs/writeFile"],
-                        "streaming": True,
+                    "agentCapabilities": {
+                        "loadSession": False,
                     },
                 },
             }
             send_message(res)
-
-        elif method == "initialized":
-            pass
 
         elif method == "session/new":
             session_id = "sess-primebee-001"
@@ -75,33 +74,57 @@ def run_acp_agent() -> None:
                 "id": req_id,
                 "result": {
                     "sessionId": session_id,
-                    "cwd": params.get("cwd", "."),
                 },
             }
             send_message(res)
 
         elif method == "session/prompt":
-            # Görev alındı: Bilgisayar aracı çalıştırma gerektiren senaryo
             perm_counter += 1
             perm_req_id = f"perm-{perm_counter}"
-            cmd = "python src/simulasyon.py --kampanya_sayisi 5 --tohum 42"
+            tool_call_id = f"call-{perm_counter}"
+            cmd = f'"{sys.executable}" src/simulasyon.py --kampanya_sayisi 5 --tohum 42'
 
-            # 1. Çekirdek'ten izin iste (session/requestPermission)
+            # 1. Araç çağrısını bildir (session/update: tool_call)
+            send_message({
+                "jsonrpc": "2.0",
+                "method": "session/update",
+                "params": {
+                    "sessionId": session_id,
+                    "update": {
+                        "sessionUpdate": "tool_call",
+                        "toolCallId": tool_call_id,
+                        "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                        "kind": "execute",
+                        "status": "pending",
+                        "rawInput": {"command": cmd},
+                    },
+                },
+            })
+
+            # 2. Çekirdek'ten resmi Zed ACP izin isteği (session/request_permission)
             perm_request = {
                 "jsonrpc": "2.0",
                 "id": perm_req_id,
-                "method": "session/requestPermission",
+                "method": "session/request_permission",
                 "params": {
                     "sessionId": session_id,
-                    "tool": "terminal/runCommand",
-                    "description": "PrimeBee kampanya simülasyonunu çalıştırma izni",
-                    "params": {"command": cmd},
+                    "toolCall": {
+                        "toolCallId": tool_call_id,
+                        "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                        "kind": "execute",
+                        "status": "pending",
+                        "rawInput": {"command": cmd},
+                    },
+                    "options": [
+                        {"optionId": "allow_once", "name": "Bir kez izin ver", "kind": "allow_once"},
+                        {"optionId": "reject_once", "name": "Reddet", "kind": "reject_once"},
+                    ],
                 },
             }
             send_message(perm_request)
 
-            # 2. İstemcinin cevabını bekle
-            decision = "deny"
+            # 3. İstemcinin kararını bekle
+            izin_verildi = False
             for perm_line in sys.stdin:
                 perm_line = perm_line.strip()
                 if not perm_line:
@@ -109,74 +132,102 @@ def run_acp_agent() -> None:
                 try:
                     perm_resp = json.loads(perm_line)
                     if perm_resp.get("id") == perm_req_id:
-                        decision = perm_resp.get("result", {}).get("decision", "deny")
+                        result = perm_resp.get("result", {})
+                        outcome = result.get("outcome", {})
+                        if outcome.get("outcome") == "selected" and outcome.get("optionId") == "allow_once":
+                            izin_verildi = True
+                        elif result.get("decision") == "allow":
+                            izin_verildi = True
                         break
                 except json.JSONDecodeError:
                     continue
 
-            # 3. İzin sonucuna göre işlemi yürüt
-            if decision == "allow":
-                # Canlı ilerleme bildirimi gönder (session/update)
+            # 4. İzin sonucuna göre işlemi yürüt
+            if izin_verildi:
                 send_message({
                     "jsonrpc": "2.0",
                     "method": "session/update",
                     "params": {
                         "sessionId": session_id,
                         "update": {
-                            "type": "progress",
-                            "message": f"İzin verildi. Komut çalıştırılıyor: {cmd}",
-                            "timestamp": utc_now(),
+                            "sessionUpdate": "tool_call_update",
+                            "toolCallId": tool_call_id,
+                            "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                            "status": "in_progress",
                         },
                     },
                 })
 
-                # Komutu gerçekten çalıştır
                 try:
                     run_res = subprocess.run(
                         cmd,
                         shell=True,
                         capture_output=True,
                         text=True,
+                        encoding="utf-8",
+                        errors="replace",
                         timeout=30,
                     )
                     cmd_success = run_res.returncode == 0
                     cmd_stdout = run_res.stdout.strip()
-                except Exception as e:
+                except Exception as exc:
                     cmd_success = False
-                    cmd_stdout = str(e)
+                    cmd_stdout = str(exc)
 
-                # Sonuç bildirimi
                 send_message({
                     "jsonrpc": "2.0",
                     "method": "session/update",
                     "params": {
                         "sessionId": session_id,
                         "update": {
-                            "type": "tool_result",
-                            "tool": "terminal/runCommand",
-                            "success": cmd_success,
-                            "stdout_preview": cmd_stdout[:200] if cmd_stdout else "",
-                            "timestamp": utc_now(),
+                            "sessionUpdate": "tool_call_update",
+                            "toolCallId": tool_call_id,
+                            "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                            "status": "completed" if cmd_success else "failed",
+                            "rawOutput": {"stdout": cmd_stdout[:200], "timestamp": utc_now()},
+                        },
+                    },
+                })
+
+                ozet = (
+                    "PrimeBee kampanya simülasyonu başarıyla çalıştırıldı (5 kampanya üretildi). "
+                    f"Çıktı: {cmd_stdout[:150]}"
+                )
+                send_message({
+                    "jsonrpc": "2.0",
+                    "method": "session/update",
+                    "params": {
+                        "sessionId": session_id,
+                        "update": {
+                            "sessionUpdate": "agent_message_chunk",
+                            "content": {"type": "text", "text": ozet},
                         },
                     },
                 })
 
                 prompt_result = {
-                    "status": "completed",
+                    "stopReason": "end_turn",
                     "command_executed": cmd,
                     "success": cmd_success,
-                    "summary": (
-                        "PrimeBee kampanya simülasyonu başarıyla çalıştırıldı (5 kampanya üretildi). "
-                        "Veri bütünlüğü doğrulandı."
-                    ),
                 }
             else:
+                send_message({
+                    "jsonrpc": "2.0",
+                    "method": "session/update",
+                    "params": {
+                        "sessionId": session_id,
+                        "update": {
+                            "sessionUpdate": "tool_call_update",
+                            "toolCallId": tool_call_id,
+                            "status": "failed",
+                        },
+                    },
+                })
                 prompt_result = {
-                    "status": "rejected",
+                    "stopReason": "refusal",
                     "reason": "Kullanıcı veya izin politikası araç çalıştırma isteğini reddetti.",
                 }
 
-            # 4. Nihai prompt cevabını dön
             send_message({
                 "jsonrpc": "2.0",
                 "id": req_id,

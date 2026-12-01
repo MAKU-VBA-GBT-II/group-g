@@ -1,18 +1,19 @@
-"""PrimeBee Çekirdek — Zed ACP İstemcisi ve İzin Yönetimi Birim Testleri.
+"""PrimeBee Çekirdek — Zed ACP v1 İstemcisi ve İzin Yönetimi Birim Testleri.
 
 Depo kökünden çalıştırma:
-    python -m unittest tests/test_cekirdek.py
+    python -m unittest tests/test_cekirdek.py -v
 """
 
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "src"))
 
-from cekirdek import CekirdekACP  # noqa: E402
+from cekirdek import ACP_PROTOCOL_VERSION, CekirdekACP, _secenek_sec  # noqa: E402
 
 
 class TestCekirdekACP(unittest.TestCase):
@@ -23,6 +24,8 @@ class TestCekirdekACP(unittest.TestCase):
     def test_config_yukleme_ve_alanlar(self) -> None:
         cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
         self.assertIn("araclar", cekirdek.config)
+        self.assertIn("antigravity", cekirdek.config["araclar"])
+        self.assertIn("gemini", cekirdek.config["araclar"])
         self.assertIn("vibe", cekirdek.config["araclar"])
         self.assertIn("claude", cekirdek.config["araclar"])
         self.assertIn("codex", cekirdek.config["araclar"])
@@ -49,45 +52,68 @@ class TestCekirdekACP(unittest.TestCase):
             arac_adi="mock",
             otomatik_onay=False,
         )
-        # config.json içinde "fs/readFile" otomatik onaylananlar listesinde
-        karar = cekirdek.izin_karari_ver("fs/readFile", {"path": "README.md"}, "Dosya okuma")
+        karar = cekirdek.izin_karari_ver("fs/read_text_file", {"path": "README.md"}, "Dosya okuma", tool_kind="read")
         self.assertEqual(karar, "allow")
 
-    def test_uctan_uca_acp_calismasi_ve_log(self) -> None:
-        cekirdek = CekirdekACP(
-            config_path=self.config_path,
-            arac_adi="mock",
-            otomatik_onay=True,
+    def test_secenek_sec_zed_acp_v1_formati(self) -> None:
+        secenekler = [
+            {"optionId": "allow_once", "name": "İzin ver", "kind": "allow_once"},
+            {"optionId": "reject_once", "name": "Reddet", "kind": "reject_once"},
+        ]
+        self.assertEqual(
+            _secenek_sec(secenekler, "allow"),
+            {"outcome": "selected", "optionId": "allow_once"},
         )
-        try:
-            cekirdek.ajani_baslat()
-            init_res = cekirdek.acp_el_sikisma()
-            self.assertEqual(init_res.get("protocolVersion"), "2024-11-05")
+        self.assertEqual(
+            _secenek_sec(secenekler, "deny"),
+            {"outcome": "selected", "optionId": "reject_once"},
+        )
 
-            sess_id = cekirdek.oturum_olustur()
-            self.assertTrue(sess_id.startswith("sess-"))
+    def test_guvenli_yol_coz_dis_erisimi_engeller(self) -> None:
+        cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
+        with self.assertRaises(PermissionError):
+            cekirdek._guvenli_yol_coz("../../dis_dosya.txt")
 
-            sonuc = cekirdek.gorev_calistir(
-                "Lütfen PrimeBee kampanya simülasyonunu (src/simulasyon.py) çalıştırıp çıktı durumunu özetle."
+    def test_uctan_uca_acp_calismasi_ve_log(self) -> None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "test-session.jsonl"
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                log_dosyasi=log_yolu,
             )
-            self.assertEqual(sonuc.get("status"), "completed")
-            self.assertTrue(sonuc.get("success"))
-        finally:
-            cekirdek.kapat()
+            try:
+                cekirdek.ajani_baslat()
+                init_res = cekirdek.acp_el_sikisma()
+                self.assertEqual(init_res.get("protocolVersion"), ACP_PROTOCOL_VERSION)
 
-        # Log dosyasını doğrula
-        self.assertTrue(cekirdek.log_dosyasi.exists())
-        with open(cekirdek.log_dosyasi, "r", encoding="utf-8") as f:
-            lines = [json.loads(line) for line in f if line.strip()]
+                sess_id = cekirdek.oturum_olustur()
+                self.assertTrue(sess_id.startswith("sess-"))
 
-        events = [kayit["event"] for kayit in lines]
-        self.assertIn("process_started", events)
-        self.assertIn("initialize_request", events)
-        self.assertIn("initialize_response", events)
-        self.assertIn("session_created", events)
-        self.assertIn("permission_requested", events)
-        self.assertIn("permission_decision", events)
-        self.assertIn("session_completed", events)
+                sonuc = cekirdek.gorev_calistir(
+                    "Lütfen PrimeBee kampanya simülasyonunu (src/simulasyon.py) çalıştırıp çıktı durumunu özetle."
+                )
+                self.assertEqual(sonuc.get("status"), "completed")
+                self.assertEqual(sonuc.get("stopReason"), "end_turn")
+                self.assertTrue(sonuc.get("success"))
+                self.assertIn("PrimeBee kampanya simülasyonu", sonuc.get("summary", ""))
+            finally:
+                cekirdek.kapat()
+
+            self.assertTrue(log_yolu.exists())
+            with open(log_yolu, "r", encoding="utf-8") as f:
+                lines = [json.loads(line) for line in f if line.strip()]
+
+            events = [kayit["event"] for kayit in lines]
+            self.assertIn("process_started", events)
+            self.assertIn("initialize_request", events)
+            self.assertIn("initialize_response", events)
+            self.assertIn("session_created", events)
+            self.assertIn("permission_requested", events)
+            self.assertIn("permission_decision", events)
+            self.assertIn("session_update", events)
+            self.assertIn("session_completed", events)
 
 
 if __name__ == "__main__":

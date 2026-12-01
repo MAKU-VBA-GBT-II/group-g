@@ -1,6 +1,11 @@
 {
-  "aktif_arac": "mock",
+  "aktif_arac": "antigravity",
   "araclar": {
+    "antigravity": {
+      "tanim": "Google Antigravity CLI (Zed ACP)",
+      "komut": "agy",
+      "args": ["acp"]
+    },
     "vibe": {
       "tanim": "Mistral Vibe ACP (Yerleşik)",
       "komut": "vibe-acp",
@@ -16,6 +21,11 @@
       "komut": "npx",
       "args": ["-y", "@agentclientprotocol/codex-acp"]
     },
+    "gemini": {
+      "tanim": "Google Gemini CLI (Zed ACP)",
+      "komut": "gemini",
+      "args": ["--acp"]
+    },
     "mock": {
       "tanim": "Yerel Test ve Demo Zed ACP Ajanı",
       "komut": "python",
@@ -24,8 +34,18 @@
   },
   "izin_politikasi": {
     "varsayilan_karar": "sor",
-    "otomatik_onaylanan_araclar": ["fs/readFile"],
-    "onay_istenen_araclar": ["terminal/runCommand", "fs/writeFile"]
+    "otomatik_onaylanan_araclar": [
+      "fs/read_text_file",
+      "fs/readFile",
+      "read"
+    ],
+    "onay_istenen_araclar": [
+      "terminal/runCommand",
+      "execute",
+      "edit",
+      "fs/write_text_file",
+      "fs/writeFile"
+    ]
   },
   "log_dizini": "logs",
   "oturum_log_dosyasi": "logs/session.jsonl"
