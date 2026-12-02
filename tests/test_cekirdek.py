@@ -8,6 +8,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parent.parent
@@ -36,6 +37,19 @@ class TestCekirdekACP(unittest.TestCase):
         cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="gecersiz_arac_xyz")
         with self.assertRaises(ValueError):
             cekirdek.ajani_baslat()
+
+    def test_acp_el_sikismasi_desteklenmeyen_protokolu_reddeder(self) -> None:
+        cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
+        cekirdek.proc = mock.MagicMock()
+        cekirdek.proc.stdin = mock.MagicMock()
+        cekirdek.proc.stderr = mock.MagicMock()
+        cekirdek.proc.stdout = mock.MagicMock()
+        cekirdek.proc.stdout.readline.side_effect = [
+            '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":2}}\n',
+        ]
+
+        with self.assertRaisesRegex(RuntimeError, "sürüm uyumsuzluğu"):
+            cekirdek.acp_el_sikisma()
 
     def test_izin_karari_otomatik_onay(self) -> None:
         cekirdek = CekirdekACP(
@@ -73,6 +87,26 @@ class TestCekirdekACP(unittest.TestCase):
         cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
         with self.assertRaises(PermissionError):
             cekirdek._guvenli_yol_coz("../../dis_dosya.txt")
+
+    def test_oturum_logu_mutlak_calisma_dizinini_anonimlestirir(self) -> None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "privacy-session.jsonl"
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=log_yolu,
+            )
+            cekirdek.log_yaz(
+                "privacy_check",
+                {
+                    "windows_path": str(KOK / "data" / "kampanya.csv"),
+                    "posix_path": (KOK / "src" / "cekirdek.py").as_posix(),
+                },
+            )
+
+            log_metni = log_yolu.read_text(encoding="utf-8")
+            self.assertNotIn(str(KOK), log_metni)
+            self.assertIn("<REPO>", log_metni)
 
     def test_uctan_uca_acp_calismasi_ve_log(self) -> None:
         with tempfile.TemporaryDirectory() as gecici_dizin:

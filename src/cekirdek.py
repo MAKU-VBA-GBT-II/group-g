@@ -123,10 +123,29 @@ class CekirdekACP:
             "arac": self.arac_adi,
             "session_id": self.session_id,
             "event": event,
-            "data": data,
+            "data": self._gizlilik_icin_anonimize_et(data),
         }
         with open(self.log_dosyasi, "a", encoding="utf-8") as f:
             f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+
+    def _gizlilik_icin_anonimize_et(self, deger: Any) -> Any:
+        """Çalışma dizinine ait mutlak yolları oturum kayıtlarında gizler."""
+        if isinstance(deger, dict):
+            return {anahtar: self._gizlilik_icin_anonimize_et(alt) for anahtar, alt in deger.items()}
+        if isinstance(deger, list):
+            return [self._gizlilik_icin_anonimize_et(alt) for alt in deger]
+        if not isinstance(deger, str):
+            return deger
+
+        metin = deger
+        kokler = (
+            str(self.calisma_dizini),
+            self.calisma_dizini.as_posix(),
+            self.calisma_dizini.as_uri(),
+        )
+        for kok in sorted(set(kok for kok in kokler if kok), key=len, reverse=True):
+            metin = metin.replace(kok, "<REPO>")
+        return metin
 
     def _sonraki_id(self) -> int:
         self.req_id_counter += 1
@@ -287,6 +306,12 @@ class CekirdekACP:
 
         resp = self._yanit_bekle(init_id)
         result = resp.get("result", {})
+        ajan_protokolu = result.get("protocolVersion")
+        if ajan_protokolu != ACP_PROTOCOL_VERSION:
+            raise RuntimeError(
+                f"Zed ACP sürüm uyumsuzluğu: istemci v{ACP_PROTOCOL_VERSION}, "
+                f"ajan v{ajan_protokolu if ajan_protokolu is not None else 'bilinmiyor'}."
+            )
         self.init_result = result
         self.log_yaz("initialize_response", result)
 
