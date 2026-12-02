@@ -1,22 +1,32 @@
 #!/usr/bin/env python3
-"""PrimeBee Çekirdek — Zed ACP (Agent Client Protocol) İstemcisi ve Yöneticisi.
+"""PrimeBee Çekirdek — Zed ACP (Agent Client Protocol) v1 İstemcisi ve Yöneticisi.
 
-Bu modül, Duyuru 10 ve 11 standartlarına uygun olarak:
-- config.json üzerinden seçilen ACP aracını alt süreç (subprocess) olarak başlatır.
-- stdin/stdout üzerinden JSON-RPC 2.0 protokolüyle iletişim kurar (initialize, session/new, session/prompt).
-- Ajanın izin isteklerini yakalar, izin politikasını veya kullanıcı onayını yönetir.
-- Canlı ilerlemeyi ve araç çalıştırma izlerini terminalde gösterir.
-- Tüm oturum adımlarını ISO 8601 zaman damgalarıyla logs/session.jsonl kütüğüne kaydeder.
+Bu modül, Duyuru 10 ve 11 standartlarına ve resmi Zed ACP spesifikasyonuna
+(https://agentclientprotocol.com) uygun olarak:
+- config.json üzerinden seçilen Zed ACP aracını (gemini --acp, vibe-acp,
+  claude-agent-acp, codex-acp veya mock) alt süreç olarak başlatır.
+- stdin/stdout üzerinden JSON-RPC 2.0 protokolüyle iletişim kurar
+  (initialize -> session/new -> session/prompt).
+- Ajanın izin isteklerini (session/request_permission) ve dosya sistemi
+  çağrılarını (fs/read_text_file, fs/write_text_file) yakalar, izin politikası
+  veya kullanıcı onayı ile yönetir.
+- Ajanın canlı cevabını ve araç çağrısı izlerini (session/update) terminalde
+  gösterir.
+- Tüm oturum adımlarını ISO 8601 UTC zaman damgalarıyla JSONL kütüğüne kaydeder.
 """
 
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
+import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
+
+ACP_PROTOCOL_VERSION = 1
 
 
 def utc_now() -> str:
@@ -24,7 +34,7 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _guvenli_yazdir(metin: str, **kwargs) -> None:
+def _guvenli_yazdir(metin: str, **kwargs: Any) -> None:
     """Windows CP1254 veya farklı terminal kodlamalarında UnicodeEncodeError vermeden yazdırır."""
     try:
         print(metin, **kwargs)
@@ -34,26 +44,70 @@ def _guvenli_yazdir(metin: str, **kwargs) -> None:
         print(guvenli, **kwargs)
 
 
+def _secenek_sec(options: List[Dict[str, Any]], karar: str) -> Dict[str, Any]:
+    """Zed ACP session/request_permission seçeneklerinden karara uygun outcome döner."""
+    if not options:
+        return {"outcome": "cancelled"}
+
+    if karar == "allow":
+        tercih_sirasi = ("allow_once", "allow_always")
+        for kind in tercih_sirasi:
+            for opt in options:
+                if opt.get("kind") == kind and opt.get("optionId"):
+                    return {"outcome": "selected", "optionId": opt["optionId"]}
+        for opt in options:
+            opt_id = str(opt.get("optionId", ""))
+            kind = str(opt.get("kind", ""))
+            if "allow" in kind.lower() or "allow" in opt_id.lower() or "proceed" in opt_id.lower():
+                return {"outcome": "selected", "optionId": opt_id}
+        first_id = options[0].get("optionId")
+        return {"outcome": "selected", "optionId": first_id} if first_id else {"outcome": "cancelled"}
+
+    tercih_sirasi = ("reject_once", "reject_always")
+    for kind in tercih_sirasi:
+        for opt in options:
+            if opt.get("kind") == kind and opt.get("optionId"):
+                return {"outcome": "selected", "optionId": opt["optionId"]}
+    for opt in options:
+        opt_id = str(opt.get("optionId", ""))
+        kind = str(opt.get("kind", ""))
+        if "reject" in kind.lower() or "deny" in opt_id.lower() or "cancel" in opt_id.lower():
+            return {"outcome": "selected", "optionId": opt_id}
+    return {"outcome": "cancelled"}
+
+
 class CekirdekACP:
     def __init__(
         self,
         config_path: Path,
         arac_adi: Optional[str] = None,
         otomatik_onay: bool = False,
+        log_dosyasi: Optional[Path] = None,
     ):
-        self.config_path = config_path
+        self.config_path = Path(config_path)
+        self.calisma_dizini = self.config_path.resolve().parent
         self.config = self._ayarlari_yukle()
-        self.arac_adi = arac_adi or self.config.get("aktif_arac", "mock")
+        self.arac_adi = arac_adi or self.config.get("aktif_arac", "gemini")
         self.otomatik_onay = otomatik_onay
         self.req_id_counter = 0
 
-        # Log yapılandırması
-        log_dizini = Path(self.config.get("log_dizini", "logs"))
-        log_dizini.mkdir(parents=True, exist_ok=True)
-        self.log_dosyasi = Path(self.config.get("oturum_log_dosyasi", log_dizini / "session.jsonl"))
+        if log_dosyasi is not None:
+            self.log_dosyasi = Path(log_dosyasi)
+            self.log_dosyasi.parent.mkdir(parents=True, exist_ok=True)
+        else:
+            log_dizini = Path(self.config.get("log_dizini", "logs"))
+            if not log_dizini.is_absolute():
+                log_dizini = self.calisma_dizini / log_dizini
+            log_dizini.mkdir(parents=True, exist_ok=True)
+            cfg_log = Path(self.config.get("oturum_log_dosyasi", "logs/session.jsonl"))
+            self.log_dosyasi = cfg_log if cfg_log.is_absolute() else (self.calisma_dizini / cfg_log)
+            self.log_dosyasi.parent.mkdir(parents=True, exist_ok=True)
 
         self.proc: Optional[subprocess.Popen] = None
         self.session_id: Optional[str] = None
+        self.init_result: Dict[str, Any] = {}
+        self.stderr_satirlari: List[str] = []
+        self._stderr_thread: Optional[threading.Thread] = None
 
     def _ayarlari_yukle(self) -> Dict[str, Any]:
         """Ayar dosyasını (config.json) okur."""
@@ -63,16 +117,35 @@ class CekirdekACP:
             return json.load(f)
 
     def log_yaz(self, event: str, data: Dict[str, Any]) -> None:
-        """Oturum olayını logs/session.jsonl dosyasına JSONL formatında kaydeder."""
+        """Oturum olayını JSONL formatında kaydeder."""
         kayit = {
             "timestamp": utc_now(),
             "arac": self.arac_adi,
             "session_id": self.session_id,
             "event": event,
-            "data": data,
+            "data": self._gizlilik_icin_anonimize_et(data),
         }
         with open(self.log_dosyasi, "a", encoding="utf-8") as f:
             f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+
+    def _gizlilik_icin_anonimize_et(self, deger: Any) -> Any:
+        """Çalışma dizinine ait mutlak yolları oturum kayıtlarında gizler."""
+        if isinstance(deger, dict):
+            return {anahtar: self._gizlilik_icin_anonimize_et(alt) for anahtar, alt in deger.items()}
+        if isinstance(deger, list):
+            return [self._gizlilik_icin_anonimize_et(alt) for alt in deger]
+        if not isinstance(deger, str):
+            return deger
+
+        metin = deger
+        kokler = (
+            str(self.calisma_dizini),
+            self.calisma_dizini.as_posix(),
+            self.calisma_dizini.as_uri(),
+        )
+        for kok in sorted(set(kok for kok in kokler if kok), key=len, reverse=True):
+            metin = metin.replace(kok, "<REPO>")
+        return metin
 
     def _sonraki_id(self) -> int:
         self.req_id_counter += 1
@@ -87,19 +160,59 @@ class CekirdekACP:
         self.proc.stdin.flush()
 
     def _mesaj_oku(self) -> Optional[Dict[str, Any]]:
-        """Ajanın stdout kanalından tek bir JSON-RPC satırı okur."""
+        """Ajanın stdout kanalından geçerli bir JSON-RPC mesajı okur."""
         if not self.proc or not self.proc.stdout:
             raise RuntimeError("Ajan alt süreci çalışmıyor!")
-        satir = self.proc.stdout.readline()
-        if not satir:
-            return None
-        satir = satir.strip()
-        if not satir:
-            return None
-        return json.loads(satir)
+
+        while True:
+            satir = self.proc.stdout.readline()
+            if not satir:
+                return None
+            temiz = satir.strip()
+            if not temiz:
+                continue
+            try:
+                mesaj = json.loads(temiz)
+            except json.JSONDecodeError:
+                self.log_yaz("stdout_non_json", {"line": temiz[:500]})
+                continue
+            if isinstance(mesaj, dict):
+                return mesaj
+
+    def _stderr_dinle(self) -> None:
+        """Alt sürecin stderr çıktısını deadlock oluşmadan arka planda okur."""
+        if not self.proc or not self.proc.stderr:
+            return
+        try:
+            for satir in self.proc.stderr:
+                temiz = satir.rstrip("\r\n")
+                if temiz:
+                    self.stderr_satirlari.append(temiz)
+                    if len(self.stderr_satirlari) > 200:
+                        self.stderr_satirlari.pop(0)
+        except Exception:
+            pass
+
+    def _komut_coz(self, komut_adi: str) -> str:
+        """Windows/Linux ortamında çalıştırılabilir komut yolunu çözer."""
+        if komut_adi in ("python", "python3"):
+            return sys.executable
+        bulunan = shutil.which(komut_adi)
+        if bulunan:
+            return bulunan
+        if os.name == "nt":
+            for uzanti in (".cmd", ".exe", ".bat"):
+                bulunan = shutil.which(komut_adi + uzanti)
+                if bulunan:
+                    return bulunan
+            if komut_adi == "agy":
+                yerel_agy = Path(os.environ.get("LOCALAPPDATA", "")) / "agy" / "bin" / "agy.exe"
+                if yerel_agy.exists():
+                    return str(yerel_agy)
+        return komut_adi
 
     def ajani_baslat(self) -> None:
-        """Ayar dosyasından seçilen ACP aracını alt süreç olarak başlatır."""
+        """Ayar dosyasından seçilen Zed ACP aracını alt süreç olarak başlatır."""
         araclar = self.config.get("araclar", {})
         if self.arac_adi not in araclar:
             raise ValueError(
@@ -108,49 +221,82 @@ class CekirdekACP:
             )
 
         arac_bilgi = araclar[self.arac_adi]
-        komut = [arac_bilgi["komut"]] + arac_bilgi.get("args", [])
-        print(f"\n[Çekirdek] ACP Aracı Başlatılıyor: {arac_bilgi.get('tanim', self.arac_adi)}")
-        print(f"[Çekirdek] Çalıştırılan Komut: {' '.join(komut)}")
+        ham_komut = [arac_bilgi["komut"]] + list(arac_bilgi.get("args", []))
+        cozulen_komut = [self._komut_coz(arac_bilgi["komut"])] + list(arac_bilgi.get("args", []))
+
+        _guvenli_yazdir(f"\n[Çekirdek] ACP Aracı Başlatılıyor: {arac_bilgi.get('tanim', self.arac_adi)}")
+        _guvenli_yazdir(f"[Çekirdek] Çalıştırılan Komut: {' '.join(ham_komut)}")
 
         alt_env = dict(os.environ)
         alt_env["PYTHONIOENCODING"] = "utf-8"
         alt_env["PYTHONUTF8"] = "1"
 
-        self.proc = subprocess.Popen(
-            komut,
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            bufsize=1,
-            cwd=str(self.config_path.parent),
-            env=alt_env,
-        )
+        try:
+            self.proc = subprocess.Popen(
+                cozulen_komut,
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                bufsize=1,
+                cwd=str(self.calisma_dizini),
+                env=alt_env,
+            )
+        except FileNotFoundError as exc:
+            raise FileNotFoundError(
+                f"ACP aracı bulunamadı: '{arac_bilgi['komut']}'. "
+                "Lütfen ilgili CLI aracının kurulu ve PATH içinde olduğunu doğrulayın."
+            ) from exc
+
+        self._stderr_thread = threading.Thread(target=self._stderr_dinle, daemon=True)
+        self._stderr_thread.start()
 
         self.log_yaz("process_started", {
             "arac_adi": self.arac_adi,
-            "komut": komut,
+            "komut": ham_komut,
             "pid": self.proc.pid,
         })
 
+    def _yanit_bekle(self, beklenen_id: int) -> Dict[str, Any]:
+        """Belirli bir JSON-RPC istek ID'sine karşılık gelen yanıtı bekler."""
+        while True:
+            mesaj = self._mesaj_oku()
+            if mesaj is None:
+                stderr_ozet = " | ".join(self.stderr_satirlari[-5:])
+                raise RuntimeError(
+                    f"ACP alt süreci yanıt vermeden kapandı (istek id={beklenen_id}). "
+                    f"Stderr: {stderr_ozet}"
+                )
+            if mesaj.get("id") == beklenen_id and ("result" in mesaj or "error" in mesaj):
+                if "error" in mesaj:
+                    hata = mesaj["error"]
+                    self.log_yaz("rpc_error", {"id": beklenen_id, "error": hata})
+                    raise RuntimeError(f"ACP RPC Hatası: {hata}")
+                return mesaj
+            if mesaj.get("method"):
+                self._gelen_bildirim_veya_istek_isle(mesaj)
+
     def acp_el_sikisma(self) -> Dict[str, Any]:
-        """Zed ACP 'initialize' çağrısını yürütür."""
+        """Zed ACP v1 'initialize' çağrısını yürütür."""
         init_id = self._sonraki_id()
         init_req = {
             "jsonrpc": "2.0",
             "id": init_id,
             "method": "initialize",
             "params": {
-                "protocolVersion": "2024-11-05",
+                "protocolVersion": ACP_PROTOCOL_VERSION,
                 "clientInfo": {
                     "name": "PrimeBee-Cekirdek",
-                    "version": "1.0.0",
+                    "version": "1.1.0",
                 },
-                "capabilities": {
-                    "fs": {"readFile": True, "writeFile": True},
-                    "terminal": True,
+                "clientCapabilities": {
+                    "fs": {
+                        "readTextFile": True,
+                        "writeTextFile": True,
+                    },
+                    "terminal": False,
                 },
             },
         }
@@ -158,21 +304,24 @@ class CekirdekACP:
         self.log_yaz("initialize_request", init_req)
         self._mesaj_gonder(init_req)
 
-        resp = self._mesaj_oku()
-        if not resp or resp.get("id") != init_id:
-            raise RuntimeError(f"Beklenmeyen initialize yanıtı: {resp}")
+        resp = self._yanit_bekle(init_id)
+        result = resp.get("result", {})
+        ajan_protokolu = result.get("protocolVersion")
+        if ajan_protokolu != ACP_PROTOCOL_VERSION:
+            raise RuntimeError(
+                f"Zed ACP sürüm uyumsuzluğu: istemci v{ACP_PROTOCOL_VERSION}, "
+                f"ajan v{ajan_protokolu if ajan_protokolu is not None else 'bilinmiyor'}."
+            )
+        self.init_result = result
+        self.log_yaz("initialize_response", result)
 
-        self.log_yaz("initialize_response", resp.get("result", {}))
-        agent_info = resp.get("result", {}).get("agentInfo", {})
-        print(f"[Çekirdek] ACP Bağlantısı Kuruldu: {agent_info.get('name')} (v{agent_info.get('version')})")
-
-        # 'initialized' bildirimi gönder
-        self._mesaj_gonder({
-            "jsonrpc": "2.0",
-            "method": "initialized",
-            "params": {},
-        })
-        return resp.get("result", {})
+        agent_info = result.get("agentInfo", {})
+        ad = agent_info.get("title") or agent_info.get("name") or self.arac_adi
+        surum = agent_info.get("version") or "bilinmiyor"
+        _guvenli_yazdir(
+            f"[Çekirdek] ACP Bağlantısı Kuruldu: {ad} (v{surum}, protokol v{result.get('protocolVersion')})"
+        )
+        return result
 
     def oturum_olustur(self) -> str:
         """Zed ACP 'session/new' çağrısını yürütür."""
@@ -182,7 +331,7 @@ class CekirdekACP:
             "id": sess_id_req,
             "method": "session/new",
             "params": {
-                "cwd": str(self.config_path.parent.resolve()),
+                "cwd": str(self.calisma_dizini),
                 "mcpServers": [],
             },
         }
@@ -190,47 +339,250 @@ class CekirdekACP:
         self.log_yaz("session_new_request", req)
         self._mesaj_gonder(req)
 
-        resp = self._mesaj_oku()
-        if not resp or resp.get("id") != sess_id_req:
-            raise RuntimeError(f"Beklenmeyen session/new yanıtı: {resp}")
-
+        try:
+            resp = self._yanit_bekle(sess_id_req)
+        except RuntimeError as exc:
+            hata_metni = str(exc)
+            if "-32000" in hata_metni or "auth" in hata_metni.lower() or "key is missing" in hata_metni.lower():
+                raise RuntimeError(
+                    f"ACP aracı ({self.arac_adi}) yerel oturum gerektiriyor. "
+                    f"API anahtarı gerekmez; lütfen terminalde '{self.arac_adi}' aracını bir kez açıp "
+                    "kendi aboneliğinizle/hesabınızla oturum açın ve tekrar deneyin. "
+                    f"(Detay: {hata_metni})"
+                ) from exc
+            raise
         self.session_id = resp.get("result", {}).get("sessionId")
+        if not self.session_id:
+            raise RuntimeError(f"session/new yanıtında sessionId bulunamadı: {resp}")
+
         self.log_yaz("session_created", {"session_id": self.session_id})
-        print(f"[Çekirdek] Yeni Oturum Açıldı: {self.session_id}")
+        _guvenli_yazdir(f"[Çekirdek] Yeni Oturum Açıldı: {self.session_id}")
         return self.session_id
 
-    def izin_karari_ver(self, tool_name: str, params: Dict[str, Any], aciklama: str) -> str:
-        """Ajanın izin isteğine onay veya red kararı verir."""
+    def izin_karari_ver(
+        self,
+        tool_name: str,
+        params: Dict[str, Any],
+        aciklama: str,
+        tool_kind: str = "",
+    ) -> str:
+        """Ajanın izin isteğine onay ('allow') veya red ('deny') kararı verir."""
         izin_pol = self.config.get("izin_politikasi", {})
         oto_onaylanan = izin_pol.get("otomatik_onaylanan_araclar", [])
 
-        if self.otomatik_onay or tool_name in oto_onaylanan:
-            print(f"[İzin Yönetimi] '{tool_name}' aracı otomatik olarak ONAYLANDI.")
+        if self.otomatik_onay or tool_name in oto_onaylanan or (tool_kind and tool_kind in oto_onaylanan):
+            _guvenli_yazdir(f"[İzin Yönetimi] '{tool_name}' aracı otomatik olarak ONAYLANDI.")
             return "allow"
 
-        print("\n" + "=" * 60)
-        print(" [İZİN İSTEĞİ] Ajan bir bilgisayar aracı çalıştırmak istiyor:")
-        print(f"   Araç: {tool_name}")
-        print(f"   Açıklama: {aciklama}")
-        if "command" in params:
-            print(f"   Çalıştırılacak Komut: {params['command']}")
-        print("=" * 60)
+        _guvenli_yazdir("\n" + "=" * 60)
+        _guvenli_yazdir(" [İZİN İSTEĞİ] Ajan bir bilgisayar aracı çalıştırmak istiyor:")
+        _guvenli_yazdir(f"   Araç: {tool_name}" + (f" ({tool_kind})" if tool_kind else ""))
+        if aciklama:
+            _guvenli_yazdir(f"   Açıklama: {aciklama}")
+        if isinstance(params, dict):
+            if "command" in params:
+                _guvenli_yazdir(f"   Çalıştırılacak Komut: {params['command']}")
+            elif "path" in params:
+                _guvenli_yazdir(f"   Hedef Yol: {params['path']}")
+            elif params:
+                _guvenli_yazdir(f"   Parametreler: {json.dumps(params, ensure_ascii=False)[:200]}")
+        _guvenli_yazdir("=" * 60)
 
-        # Terminalden kullanıcıya sor
         if sys.stdin.isatty():
-            cevap = input("Bu komutun çalıştırılmasına izin veriyor musunuz? [e/H]: ").strip().lower()
-            if cevap in ["e", "evet", "y", "yes"]:
+            cevap = input("Bu işlemin çalıştırılmasına izin veriyor musunuz? [e/H]: ").strip().lower()
+            if cevap in ("e", "evet", "y", "yes"):
                 return "allow"
             return "deny"
+
+        varsayilan = izin_pol.get("varsayilan_karar", "deny")
+        karar = "allow" if varsayilan == "allow" else "deny"
+        _guvenli_yazdir(f"[İzin Yönetimi] Etkileşimsiz ortam — Politika gereği: {karar}")
+        return karar
+
+    def _guvenli_yol_coz(self, hedef_yol: str) -> Path:
+        """Verilen dosya yolunun çalışma dizini içinde kaldığını doğrular."""
+        p = Path(hedef_yol)
+        cozulen = p.resolve() if p.is_absolute() else (self.calisma_dizini / p).resolve()
+        try:
+            cozulen.relative_to(self.calisma_dizini)
+        except ValueError as exc:
+            raise PermissionError(f"Çalışma dizini dışına erişim engellendi: {hedef_yol}") from exc
+        return cozulen
+
+    def _fs_oku_isle(self, req_id: Any, params: Dict[str, Any]) -> None:
+        """Zed ACP fs/read_text_file isteğini karşılar."""
+        yol = params.get("path", "")
+        self.log_yaz("tool_call_client", {"method": "fs/read_text_file", "path": yol})
+        karar = self.izin_karari_ver("fs/read_text_file", {"path": yol}, "Dosya okuma isteği", tool_kind="read")
+        self.log_yaz("permission_decision", {"tool": "fs/read_text_file", "decision": karar})
+
+        if karar != "allow":
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32000, "message": "Kullanıcı dosya okuma iznini reddetti."},
+            })
+            return
+
+        try:
+            hedef = self._guvenli_yol_coz(yol)
+            icerik = hedef.read_text(encoding="utf-8", errors="replace")
+            baslangic = params.get("line")
+            limit = params.get("limit")
+            if baslangic is not None or limit is not None:
+                satirlar = icerik.splitlines(keepends=True)
+                start_idx = max(0, int(baslangic) - 1) if baslangic else 0
+                end_idx = start_idx + int(limit) if limit else len(satirlar)
+                icerik = "".join(satirlar[start_idx:end_idx])
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {"content": icerik},
+            })
+        except Exception as exc:
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32001, "message": str(exc)},
+            })
+
+    def _fs_yaz_isle(self, req_id: Any, params: Dict[str, Any]) -> None:
+        """Zed ACP fs/write_text_file isteğini karşılar."""
+        yol = params.get("path", "")
+        icerik = params.get("content", "")
+        self.log_yaz("tool_call_client", {"method": "fs/write_text_file", "path": yol, "bytes": len(icerik)})
+        karar = self.izin_karari_ver("fs/write_text_file", {"path": yol}, "Dosya yazma isteği", tool_kind="edit")
+        self.log_yaz("permission_decision", {"tool": "fs/write_text_file", "decision": karar})
+
+        if karar != "allow":
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32000, "message": "Kullanıcı dosya yazma iznini reddetti."},
+            })
+            return
+
+        try:
+            hedef = self._guvenli_yol_coz(yol)
+            hedef.parent.mkdir(parents=True, exist_ok=True)
+            hedef.write_text(icerik, encoding="utf-8")
+            self._mesaj_gonder({"jsonrpc": "2.0", "id": req_id, "result": {}})
+        except Exception as exc:
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "error": {"code": -32001, "message": str(exc)},
+            })
+
+    def _izin_istegi_isle(self, mesaj: Dict[str, Any]) -> None:
+        """Zed ACP session/request_permission (ve geriye dönük requestPermission) isteğini yönetir."""
+        perm_id = mesaj.get("id")
+        params = mesaj.get("params", {})
+        tool_call = params.get("toolCall", {})
+        options = params.get("options", [])
+
+        if tool_call:
+            tool_name = (
+                tool_call.get("title")
+                or tool_call.get("name")
+                or tool_call.get("kind")
+                or "arac"
+            )
+            tool_kind = tool_call.get("kind", "")
+            tool_params = tool_call.get("rawInput") if isinstance(tool_call.get("rawInput"), dict) else {}
+            aciklama = tool_call.get("title", "")
         else:
-            # Etkileşimsiz ortamda varsayılan politika
-            varsayilan = izin_pol.get("varsayilan_karar", "deny")
-            karar = "allow" if varsayilan == "allow" else "deny"
-            print(f"[İzin Yönetimi] Etkileşimsiz ortam — Politika gereği: {karar}")
-            return karar
+            tool_name = params.get("tool", "bilinmeyen")
+            tool_kind = ""
+            tool_params = params.get("params", {})
+            aciklama = params.get("description", "")
+
+        self.log_yaz("permission_requested", {
+            "tool": tool_name,
+            "kind": tool_kind,
+            "params": tool_params,
+            "description": aciklama,
+            "options": [opt.get("optionId") for opt in options] if isinstance(options, list) else [],
+        })
+
+        karar = self.izin_karari_ver(tool_name, tool_params, aciklama, tool_kind=tool_kind)
+
+        if isinstance(options, list) and options:
+            outcome = _secenek_sec(options, karar)
+            self.log_yaz("permission_decision", {
+                "tool": tool_name,
+                "decision": karar,
+                "outcome": outcome,
+            })
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": perm_id,
+                "result": {"outcome": outcome},
+            })
+        else:
+            self.log_yaz("permission_decision", {"tool": tool_name, "decision": karar})
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": perm_id,
+                "result": {"decision": karar},
+            })
+
+    def _gelen_bildirim_veya_istek_isle(
+        self,
+        mesaj: Dict[str, Any],
+        metin_parcalari: Optional[List[str]] = None,
+    ) -> None:
+        """Gelen bildirim (session/update) veya ters RPC isteklerini işler."""
+        metot = mesaj.get("method")
+        if metot in ("session/request_permission", "session/requestPermission"):
+            self._izin_istegi_isle(mesaj)
+        elif metot == "fs/read_text_file":
+            self._fs_oku_isle(mesaj.get("id"), mesaj.get("params", {}))
+        elif metot == "fs/write_text_file":
+            self._fs_yaz_isle(mesaj.get("id"), mesaj.get("params", {}))
+        elif metot == "session/update":
+            update = mesaj.get("params", {}).get("update", {})
+            self.log_yaz("session_update", update)
+            su_tipi = update.get("sessionUpdate") or update.get("type")
+
+            if su_tipi == "agent_message_chunk":
+                icerik = update.get("content", {})
+                parca = icerik.get("text") if isinstance(icerik, dict) else None
+                if parca is None:
+                    parca = update.get("delta", "")
+                if parca:
+                    if metin_parcalari is not None:
+                        metin_parcalari.append(parca)
+                    _guvenli_yazdir(parca, end="", flush=True)
+            elif su_tipi == "tool_call":
+                tc = update.get("toolCall", update)
+                baslik = tc.get("title") or tc.get("name") or tc.get("toolCallId", "arac")
+                durum = tc.get("status", "pending")
+                _guvenli_yazdir(f"\n  * [Araç Çağrısı] {baslik} ({durum})", flush=True)
+            elif su_tipi == "tool_call_update":
+                tc_id = update.get("toolCallId", "arac")
+                durum = update.get("status", "")
+                baslik = update.get("title", tc_id)
+                if durum:
+                    _guvenli_yazdir(f"\n  + [Araç Güncelleme] {baslik}: {durum}", flush=True)
+            elif su_tipi == "progress":
+                _guvenli_yazdir(f"  * [Canlı İlerleme] {update.get('message')}", flush=True)
+            elif su_tipi == "tool_result":
+                _guvenli_yazdir(
+                    f"  + [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}",
+                    flush=True,
+                )
+        elif mesaj.get("id") is not None and metot:
+            # Desteklenmeyen ters RPC çağrısına standart JSON-RPC yanıtı dön
+            self.log_yaz("unsupported_client_method", {"method": metot})
+            self._mesaj_gonder({
+                "jsonrpc": "2.0",
+                "id": mesaj["id"],
+                "error": {"code": -32601, "message": f"Desteklenmeyen istemci metodu: {metot}"},
+            })
 
     def gorev_calistir(self, gorev_metni: str) -> Dict[str, Any]:
-        """Ajana görev promptu verir ve izin/ilerleme döngüsünü yönetir."""
+        """Ajana session/prompt ile görev verir, izin ve canlı akışı yönetir."""
         prompt_id = self._sonraki_id()
         prompt_req = {
             "jsonrpc": "2.0",
@@ -242,73 +594,70 @@ class CekirdekACP:
             },
         }
 
-        print(f"\n[Çekirdek] Görev Gönderildi: \"{gorev_metni}\"")
+        _guvenli_yazdir(f'\n[Çekirdek] Görev Gönderildi: "{gorev_metni}"')
         self.log_yaz("session_prompt", {"prompt": gorev_metni})
         self._mesaj_gonder(prompt_req)
 
-        # Yanıt ve izin döngüsü
+        metin_parcalari: List[str] = []
+
         while True:
             mesaj = self._mesaj_oku()
-            if not mesaj:
-                break
+            if mesaj is None:
+                stderr_ozet = " | ".join(self.stderr_satirlari[-5:])
+                raise RuntimeError(f"Ajan görev tamamlanmadan kapandı. Stderr: {stderr_ozet}")
 
-            # 1. Ajan izin istiyorsa:
-            if mesaj.get("method") == "session/requestPermission":
-                perm_id = mesaj.get("id")
-                params = mesaj.get("params", {})
-                tool = params.get("tool", "bilinmeyen")
-                tool_params = params.get("params", {})
-                aciklama = params.get("description", "")
+            if mesaj.get("id") == prompt_id and ("result" in mesaj or "error" in mesaj):
+                if "error" in mesaj:
+                    hata = mesaj["error"]
+                    self.log_yaz("session_error", {"error": hata})
+                    raise RuntimeError(f"session/prompt hatası: {hata}")
 
-                self.log_yaz("permission_requested", {
-                    "tool": tool,
-                    "params": tool_params,
-                    "description": aciklama,
-                })
+                sonuc = dict(mesaj.get("result", {}))
+                birlesik_cevap = "".join(metin_parcalari).strip()
+                if birlesik_cevap and "summary" not in sonuc:
+                    sonuc["summary"] = birlesik_cevap
+                if "status" not in sonuc:
+                    stop_reason = sonuc.get("stopReason", "")
+                    sonuc["status"] = "completed" if stop_reason == "end_turn" else (stop_reason or "completed")
 
-                karar = self.izin_karari_ver(tool, tool_params, aciklama)
-                self.log_yaz("permission_decision", {"tool": tool, "decision": karar})
-
-                # Kararı ajana ilet
-                self._mesaj_gonder({
-                    "jsonrpc": "2.0",
-                    "id": perm_id,
-                    "result": {"decision": karar},
-                })
-
-            # 2. Canlı ilerleme bildirimi geliyorsa:
-            elif mesaj.get("method") == "session/update":
-                update = mesaj.get("params", {}).get("update", {})
-                u_type = update.get("type")
-                if u_type == "progress":
-                    _guvenli_yazdir(f"  * [Canlı İlerleme] {update.get('message')}")
-                elif u_type == "tool_result":
-                    _guvenli_yazdir(f"  + [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}")
-                self.log_yaz("session_update", update)
-
-            # 3. Prompt'un nihai yanıtı geldiyse:
-            elif mesaj.get("id") == prompt_id:
-                sonuc = mesaj.get("result", {})
                 self.log_yaz("session_completed", sonuc)
-                print("\n[Çekirdek] Ajan Görevi Tamamladı!")
-                print(f"  Durum: {sonuc.get('status')}")
-                if "summary" in sonuc:
-                    print(f"  Özet: {sonuc.get('summary')}")
-                if "command_executed" in sonuc:
-                    print(f"  Çalıştırılan Komut: {sonuc.get('command_executed')}")
+                _guvenli_yazdir("\n\n[Çekirdek] Ajan Görevi Tamamladı!")
+                _guvenli_yazdir(f"  Durum: {sonuc.get('status')}")
+                if sonuc.get("stopReason"):
+                    _guvenli_yazdir(f"  Stop Reason: {sonuc.get('stopReason')}")
+                if sonuc.get("command_executed"):
+                    _guvenli_yazdir(f"  Çalıştırılan Komut: {sonuc.get('command_executed')}")
                 return sonuc
 
-        return {}
+            self._gelen_bildirim_veya_istek_isle(mesaj, metin_parcalari=metin_parcalari)
 
     def kapat(self) -> None:
-        """Alt süreci düzgünce sonlandırır."""
-        if self.proc:
-            try:
+        """Alt süreci ve açık boruları düzgünce sonlandırır."""
+        if not self.proc:
+            return
+        try:
+            if self.proc.stdin:
+                self.proc.stdin.close()
+        except Exception:
+            pass
+        try:
+            if self.proc.poll() is None:
                 self.proc.terminate()
                 self.proc.wait(timeout=5)
-            except Exception:
+        except Exception:
+            try:
                 self.proc.kill()
-            self.log_yaz("process_terminated", {"returncode": self.proc.returncode})
+                self.proc.wait(timeout=3)
+            except Exception:
+                pass
+        for kanal in (self.proc.stdout, self.proc.stderr):
+            try:
+                if kanal:
+                    kanal.close()
+            except Exception:
+                pass
+        self.log_yaz("process_terminated", {"returncode": self.proc.returncode})
+        self.proc = None
 
 
 def main() -> int:
@@ -323,12 +672,18 @@ def main() -> int:
         "--arac",
         type=str,
         default=None,
-        help="Kullanılacak ACP aracı (mock, vibe, claude, codex)",
+        help="Kullanılacak ACP aracı (antigravity, vibe, claude, codex, gemini, mock)",
     )
     parser.add_argument(
         "--otomatik-onay",
         action="store_true",
         help="İzin isteklerini otomatik olarak onayla",
+    )
+    parser.add_argument(
+        "--log-dosyasi",
+        type=Path,
+        default=None,
+        help="Oturum günlüğü dosya yolu (isteğe bağlı, config.json değerini ezer)",
     )
     parser.add_argument(
         "--gorev",
@@ -342,6 +697,7 @@ def main() -> int:
         config_path=args.config,
         arac_adi=args.arac,
         otomatik_onay=args.otomatik_onay,
+        log_dosyasi=args.log_dosyasi,
     )
 
     try:
@@ -349,10 +705,11 @@ def main() -> int:
         cekirdek.acp_el_sikisma()
         cekirdek.oturum_olustur()
         sonuc = cekirdek.gorev_calistir(args.gorev)
-        print(f"\n[Çekirdek] Oturum günlüğü kaydedildi: {cekirdek.log_dosyasi}")
-        return 0 if sonuc.get("status") == "completed" else 1
-    except Exception as e:
-        print(f"\n[HATA] Çekirdek çalışırken bir hata oluştu: {e}", file=sys.stderr)
+        _guvenli_yazdir(f"\n[Çekirdek] Oturum günlüğü kaydedildi: {cekirdek.log_dosyasi}")
+        basarili = sonuc.get("status") == "completed" or sonuc.get("stopReason") == "end_turn"
+        return 0 if basarili else 1
+    except Exception as exc:
+        _guvenli_yazdir(f"\n[HATA] Çekirdek çalışırken bir hata oluştu: {exc}", file=sys.stderr)
         return 1
     finally:
         cekirdek.kapat()
