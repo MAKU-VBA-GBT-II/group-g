@@ -53,7 +53,7 @@ Grubumuzdaki 5 üyenin görev dağılımı ve kullanacakları yerel yapay zekâ 
 | Ad Soyad | GitHub Kullanıcı Adı | Yeni Görev Rolü | Yapay Zekâ Aboneliği | Rol Sorumluluğu |
 |---|---|---|---|---|
 | **Dilara BAŞER** | `@baserdilara94-ui` | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Google Antigravity CLI — `agy acp`) | ACP bağlantısı, ajanları çalıştırma/mesaj taşıma, ayar ve ilerleme ekranı, oturum logları |
-| **Ceren DOĞRUL** | `@cerendogrul120-byte` | **Çekirdek ve Arayüz Desteği (Junior)** | Gemini Plus & Claude (Ücretsiz) | Çekirdek log mekanizması, oturum kayıtlarının doğrulanması ve arayüz testleri |
+| **Ceren DOĞRUL** | `@cerendogrul120-byte` | **Çekirdek ve Arayüz Desteği (Junior)** | GitHub Copilot (Zed ACP) | Çekirdek log mekanizması, oturum kayıtlarının doğrulanması ve arayüz testleri |
 | **Tuana GÜRKAN** | `@tuanagurkan77` | **Ajan 1** | Gemini Plus (Google Antigravity CLI — `agy acp`) | Web verisi alma skill'i, Playwright/tarayıcı otomasyonu, veri doğrulama ve teslim skill'i |
 | **Özge Nur DOĞU** | `@Ozge-nur` | **Ajan 2** | Antigravity CLI `agy acp` (Google hesabı, ücretsiz Starter Quota); Gemini CLI bireysel hesaplara kapandığı için kullanılamıyor, Claude Code da kullanılamıyor (Claude ücretsiz) | Şirket sentetik verisi birleştirme, metin üretme ve benzerlik hesaplama skill'i |
 | **Nuri Enes SEYHAN** | `@seyhannurienes-afk` | **Ajan 3** | GitHub Copilot CLI — `copilot --acp` | Denetim ve filtreleme skill'i, CPA eşik kontrolü, geri gönderme mekanizması ve son teslim skill'i |
