@@ -24,7 +24,7 @@ import sys
 import threading
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 ACP_PROTOCOL_VERSION = 1
 
@@ -83,12 +83,20 @@ class CekirdekACP:
         arac_adi: Optional[str] = None,
         otomatik_onay: bool = False,
         log_dosyasi: Optional[Path] = None,
+        izin_callback: Optional[Callable[[Dict[str, Any]], str]] = None,
+        olay_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        oturum_baglami: Optional[Dict[str, Any]] = None,
+        ek_env: Optional[Dict[str, str]] = None,
     ):
         self.config_path = Path(config_path)
         self.calisma_dizini = self.config_path.resolve().parent
         self.config = self._ayarlari_yukle()
         self.arac_adi = arac_adi or self.config.get("aktif_arac", "gemini")
         self.otomatik_onay = otomatik_onay
+        self.izin_callback = izin_callback
+        self.olay_callback = olay_callback
+        self.oturum_baglami: Dict[str, Any] = dict(oturum_baglami or {})
+        self.ek_env: Dict[str, str] = dict(ek_env or {})
         self.req_id_counter = 0
 
         if log_dosyasi is not None:
@@ -116,17 +124,28 @@ class CekirdekACP:
         with open(self.config_path, "r", encoding="utf-8") as f:
             return json.load(f)
 
+    def baglam_guncelle(self, **kwargs: Any) -> None:
+        """Oturum kayıtlarına eklenecek orkestrasyon bağlamını (aktif_ajan, tur vb.) günceller."""
+        self.oturum_baglami.update(kwargs)
+
     def log_yaz(self, event: str, data: Dict[str, Any]) -> None:
         """Oturum olayını JSONL formatında kaydeder."""
-        kayit = {
+        kayit: Dict[str, Any] = {
             "timestamp": utc_now(),
             "arac": self.arac_adi,
             "session_id": self.session_id,
             "event": event,
             "data": self._gizlilik_icin_anonimize_et(data),
         }
+        if self.oturum_baglami:
+            kayit["baglam"] = self._gizlilik_icin_anonimize_et(dict(self.oturum_baglami))
         with open(self.log_dosyasi, "a", encoding="utf-8") as f:
             f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+        if self.olay_callback is not None:
+            try:
+                self.olay_callback(kayit)
+            except Exception:
+                pass
 
     def _gizlilik_icin_anonimize_et(self, deger: Any) -> Any:
         """Çalışma dizinine ait mutlak yolları oturum kayıtlarında gizler."""
@@ -230,6 +249,8 @@ class CekirdekACP:
         alt_env = dict(os.environ)
         alt_env["PYTHONIOENCODING"] = "utf-8"
         alt_env["PYTHONUTF8"] = "1"
+        for k, v in self.ek_env.items():
+            alt_env[str(k)] = str(v)
 
         try:
             self.proc = subprocess.Popen(
@@ -387,6 +408,17 @@ class CekirdekACP:
             elif params:
                 _guvenli_yazdir(f"   Parametreler: {json.dumps(params, ensure_ascii=False)[:200]}")
         _guvenli_yazdir("=" * 60)
+
+        if self.izin_callback is not None:
+            istek_bilgisi = self._gizlilik_icin_anonimize_et({
+                "tool": tool_name,
+                "kind": tool_kind,
+                "params": params,
+                "description": aciklama,
+                "baglam": dict(self.oturum_baglami),
+            })
+            karar = self.izin_callback(istek_bilgisi)
+            return "allow" if karar == "allow" else "deny"
 
         if sys.stdin.isatty():
             cevap = input("Bu işlemin çalıştırılmasına izin veriyor musunuz? [e/H]: ").strip().lower()

@@ -39,17 +39,22 @@ class TestCekirdekACP(unittest.TestCase):
             cekirdek.ajani_baslat()
 
     def test_acp_el_sikismasi_desteklenmeyen_protokolu_reddeder(self) -> None:
-        cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
-        cekirdek.proc = mock.MagicMock()
-        cekirdek.proc.stdin = mock.MagicMock()
-        cekirdek.proc.stderr = mock.MagicMock()
-        cekirdek.proc.stdout = mock.MagicMock()
-        cekirdek.proc.stdout.readline.side_effect = [
-            '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":2}}\n',
-        ]
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=Path(gecici_dizin) / "proto-mismatch.jsonl",
+            )
+            cekirdek.proc = mock.MagicMock()
+            cekirdek.proc.stdin = mock.MagicMock()
+            cekirdek.proc.stderr = mock.MagicMock()
+            cekirdek.proc.stdout = mock.MagicMock()
+            cekirdek.proc.stdout.readline.side_effect = [
+                '{"jsonrpc":"2.0","id":1,"result":{"protocolVersion":2}}\n',
+            ]
 
-        with self.assertRaisesRegex(RuntimeError, "sürüm uyumsuzluğu"):
-            cekirdek.acp_el_sikisma()
+            with self.assertRaisesRegex(RuntimeError, "sürüm uyumsuzluğu"):
+                cekirdek.acp_el_sikisma()
 
     def test_izin_karari_otomatik_onay(self) -> None:
         cekirdek = CekirdekACP(

@@ -1,0 +1,930 @@
+#!/usr/bin/env python3
+"""PrimeBee Çekirdek — 3 Ajanlı Zed ACP Orkestratörü ve Geri Gönderme Döngüsü.
+
+Duyuru 12 kapsamında:
+- Kullanıcıdan tek bir iş alır ve ayar dosyasından (config.json) veya parametreden
+  seçilen Zed ACP aracını kullanarak Ajan 1 -> Ajan 2 -> Ajan 3 zincirini sırayla
+  çalıştırır.
+- Her ajan adımının çıktısını docs/mesaj-bicimi.md sözleşmesine göre doğrular.
+- Ajan 2 veya Ajan 3 standart red zarfı (durum: "red", hedef_ajan, gerekce,
+  sorunlu_alanlar) döndüğünde hedef ajanı gerekçesiyle yeniden çalıştırır.
+- Sonsuz döngüyü önlemek için üst sınır (varsayılan: max_red_turu = 2) uygular;
+  sınır aşılırsa program çökmeden kontrollü biçimde durur ve son durumu raporlar.
+- Tek bir koşudaki tüm adımların araç izlerini, izin kararlarını ve ara çıktı
+  referanslarını runs/<oturum-id>/session.jsonl dosyasında tek kayıtta toplar.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import uuid
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable, Dict, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cekirdek import CekirdekACP, _guvenli_yazdir, utc_now  # noqa: E402
+
+
+AJAN_ETIKETLERI = {
+    "ajan1": "Ajan 1 (Web Veri Toplama)",
+    "ajan2": "Ajan 2 (Birleştirme ve Analiz)",
+    "ajan3": "Ajan 3 (Denetim ve Son Çıktı)",
+}
+
+
+@dataclass
+class GorevIstegi:
+    """Kullanıcının programa verdiği tekil iş tanımı."""
+
+    gorev_metni: str = (
+        "Moda kategorisi için güncel rakip/trend verilerini topla, "
+        "maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle."
+    )
+    kategori: str = "Moda"
+    hedef_bolge: str = "TR-Marmara"
+    toplam_butce: float = 10000.0
+    hedef_cpa_max: float = 80.0
+    kampanya_sayisi: int = 3
+    limit: int = 4
+    arac_adi: Optional[str] = None
+    max_red_turu: Optional[int] = None
+    sorgu: Optional[str] = None
+    haric_kanallar: List[str] = field(default_factory=list)
+
+
+def _anonimize_et(deger: Any, kok: Path) -> Any:
+    """Mutlak depo yollarını <REPO> ile maskeler."""
+    if isinstance(deger, dict):
+        return {k: _anonimize_et(v, kok) for k, v in deger.items()}
+    if isinstance(deger, list):
+        return [_anonimize_et(v, kok) for v in deger]
+    if not isinstance(deger, str):
+        return deger
+
+    metin = deger
+    kokler = (str(kok), kok.as_posix(), kok.as_uri())
+    for k in sorted({x for x in kokler if x}, key=len, reverse=True):
+        metin = metin.replace(k, "<REPO>")
+    return metin
+
+
+def _goreceli_yol(yol: Path, kok: Path) -> str:
+    """Dosya yolunu depo köküne göre POSIX göreceli yoluna çevirir."""
+    try:
+        return yol.resolve().relative_to(kok.resolve()).as_posix()
+    except ValueError:
+        return yol.as_posix()
+
+
+def zarf_oku(yol: Path) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+    """JSON zarf dosyasını okur; hata varsa açıklayıcı mesaj döner."""
+    if not yol.exists():
+        return None, f"Beklenen çıktı dosyası üretilmedi: {yol.name}"
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        return None, f"Çıktı geçerli JSON değil ({yol.name}): {exc}"
+    if not isinstance(veri, dict):
+        return None, f"Çıktı JSON nesnesi olmalıdır ({yol.name})."
+    return veri, None
+
+
+def zarf_dogrula(ajan: str, zarf: Dict[str, Any]) -> Tuple[bool, str]:
+    """Ajan zarfının temel docs/mesaj-bicimi.md yapısını doğrular."""
+    durum = zarf.get("durum")
+    if durum not in ("onay", "red"):
+        return False, f"{ajan} zarfında geçersiz durum değeri: {durum!r}"
+
+    for alan in ("gonderen_ajan", "hedef_ajan", "zaman_damgasi"):
+        if not zarf.get(alan):
+            return False, f"{ajan} zarfında zorunlu alan eksik: {alan}"
+
+    if durum == "red":
+        if not zarf.get("gerekce"):
+            return False, f"{ajan} red zarfında 'gerekce' alanı eksik."
+        if not isinstance(zarf.get("sorunlu_alanlar"), list):
+            return False, f"{ajan} red zarfında 'sorunlu_alanlar' liste olmalıdır."
+        return True, "ok"
+
+    if ajan == "ajan1":
+        veriler = zarf.get("veriler")
+        if not isinstance(veriler, list) or not veriler:
+            return False, "Ajan 1 onay zarfında 'veriler' boş olamaz."
+        for kayit in veriler:
+            if not isinstance(kayit, dict) or not kayit.get("kaynak") or not kayit.get("uretim_zamani"):
+                return False, "Ajan 1 kayıtlarında 'kaynak' ve 'uretim_zamani' zorunludur."
+    elif ajan == "ajan2":
+        for alan in ("oneri_id", "kaynak", "uretim_zamani"):
+            if not zarf.get(alan):
+                return False, f"Ajan 2 onay zarfında zorunlu alan eksik: {alan}"
+        kampanyalar = zarf.get("onerilen_kampanyalar")
+        if not isinstance(kampanyalar, list) or not kampanyalar:
+            return False, "Ajan 2 onay zarfında 'onerilen_kampanyalar' boş olamaz."
+    elif ajan == "ajan3":
+        rapor = zarf.get("nihai_rapor")
+        if not isinstance(rapor, dict) or not isinstance(rapor.get("onaylanan_kampanyalar"), list):
+            return False, "Ajan 3 onay zarfında 'nihai_rapor.onaylanan_kampanyalar' bulunamadı."
+
+    return True, "ok"
+
+
+def red_kanallarini_cikar(
+    red_zarfi: Dict[str, Any],
+    son_ajan2_zarfi: Optional[Dict[str, Any]],
+) -> List[str]:
+    """Ajan 3 red zarfındaki kampanya kodlarından eşiği aşan kanalları çıkarır."""
+    if not son_ajan2_zarfi:
+        return []
+    kampanyalar = son_ajan2_zarfi.get("onerilen_kampanyalar", [])
+    kod_kanal = {
+        k.get("kampanya_kodu"): k.get("kanal")
+        for k in kampanyalar
+        if isinstance(k, dict) and k.get("kampanya_kodu") and k.get("kanal")
+    }
+    kanallar: List[str] = []
+    for sorun in red_zarfi.get("sorunlu_alanlar", []):
+        if not isinstance(sorun, dict):
+            continue
+        kod = sorun.get("kampanya_kodu") or sorun.get("kayit_id")
+        kanal = kod_kanal.get(kod)
+        if kanal and kanal not in kanallar:
+            kanallar.append(kanal)
+    return kanallar
+
+
+def _komut_bicimle(parcalar: List[str]) -> str:
+    """Komut parçalarını işletim sisteminden bağımsız okunaklı CLI satırına çevirir."""
+    sonuc: List[str] = []
+    for p in parcalar:
+        if " " in p or "\t" in p:
+            sonuc.append(f'"{p}"')
+        else:
+            sonuc.append(p)
+    return " ".join(sonuc)
+
+
+class ZincirOrkestrator:
+    """Ajan 1 -> Ajan 2 -> Ajan 3 zincirini Zed ACP üzerinden yönetir."""
+
+    def __init__(
+        self,
+        config_path: Path,
+        arac_adi: Optional[str] = None,
+        otomatik_onay: bool = False,
+        max_red_turu: Optional[int] = None,
+        izin_callback: Optional[Callable[[Dict[str, Any]], str]] = None,
+        olay_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
+        runs_dizini: Optional[Path] = None,
+        ek_env: Optional[Dict[str, str]] = None,
+    ):
+        self.config_path = Path(config_path).resolve()
+        self.calisma_dizini = self.config_path.parent
+        self.config = json.loads(self.config_path.read_text(encoding="utf-8"))
+        self.arac_adi = arac_adi or self.config.get("aktif_arac", "antigravity")
+        self.otomatik_onay = otomatik_onay
+        cfg_max_red = int(self.config.get("max_red_turu", 2))
+        self.max_red_turu = cfg_max_red if max_red_turu is None else max(0, int(max_red_turu))
+        self.izin_callback = izin_callback
+        self.olay_callback = olay_callback
+        self.ek_env = dict(ek_env or {})
+
+        if runs_dizini is not None:
+            self.runs_dizini = Path(runs_dizini)
+        else:
+            cfg_runs = Path(self.config.get("runs_dizini", "runs"))
+            self.runs_dizini = cfg_runs if cfg_runs.is_absolute() else (self.calisma_dizini / cfg_runs)
+        self.runs_dizini.mkdir(parents=True, exist_ok=True)
+
+    def _oturum_id_uret(self) -> str:
+        zaman = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+        ek = uuid.uuid4().hex[:6]
+        return f"run-{zaman}-{ek}"
+
+    def _olay_yaz(
+        self,
+        log_dosyasi: Path,
+        oturum_id: str,
+        event: str,
+        data: Dict[str, Any],
+        aktif_ajan: Optional[str] = None,
+        tur: int = 0,
+        red_turu: int = 0,
+    ) -> Dict[str, Any]:
+        kayit: Dict[str, Any] = {
+            "timestamp": utc_now(),
+            "arac": self.arac_adi,
+            "session_id": oturum_id,
+            "event": event,
+            "baglam": {
+                "oturum_id": oturum_id,
+                "aktif_ajan": aktif_ajan,
+                "tur": tur,
+                "red_turu": red_turu,
+                "max_red_turu": self.max_red_turu,
+            },
+            "data": _anonimize_et(data, self.calisma_dizini),
+        }
+        with open(log_dosyasi, "a", encoding="utf-8") as f:
+            f.write(json.dumps(kayit, ensure_ascii=False) + "\n")
+        if self.olay_callback is not None:
+            try:
+                self.olay_callback(kayit)
+            except Exception:
+                pass
+        return kayit
+
+    def _ajan1_prompt_hazirla(
+        self,
+        istek: GorevIstegi,
+        cikti_yol: str,
+        red_zarfi: Optional[Dict[str, Any]],
+    ) -> str:
+        komut_parcalari = [
+            "python",
+            "src/ajan1_toplayici.py",
+            "--kategori",
+            istek.kategori,
+            "--hedef_bolge",
+            istek.hedef_bolge,
+            "--limit",
+            str(istek.limit),
+            "--cikti",
+            cikti_yol,
+        ]
+        if istek.sorgu:
+            komut_parcalari.extend(["--sorgu", istek.sorgu])
+        komut = _komut_bicimle(komut_parcalari)
+
+        red_notu = ""
+        if red_zarfi:
+            red_notu = (
+                "\nÖNCEKİ ADIMDAN GERİ GÖNDERME (RED) GELDİ:\n"
+                f"- Gönderen: {red_zarfi.get('gonderen_ajan')}\n"
+                f"- Gerekçe: {red_zarfi.get('gerekce')}\n"
+                f"- Sorunlu alanlar: {json.dumps(red_zarfi.get('sorunlu_alanlar', []), ensure_ascii=False)}\n"
+                "Lütfen bu sorunları giderecek şekilde güncel canlı veriyi yeniden topla.\n"
+            )
+
+        return (
+            "[PRIMEBEE-AJAN1] Sen PrimeBee Ajan 1 (Web Veri Toplama) rolündesin.\n"
+            f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            "Skill dosyaların: skills/ajan1-alma/SKILL.md, skills/ajan1-isleme/SKILL.md, skills/ajan1-teslim/SKILL.md.\n"
+            f"{red_notu}"
+            f"Lütfen aşağıdaki komutu çalıştırarak güncel ve sözleşmeye (docs/mesaj-bicimi.md) uygun çıktıyı üret:\n"
+            f"KOMUT: {komut}\n"
+            f"Beklenen çıktı dosyası: {cikti_yol}\n"
+            "Çalıştırma tamamlandığında sonucu kısaca Türkçe özetle."
+        )
+
+    def _ajan2_prompt_hazirla(
+        self,
+        istek: GorevIstegi,
+        girdi_yol: str,
+        cikti_yol: str,
+        red_yol: str,
+        haric_kanallar: List[str],
+        red_zarfi: Optional[Dict[str, Any]],
+    ) -> str:
+        komut_parcalari = [
+            "python",
+            "src/ajan2_calistir.py",
+            "--girdi",
+            girdi_yol,
+            "--sirket",
+            "data/kampanya-simulasyon-g3.csv",
+            "--cikti",
+            cikti_yol,
+            "--red_cikti",
+            red_yol,
+            "--toplam_butce",
+            f"{istek.toplam_butce:.2f}",
+            "--hedef_cpa_max",
+            f"{istek.hedef_cpa_max:.2f}",
+            "--kampanya_sayisi",
+            str(istek.kampanya_sayisi),
+        ]
+        if haric_kanallar:
+            komut_parcalari.append("--haric_kanallar")
+            komut_parcalari.extend(haric_kanallar)
+        komut = _komut_bicimle(komut_parcalari)
+
+        red_notu = ""
+        if red_zarfi:
+            red_notu = (
+                "\nÖNCEKİ ADIMDAN GERİ GÖNDERME (RED) GELDİ:\n"
+                f"- Gönderen: {red_zarfi.get('gonderen_ajan')}\n"
+                f"- Gerekçe: {red_zarfi.get('gerekce')}\n"
+                f"- Sorunlu alanlar: {json.dumps(red_zarfi.get('sorunlu_alanlar', []), ensure_ascii=False)}\n"
+                f"- Hariç tutulan kanallar: {', '.join(haric_kanallar) if haric_kanallar else 'yok'}\n"
+                "Lütfen CPA eşik ihlalini giderecek şekilde kampanya önerilerini yeniden üret.\n"
+            )
+
+        return (
+            "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Birleştirme ve Analiz) rolündesin.\n"
+            f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            "Skill dosyaların: skills/ajan2-alma/SKILL.md, skills/ajan2-isleme/SKILL.md, skills/ajan2-teslim/SKILL.md.\n"
+            f"{red_notu}"
+            f"Lütfen Ajan 1'in gerçek çıktısını ({girdi_yol}) şirketin sentetik verisiyle birleştirmek için şu komutu çalıştır:\n"
+            f"KOMUT: {komut}\n"
+            f"Onay çıktı dosyası: {cikti_yol} | Red çıktı dosyası: {red_yol}\n"
+            "Çalıştırma tamamlandığında sonucu kısaca Türkçe özetle."
+        )
+
+    def _ajan3_prompt_hazirla(
+        self,
+        istek: GorevIstegi,
+        girdi_yol: str,
+        onay_yol: str,
+        red_yol: str,
+    ) -> str:
+        komut = _komut_bicimle([
+            "python",
+            "src/ajan3_calistir.py",
+            "--girdi",
+            girdi_yol,
+            "--cikti",
+            onay_yol,
+            "--red-cikti",
+            red_yol,
+        ])
+        return (
+            "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
+            f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            "Skill dosyaların: skills/ajan3-alma/SKILL.md, skills/ajan3-isleme/SKILL.md, skills/ajan3-teslim/SKILL.md.\n"
+            f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:\n"
+            f"KOMUT: {komut}\n"
+            f"Onay çıktı dosyası: {onay_yol} | Red çıktı dosyası: {red_yol}\n"
+            "Çalıştırma tamamlandığında onay/red kararını kısaca Türkçe özetle."
+        )
+
+    def _acp_adimi_calistir(
+        self,
+        oturum_id: str,
+        log_dosyasi: Path,
+        aktif_ajan: str,
+        tur: int,
+        red_turu: int,
+        prompt: str,
+        arac_adi: str,
+    ) -> Dict[str, Any]:
+        """Tek bir ajan adımını Zed ACP üzerinden çalıştırır ve birleşik loga yazar."""
+        cekirdek = CekirdekACP(
+            config_path=self.config_path,
+            arac_adi=arac_adi,
+            otomatik_onay=self.otomatik_onay,
+            log_dosyasi=log_dosyasi,
+            izin_callback=self.izin_callback,
+            olay_callback=self.olay_callback,
+            oturum_baglami={
+                "oturum_id": oturum_id,
+                "aktif_ajan": aktif_ajan,
+                "tur": tur,
+                "red_turu": red_turu,
+                "max_red_turu": self.max_red_turu,
+            },
+            ek_env={
+                **self.ek_env,
+                "PRIMEBEE_OTURUM_ID": oturum_id,
+                "PRIMEBEE_AKTIF_AJAN": aktif_ajan,
+                "PRIMEBEE_TUR": str(tur),
+                "PRIMEBEE_RED_TURU": str(red_turu),
+            },
+        )
+        try:
+            cekirdek.ajani_baslat()
+            cekirdek.acp_el_sikisma()
+            cekirdek.oturum_olustur()
+            return cekirdek.gorev_calistir(prompt)
+        finally:
+            cekirdek.kapat()
+
+    def calistir(self, istek: GorevIstegi, oturum_id: Optional[str] = None) -> Dict[str, Any]:
+        """Üç ajanlı zinciri uçtan uca çalıştırır ve oturum özetini döner."""
+        secilen_arac = istek.arac_adi or self.arac_adi
+        max_red = self.max_red_turu if istek.max_red_turu is None else max(0, int(istek.max_red_turu))
+        onceki_arac = self.arac_adi
+        onceki_max_red = self.max_red_turu
+        self.arac_adi = secilen_arac
+        self.max_red_turu = max_red
+
+        oid = oturum_id or self._oturum_id_uret()
+        run_dir = self.runs_dizini / oid
+        run_dir.mkdir(parents=True, exist_ok=True)
+        log_dosyasi = run_dir / "session.jsonl"
+        ozet_dosyasi = run_dir / "ozet.json"
+
+        baslangic_zamani = utc_now()
+        adimlar: List[Dict[str, Any]] = []
+        red_gecmisi: List[Dict[str, Any]] = []
+        haric_kanallar: List[str] = list(istek.haric_kanallar)
+        aktif_kampanya_sayisi = istek.kampanya_sayisi
+        son_ajan1_yol: Optional[Path] = None
+        son_ajan2_yol: Optional[Path] = None
+        son_ajan2_zarfi: Optional[Dict[str, Any]] = None
+        son_red_zarfi: Optional[Dict[str, Any]] = None
+
+        self._olay_yaz(
+            log_dosyasi,
+            oid,
+            "zincir_basladi",
+            {
+                "gorev_metni": istek.gorev_metni,
+                "kategori": istek.kategori,
+                "hedef_bolge": istek.hedef_bolge,
+                "toplam_butce": istek.toplam_butce,
+                "hedef_cpa_max": istek.hedef_cpa_max,
+                "kampanya_sayisi": istek.kampanya_sayisi,
+                "arac_adi": secilen_arac,
+                "max_red_turu": max_red,
+            },
+            aktif_ajan="cekirdek",
+            tur=0,
+            red_turu=0,
+        )
+
+        aktif_ajan = "ajan1"
+        tur = 0
+        red_turu = 0
+        nihai_durum = "hata"
+        nihai_mesaj = ""
+        son_cikti: Optional[Dict[str, Any]] = None
+        max_toplam_adim = (max_red + 1) * 4 + 2
+
+        try:
+            while tur < max_toplam_adim:
+                tur += 1
+                _guvenli_yazdir(
+                    f"\n{'#' * 64}\n"
+                    f"[Orkestratör] Tur {tur} | {AJAN_ETIKETLERI.get(aktif_ajan, aktif_ajan)} "
+                    f"| Geri Gönderme: {red_turu}/{max_red}\n"
+                    f"{'#' * 64}"
+                )
+
+                if aktif_ajan == "ajan1":
+                    cikti_yol = run_dir / f"tur{tur}-ajan1-cikti.json"
+                    cikti_rel = _goreceli_yol(cikti_yol, self.calisma_dizini)
+                    prompt = self._ajan1_prompt_hazirla(istek, cikti_rel, son_red_zarfi)
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "ajan_basladi",
+                        {"ajan": "ajan1", "hedef_dosya": cikti_rel, "red_baglami": son_red_zarfi},
+                        aktif_ajan="ajan1",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    acp_sonuc = self._acp_adimi_calistir(oid, log_dosyasi, "ajan1", tur, red_turu, prompt, secilen_arac)
+                    if acp_sonuc.get("stopReason") == "refusal":
+                        nihai_durum = "izin_reddedildi"
+                        nihai_mesaj = "Kullanıcı Ajan 1 araç iznini reddettiği için koşu durduruldu."
+                        break
+
+                    zarf, okuma_hata = zarf_oku(cikti_yol)
+                    if okuma_hata or zarf is None:
+                        nihai_durum = "hata"
+                        nihai_mesaj = okuma_hata or "Ajan 1 çıktısı okunamadı."
+                        break
+
+                    gecerli, dogrulama_not = zarf_dogrula("ajan1", zarf)
+                    if not gecerli:
+                        nihai_durum = "hata"
+                        nihai_mesaj = dogrulama_not
+                        break
+
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "zarf_dogrulandi",
+                        {"ajan": "ajan1", "dosya": cikti_rel, "durum": zarf.get("durum")},
+                        aktif_ajan="ajan1",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    adimlar.append({
+                        "tur": tur,
+                        "ajan": "ajan1",
+                        "durum": zarf["durum"],
+                        "dosya": cikti_rel,
+                        "acp_ozet": acp_sonuc.get("summary", ""),
+                    })
+
+                    if zarf["durum"] == "red":
+                        red_turu += 1
+                        red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
+                        if red_turu > max_red:
+                            nihai_durum = "ust_sinir_asildi"
+                            nihai_mesaj = (
+                                f"Geri gönderme üst sınırı ({max_red} tur) aşıldı. "
+                                f"Son gerekçe (Ajan 1): {zarf.get('gerekce')}"
+                            )
+                            son_cikti = zarf
+                            self._olay_yaz(
+                                log_dosyasi,
+                                oid,
+                                "ust_sinir_asildi",
+                                {"red_turu": red_turu, "max_red_turu": max_red, "son_red": zarf},
+                                aktif_ajan="ajan1",
+                                tur=tur,
+                                red_turu=red_turu,
+                            )
+                            break
+                        son_red_zarfi = zarf
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "geri_gonderme",
+                            {"red_turu": red_turu, "hedef_ajan": "ajan1", "gerekce": zarf.get("gerekce")},
+                            aktif_ajan="ajan1",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
+                        aktif_ajan = "ajan1"
+                        continue
+
+                    son_ajan1_yol = cikti_yol
+                    son_red_zarfi = None
+                    aktif_ajan = "ajan2"
+
+                elif aktif_ajan == "ajan2":
+                    if son_ajan1_yol is None:
+                        nihai_durum = "hata"
+                        nihai_mesaj = "Ajan 2 için geçerli Ajan 1 çıktısı bulunamadı."
+                        break
+
+                    girdi_rel = _goreceli_yol(son_ajan1_yol, self.calisma_dizini)
+                    cikti_yol = run_dir / f"tur{tur}-ajan2-cikti.json"
+                    red_yol = run_dir / f"tur{tur}-ajan2-red.json"
+                    cikti_rel = _goreceli_yol(cikti_yol, self.calisma_dizini)
+                    red_rel = _goreceli_yol(red_yol, self.calisma_dizini)
+
+                    guncel_istek = GorevIstegi(
+                        gorev_metni=istek.gorev_metni,
+                        kategori=istek.kategori,
+                        hedef_bolge=istek.hedef_bolge,
+                        toplam_butce=istek.toplam_butce,
+                        hedef_cpa_max=istek.hedef_cpa_max,
+                        kampanya_sayisi=aktif_kampanya_sayisi,
+                        limit=istek.limit,
+                        arac_adi=istek.arac_adi,
+                        max_red_turu=istek.max_red_turu,
+                        sorgu=istek.sorgu,
+                        haric_kanallar=haric_kanallar,
+                    )
+                    prompt = self._ajan2_prompt_hazirla(
+                        guncel_istek, girdi_rel, cikti_rel, red_rel, haric_kanallar, son_red_zarfi
+                    )
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "ajan_basladi",
+                        {
+                            "ajan": "ajan2",
+                            "girdi_dosya": girdi_rel,
+                            "hedef_dosya": cikti_rel,
+                            "red_dosya": red_rel,
+                            "haric_kanallar": haric_kanallar,
+                            "red_baglami": son_red_zarfi,
+                        },
+                        aktif_ajan="ajan2",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    acp_sonuc = self._acp_adimi_calistir(oid, log_dosyasi, "ajan2", tur, red_turu, prompt, secilen_arac)
+                    if acp_sonuc.get("stopReason") == "refusal":
+                        nihai_durum = "izin_reddedildi"
+                        nihai_mesaj = "Kullanıcı Ajan 2 araç iznini reddettiği için koşu durduruldu."
+                        break
+
+                    secili_yol = red_yol if red_yol.exists() else cikti_yol
+                    secili_rel = _goreceli_yol(secili_yol, self.calisma_dizini)
+                    zarf, okuma_hata = zarf_oku(secili_yol)
+                    if okuma_hata or zarf is None:
+                        nihai_durum = "hata"
+                        nihai_mesaj = okuma_hata or "Ajan 2 çıktısı okunamadı."
+                        break
+
+                    gecerli, dogrulama_not = zarf_dogrula("ajan2", zarf)
+                    if not gecerli:
+                        nihai_durum = "hata"
+                        nihai_mesaj = dogrulama_not
+                        break
+
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "zarf_dogrulandi",
+                        {"ajan": "ajan2", "dosya": secili_rel, "durum": zarf.get("durum")},
+                        aktif_ajan="ajan2",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    adimlar.append({
+                        "tur": tur,
+                        "ajan": "ajan2",
+                        "durum": zarf["durum"],
+                        "dosya": secili_rel,
+                        "acp_ozet": acp_sonuc.get("summary", ""),
+                    })
+
+                    if zarf["durum"] == "red":
+                        hedef = zarf.get("hedef_ajan", "ajan1")
+                        if hedef not in ("ajan1", "ajan2"):
+                            hedef = "ajan1"
+                        red_turu += 1
+                        red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
+                        if red_turu > max_red:
+                            nihai_durum = "ust_sinir_asildi"
+                            nihai_mesaj = (
+                                f"Geri gönderme üst sınırı ({max_red} tur) aşıldı. "
+                                f"Son gerekçe (Ajan 2 -> {hedef}): {zarf.get('gerekce')}"
+                            )
+                            son_cikti = zarf
+                            self._olay_yaz(
+                                log_dosyasi,
+                                oid,
+                                "ust_sinir_asildi",
+                                {"red_turu": red_turu, "max_red_turu": max_red, "son_red": zarf},
+                                aktif_ajan="ajan2",
+                                tur=tur,
+                                red_turu=red_turu,
+                            )
+                            break
+                        son_red_zarfi = zarf
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "geri_gonderme",
+                            {
+                                "red_turu": red_turu,
+                                "max_red_turu": max_red,
+                                "gonderen_ajan": "ajan2",
+                                "hedef_ajan": hedef,
+                                "gerekce": zarf.get("gerekce"),
+                                "sorunlu_alanlar": zarf.get("sorunlu_alanlar", []),
+                            },
+                            aktif_ajan="ajan2",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
+                        aktif_ajan = hedef
+                        continue
+
+                    son_ajan2_yol = secili_yol
+                    son_ajan2_zarfi = zarf
+                    son_red_zarfi = None
+                    aktif_ajan = "ajan3"
+
+                elif aktif_ajan == "ajan3":
+                    if son_ajan2_yol is None:
+                        nihai_durum = "hata"
+                        nihai_mesaj = "Ajan 3 için geçerli Ajan 2 çıktısı bulunamadı."
+                        break
+
+                    girdi_rel = _goreceli_yol(son_ajan2_yol, self.calisma_dizini)
+                    onay_yol = run_dir / f"tur{tur}-ajan3-onay.json"
+                    red_yol = run_dir / f"tur{tur}-ajan3-red.json"
+                    onay_rel = _goreceli_yol(onay_yol, self.calisma_dizini)
+                    red_rel = _goreceli_yol(red_yol, self.calisma_dizini)
+
+                    prompt = self._ajan3_prompt_hazirla(istek, girdi_rel, onay_rel, red_rel)
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "ajan_basladi",
+                        {
+                            "ajan": "ajan3",
+                            "girdi_dosya": girdi_rel,
+                            "onay_dosya": onay_rel,
+                            "red_dosya": red_rel,
+                        },
+                        aktif_ajan="ajan3",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    acp_sonuc = self._acp_adimi_calistir(oid, log_dosyasi, "ajan3", tur, red_turu, prompt, secilen_arac)
+                    if acp_sonuc.get("stopReason") == "refusal":
+                        nihai_durum = "izin_reddedildi"
+                        nihai_mesaj = "Kullanıcı Ajan 3 araç iznini reddettiği için koşu durduruldu."
+                        break
+
+                    secili_yol = red_yol if red_yol.exists() else onay_yol
+                    secili_rel = _goreceli_yol(secili_yol, self.calisma_dizini)
+                    zarf, okuma_hata = zarf_oku(secili_yol)
+                    if okuma_hata or zarf is None:
+                        nihai_durum = "hata"
+                        nihai_mesaj = okuma_hata or "Ajan 3 çıktısı okunamadı."
+                        break
+
+                    gecerli, dogrulama_not = zarf_dogrula("ajan3", zarf)
+                    if not gecerli:
+                        nihai_durum = "hata"
+                        nihai_mesaj = dogrulama_not
+                        break
+
+                    self._olay_yaz(
+                        log_dosyasi,
+                        oid,
+                        "zarf_dogrulandi",
+                        {"ajan": "ajan3", "dosya": secili_rel, "durum": zarf.get("durum")},
+                        aktif_ajan="ajan3",
+                        tur=tur,
+                        red_turu=red_turu,
+                    )
+                    adimlar.append({
+                        "tur": tur,
+                        "ajan": "ajan3",
+                        "durum": zarf["durum"],
+                        "dosya": secili_rel,
+                        "acp_ozet": acp_sonuc.get("summary", ""),
+                    })
+
+                    if zarf["durum"] == "red":
+                        hedef = zarf.get("hedef_ajan", "ajan2")
+                        if hedef not in ("ajan1", "ajan2"):
+                            hedef = "ajan2"
+                        yeni_haric = red_kanallarini_cikar(zarf, son_ajan2_zarfi)
+                        for k in yeni_haric:
+                            if k not in haric_kanallar:
+                                haric_kanallar.append(k)
+                        esik_ihlal_sayisi = sum(
+                            1
+                            for s in zarf.get("sorunlu_alanlar", [])
+                            if isinstance(s, dict) and s.get("hata_turu") == "esik_asimi"
+                        )
+                        if esik_ihlal_sayisi > 0 and son_ajan2_zarfi:
+                            onceki_adet = len(son_ajan2_zarfi.get("onerilen_kampanyalar", []))
+                            uygun_adet = onceki_adet - esik_ihlal_sayisi
+                            if uygun_adet >= 1:
+                                aktif_kampanya_sayisi = min(aktif_kampanya_sayisi, uygun_adet)
+
+                        red_turu += 1
+                        red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
+                        if red_turu > max_red:
+                            nihai_durum = "ust_sinir_asildi"
+                            nihai_mesaj = (
+                                f"Geri gönderme üst sınırı ({max_red} tur) aşıldı. "
+                                f"Son gerekçe (Ajan 3 -> {hedef}): {zarf.get('gerekce')}"
+                            )
+                            son_cikti = zarf
+                            self._olay_yaz(
+                                log_dosyasi,
+                                oid,
+                                "ust_sinir_asildi",
+                                {"red_turu": red_turu, "max_red_turu": max_red, "son_red": zarf},
+                                aktif_ajan="ajan3",
+                                tur=tur,
+                                red_turu=red_turu,
+                            )
+                            break
+
+                        son_red_zarfi = zarf
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "geri_gonderme",
+                            {
+                                "red_turu": red_turu,
+                                "max_red_turu": max_red,
+                                "gonderen_ajan": "ajan3",
+                                "hedef_ajan": hedef,
+                                "gerekce": zarf.get("gerekce"),
+                                "haric_kanallar": haric_kanallar,
+                                "sorunlu_alanlar": zarf.get("sorunlu_alanlar", []),
+                            },
+                            aktif_ajan="ajan3",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
+                        aktif_ajan = hedef
+                        continue
+
+                    nihai_durum = "onay"
+                    nihai_mesaj = (
+                        f"Zincir başarıyla tamamlandı: "
+                        f"{zarf['nihai_rapor'].get('toplam_kampanya', 0)} kampanya onaylandı."
+                    )
+                    son_cikti = zarf
+                    break
+        except Exception as exc:
+            nihai_durum = "hata"
+            nihai_mesaj = f"Orkestratör çalışırken hata oluştu: {exc}"
+            self._olay_yaz(
+                log_dosyasi,
+                oid,
+                "zincir_hata",
+                {"hata": str(exc)},
+                aktif_ajan=aktif_ajan,
+                tur=tur,
+                red_turu=red_turu,
+            )
+        finally:
+            self.arac_adi = onceki_arac
+            self.max_red_turu = onceki_max_red
+
+        bitis_zamani = utc_now()
+        if son_cikti is not None:
+            son_cikti_yol = run_dir / "son-cikti.json"
+            son_cikti_yol.write_text(
+                json.dumps(son_cikti, ensure_ascii=False, indent=2) + "\n",
+                encoding="utf-8",
+            )
+
+        ozet = _anonimize_et(
+            {
+                "oturum_id": oid,
+                "durum": nihai_durum,
+                "mesaj": nihai_mesaj,
+                "arac": secilen_arac,
+                "baslangic_zamani": baslangic_zamani,
+                "bitis_zamani": bitis_zamani,
+                "toplam_adim": len(adimlar),
+                "red_turu": red_turu,
+                "max_red_turu": max_red,
+                "haric_kanallar": haric_kanallar,
+                "istek": {
+                    "gorev_metni": istek.gorev_metni,
+                    "kategori": istek.kategori,
+                    "hedef_bolge": istek.hedef_bolge,
+                    "toplam_butce": istek.toplam_butce,
+                    "hedef_cpa_max": istek.hedef_cpa_max,
+                    "kampanya_sayisi": istek.kampanya_sayisi,
+                    "limit": istek.limit,
+                },
+                "log_dosyasi": _goreceli_yol(log_dosyasi, self.calisma_dizini),
+                "adimlar": adimlar,
+                "red_gecmisi": red_gecmisi,
+                "son_cikti": son_cikti,
+            },
+            self.calisma_dizini,
+        )
+
+        ozet_dosyasi.write_text(
+            json.dumps(ozet, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        self._olay_yaz(
+            log_dosyasi,
+            oid,
+            "zincir_tamamlandi",
+            {
+                "durum": nihai_durum,
+                "mesaj": nihai_mesaj,
+                "toplam_adim": len(adimlar),
+                "red_turu": red_turu,
+                "max_red_turu": max_red,
+                "ozet_dosyasi": _goreceli_yol(ozet_dosyasi, self.calisma_dizini),
+            },
+            aktif_ajan="cekirdek",
+            tur=tur,
+            red_turu=red_turu,
+        )
+
+        _guvenli_yazdir(f"\n[Orkestratör] Koşu Bitti -> Durum: {nihai_durum} | {nihai_mesaj}")
+        _guvenli_yazdir(f"[Orkestratör] Birleşik oturum kaydı: {_goreceli_yol(log_dosyasi, self.calisma_dizini)}")
+        return ozet
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(
+        description="PrimeBee Çekirdek — 3 Ajanlı Zed ACP Orkestratörü (Ajan 1 -> Ajan 2 -> Ajan 3)"
+    )
+    parser.add_argument("--config", type=Path, default=Path("config.json"), help="Ayar dosyası yolu")
+    parser.add_argument("--arac", type=str, default=None, help="Zed ACP aracı (config.json anahtarı)")
+    parser.add_argument("--gorev", type=str, default=GorevIstegi.gorev_metni, help="Kullanıcı iş tanımı")
+    parser.add_argument("--kategori", type=str, default="Moda", help="Hedef sektör/kategori")
+    parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
+    parser.add_argument("--toplam-butce", type=float, default=10000.0, help="Toplam kampanya bütçesi (TL)")
+    parser.add_argument("--hedef-cpa-max", type=float, default=80.0, help="Hedef tavan CPA eşiği (TL)")
+    parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
+    parser.add_argument("--limit", type=int, default=4, help="Ajan 1 maksimum kayıt sayısı")
+    parser.add_argument("--max-red-turu", type=int, default=None, help="Maksimum geri gönderme turu (varsayılan: 2)")
+    parser.add_argument("--otomatik-onay", action="store_true", help="İzin isteklerini otomatik onayla")
+    args = parser.parse_args()
+
+    orkestrator = ZincirOrkestrator(
+        config_path=args.config,
+        arac_adi=args.arac,
+        otomatik_onay=args.otomatik_onay,
+        max_red_turu=args.max_red_turu,
+    )
+    istek = GorevIstegi(
+        gorev_metni=args.gorev,
+        kategori=args.kategori,
+        hedef_bolge=args.hedef_bolge,
+        toplam_butce=args.toplam_butce,
+        hedef_cpa_max=args.hedef_cpa_max,
+        kampanya_sayisi=args.kampanya_sayisi,
+        limit=args.limit,
+        arac_adi=args.arac,
+        max_red_turu=args.max_red_turu,
+    )
+    ozet = orkestrator.calistir(istek)
+    return 0 if ozet["durum"] in ("onay", "ust_sinir_asildi") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

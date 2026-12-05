@@ -8,12 +8,24 @@ Bu betik, agentclientprotocol.com v1 standardına uygun olarak stdin/stdout
 - session/prompt
 - session/request_permission (options + outcome.optionId)
 - session/update (tool_call, tool_call_update, agent_message_chunk)
+
+Desteklenen test akışları:
+1. Hafta 1 tekil simülasyon testi (src/simulasyon.py)
+2. Hafta 2 üç ajanlı orkestrasyon testleri ([PRIMEBEE-AJAN1], [PRIMEBEE-AJAN2], [PRIMEBEE-AJAN3]):
+   - Ajan 1: sözleşmeye uygun taze test verisi üretir (veya PRIMEBEE_MOCK_MODE=ajan2_red_sonra_onay
+     modunda ilk turda kasıtlı eksik/bayat veri yazıp red sonrası düzeltir).
+   - Ajan 2 ve Ajan 3: gerçek src/ajan2_calistir.py ve src/ajan3_calistir.py betiklerini
+     izin onayı alarak çalıştırır.
 """
 
 import json
+import os
+import re
+import shlex
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
 
 if sys.platform == "win32":
     if hasattr(sys.stdin, "reconfigure"):
@@ -26,10 +38,166 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
+def utc_iso_sec(offset_hours: int = 0) -> str:
+    return (datetime.now(timezone.utc) + timedelta(hours=offset_hours)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
 def send_message(msg: dict) -> None:
     line = json.dumps(msg, ensure_ascii=False)
     sys.stdout.write(line + "\n")
     sys.stdout.flush()
+
+
+def _prompt_metnini_al(params: dict) -> str:
+    prompt = params.get("prompt", [])
+    if isinstance(prompt, str):
+        return prompt
+    if isinstance(prompt, list):
+        return "\n".join(
+            parca.get("text", "") for parca in prompt if isinstance(parca, dict)
+        )
+    return ""
+
+
+def _komut_satirini_cikar(prompt_metni: str) -> str:
+    eslesme = re.search(r"^KOMUT:\s*(.+)$", prompt_metni, re.MULTILINE)
+    return eslesme.group(1).strip() if eslesme else ""
+
+
+def _cikti_yolunu_cikar(komut: str) -> str:
+    try:
+        parcalar = shlex.split(komut)
+    except ValueError:
+        parcalar = komut.split()
+    for i, p in enumerate(parcalar):
+        if p == "--cikti" and i + 1 < len(parcalar):
+            return parcalar[i + 1]
+    return "data/ajan1-cikti.json"
+
+
+def _arg_degeri(komut: str, bayrak: str, varsayilan: str) -> str:
+    try:
+        parcalar = shlex.split(komut)
+    except ValueError:
+        parcalar = komut.split()
+    for i, p in enumerate(parcalar):
+        if p == bayrak and i + 1 < len(parcalar):
+            return parcalar[i + 1]
+    return varsayilan
+
+
+def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
+    """Ajan 1 için sözleşmeye uygun (veya test moduna göre hatalı) JSON zarfı üretir."""
+    mock_mode = os.environ.get("PRIMEBEE_MOCK_MODE", "onay")
+    cikti_yol = Path(_cikti_yolunu_cikar(komut))
+    kategori = _arg_degeri(komut, "--kategori", "Moda")
+    bolge = _arg_degeri(komut, "--hedef_bolge", "TR-Marmara")
+    simdi = utc_iso_sec()
+
+    bozuk_uret = (
+        (mock_mode == "ajan2_red_sonra_onay" and red_turu == 0)
+        or (mock_mode == "ajan2_ust_sinir")
+    )
+
+    if bozuk_uret:
+        eski_zaman = utc_iso_sec(offset_hours=-72)
+        zarf = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan2",
+            "zaman_damgasi": simdi,
+            "kategori": kategori,
+            "toplam_kayit": 1,
+            "veriler": [
+                {
+                    "reklam_id": "RAD-TEST-001",
+                    "kaynak": "Google Trends",
+                    "uretim_zamani": eski_zaman,
+                    "kategori": kategori,
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": "Bayat Trend Kaydı",
+                    "reklam_metni": "72 saat öncesine ait bayat veri.",
+                    "reklam_formati": "Metin",
+                    "trend_kelime": "kis-sezonu",
+                    "trend_puani": None,
+                    "tahmini_rakip_cpa_tl": 65.00,
+                }
+            ],
+        }
+    else:
+        zarf = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan2",
+            "zaman_damgasi": simdi,
+            "kategori": kategori,
+            "toplam_kayit": 3,
+            "veriler": [
+                {
+                    "reklam_id": "RAD-TEST-001",
+                    "kaynak": "Google Trends",
+                    "uretim_zamani": simdi,
+                    "kategori": kategori,
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": "Google Trends TR (Alisveris): kis sezonu mont",
+                    "reklam_metni": "Türkiye genelinde son 24 saatte 50 B+ arama hacmiyle öne çıkan kış sezonu mont trendi.",
+                    "reklam_formati": "Gorsel",
+                    "trend_kelime": "kis-sezonu",
+                    "trend_puani": 88,
+                    "tahmini_rakip_cpa_tl": 64.50,
+                },
+                {
+                    "reklam_id": "RAD-TEST-002",
+                    "kaynak": "Google Trends",
+                    "uretim_zamani": simdi,
+                    "kategori": kategori,
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": "Google Trends TR (Alisveris): termal iclik",
+                    "reklam_metni": "Soğuk havalarda yükselen termal içlik arama trendi.",
+                    "reklam_formati": "Metin",
+                    "trend_kelime": "termal-iclik",
+                    "trend_puani": 76,
+                    "tahmini_rakip_cpa_tl": 59.00,
+                },
+                {
+                    "reklam_id": "RAD-TEST-003",
+                    "kaynak": "Google Trends",
+                    "uretim_zamani": simdi,
+                    "kategori": kategori,
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": "Google Trends TR (Genel): kislik bot",
+                    "reklam_metni": "Kışlık su geçirmez bot modellerinde yüksek arama ilgisi.",
+                    "reklam_formati": "Gorsel",
+                    "trend_kelime": "kislik-bot",
+                    "trend_puani": 82,
+                    "tahmini_rakip_cpa_tl": 68.20,
+                },
+            ],
+        }
+
+    cikti_yol.parent.mkdir(parents=True, exist_ok=True)
+    cikti_yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True, f"Ajan 1 test çıktısı yazıldı: {cikti_yol} (tur={tur}, bozuk={bozuk_uret})"
+
+
+def _gercek_python_komutunu_calistir(komut: str) -> tuple[bool, str]:
+    """'python ...' ile başlayan komutu mevcut Python yorumlayıcısıyla çalıştırır."""
+    parcalar = shlex.split(komut)
+    if parcalar and parcalar[0] in ("python", "python3"):
+        parcalar[0] = sys.executable
+    run_res = subprocess.run(
+        parcalar,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=45,
+    )
+    cikti = (run_res.stdout or "").strip()
+    hata = (run_res.stderr or "").strip()
+    if run_res.returncode != 0:
+        return False, hata or cikti or f"Çıkış kodu: {run_res.returncode}"
+    return True, cikti
 
 
 def run_acp_agent() -> None:
@@ -58,7 +226,7 @@ def run_acp_agent() -> None:
                     "agentInfo": {
                         "name": "PrimeBee-ZedACP-TestAgent",
                         "title": "PrimeBee Zed ACP v1 Test Ajanı",
-                        "version": "1.1.0",
+                        "version": "2.0.0",
                     },
                     "agentCapabilities": {
                         "loadSession": False,
@@ -68,7 +236,7 @@ def run_acp_agent() -> None:
             send_message(res)
 
         elif method == "session/new":
-            session_id = "sess-primebee-001"
+            session_id = f"sess-primebee-{os.environ.get('PRIMEBEE_AKTIF_AJAN', '001')}"
             res = {
                 "jsonrpc": "2.0",
                 "id": req_id,
@@ -82,7 +250,27 @@ def run_acp_agent() -> None:
             perm_counter += 1
             perm_req_id = f"perm-{perm_counter}"
             tool_call_id = f"call-{perm_counter}"
-            cmd = f'"{sys.executable}" src/simulasyon.py --kampanya_sayisi 5 --tohum 42'
+            prompt_metni = _prompt_metnini_al(params)
+            komut_satiri = _komut_satirini_cikar(prompt_metni)
+            tur = int(os.environ.get("PRIMEBEE_TUR", "1"))
+            red_turu = int(os.environ.get("PRIMEBEE_RED_TURU", "0"))
+
+            if "[PRIMEBEE-AJAN1]" in prompt_metni:
+                baslik = "Ajan 1 web veri toplama betiğini çalıştır"
+                cmd = komut_satiri or "python src/ajan1_toplayici.py"
+                mod = "ajan1"
+            elif "[PRIMEBEE-AJAN2]" in prompt_metni:
+                baslik = "Ajan 2 birleştirme ve analiz betiğini çalıştır"
+                cmd = komut_satiri or "python src/ajan2_calistir.py"
+                mod = "ajan2"
+            elif "[PRIMEBEE-AJAN3]" in prompt_metni:
+                baslik = "Ajan 3 denetim ve nihai çıktı betiğini çalıştır"
+                cmd = komut_satiri or "python src/ajan3_calistir.py"
+                mod = "ajan3"
+            else:
+                baslik = "PrimeBee kampanya simülasyonunu çalıştır"
+                cmd = f'"{sys.executable}" src/simulasyon.py --kampanya_sayisi 5 --tohum 42'
+                mod = "simulasyon"
 
             # 1. Araç çağrısını bildir (session/update: tool_call)
             send_message({
@@ -93,7 +281,7 @@ def run_acp_agent() -> None:
                     "update": {
                         "sessionUpdate": "tool_call",
                         "toolCallId": tool_call_id,
-                        "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                        "title": baslik,
                         "kind": "execute",
                         "status": "pending",
                         "rawInput": {"command": cmd},
@@ -110,7 +298,7 @@ def run_acp_agent() -> None:
                     "sessionId": session_id,
                     "toolCall": {
                         "toolCallId": tool_call_id,
-                        "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                        "title": baslik,
                         "kind": "execute",
                         "status": "pending",
                         "rawInput": {"command": cmd},
@@ -152,24 +340,29 @@ def run_acp_agent() -> None:
                         "update": {
                             "sessionUpdate": "tool_call_update",
                             "toolCallId": tool_call_id,
-                            "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                            "title": baslik,
                             "status": "in_progress",
                         },
                     },
                 })
 
                 try:
-                    run_res = subprocess.run(
-                        cmd,
-                        shell=True,
-                        capture_output=True,
-                        text=True,
-                        encoding="utf-8",
-                        errors="replace",
-                        timeout=30,
-                    )
-                    cmd_success = run_res.returncode == 0
-                    cmd_stdout = run_res.stdout.strip()
+                    if mod == "ajan1":
+                        cmd_success, cmd_stdout = _ajan1_mock_yaz(cmd, tur, red_turu)
+                    elif mod in ("ajan2", "ajan3"):
+                        cmd_success, cmd_stdout = _gercek_python_komutunu_calistir(cmd)
+                    else:
+                        run_res = subprocess.run(
+                            cmd,
+                            shell=True,
+                            capture_output=True,
+                            text=True,
+                            encoding="utf-8",
+                            errors="replace",
+                            timeout=30,
+                        )
+                        cmd_success = run_res.returncode == 0
+                        cmd_stdout = run_res.stdout.strip()
                 except Exception as exc:
                     cmd_success = False
                     cmd_stdout = str(exc)
@@ -182,17 +375,21 @@ def run_acp_agent() -> None:
                         "update": {
                             "sessionUpdate": "tool_call_update",
                             "toolCallId": tool_call_id,
-                            "title": "PrimeBee kampanya simülasyonunu çalıştır",
+                            "title": baslik,
                             "status": "completed" if cmd_success else "failed",
-                            "rawOutput": {"stdout": cmd_stdout[:200], "timestamp": utc_now()},
+                            "rawOutput": {"stdout": cmd_stdout[:300], "timestamp": utc_now()},
                         },
                     },
                 })
 
-                ozet = (
-                    "PrimeBee kampanya simülasyonu başarıyla çalıştırıldı (5 kampanya üretildi). "
-                    f"Çıktı: {cmd_stdout[:150]}"
-                )
+                if mod == "simulasyon":
+                    ozet = (
+                        "PrimeBee kampanya simülasyonu başarıyla çalıştırıldı (5 kampanya üretildi). "
+                        f"Çıktı: {cmd_stdout[:150]}"
+                    )
+                else:
+                    ozet = f"{baslik} tamamlandı (başarılı={cmd_success}). Çıktı: {cmd_stdout[:220]}"
+
                 send_message({
                     "jsonrpc": "2.0",
                     "method": "session/update",

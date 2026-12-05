@@ -1,0 +1,262 @@
+"""PrimeBee Çekirdek — 3 Ajanlı Orkestratör, Geri Gönderme Döngüsü ve Web Arayüzü Testleri.
+
+Depo kökünden çalıştırma:
+    python -m unittest tests/test_orkestrator.py -v
+"""
+
+import json
+import sys
+import tempfile
+import threading
+import time
+import unittest
+import urllib.request
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(KOK / "src"))
+
+from arayuz import sunucu_olustur  # noqa: E402
+from orkestrator import GorevIstegi, ZincirOrkestrator, red_kanallarini_cikar  # noqa: E402
+
+
+class TestZincirOrkestrator(unittest.TestCase):
+    def setUp(self) -> None:
+        self.config_path = KOK / "config.json"
+
+    def test_basarili_uctan_uca_uc_ajan_zinciri(self) -> None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                max_red_turu=2,
+                runs_dizini=Path(gecici_dizin),
+            )
+            istek = GorevIstegi(
+                kategori="Moda",
+                hedef_bolge="TR-Marmara",
+                toplam_butce=6000.0,
+                hedef_cpa_max=80.0,
+                kampanya_sayisi=2,
+                arac_adi="mock",
+            )
+            ozet = ork.calistir(istek)
+
+            self.assertEqual(ozet["durum"], "onay")
+            self.assertEqual(ozet["red_turu"], 0)
+            self.assertEqual([a["ajan"] for a in ozet["adimlar"]], ["ajan1", "ajan2", "ajan3"])
+            self.assertEqual(ozet["son_cikti"]["durum"], "onay")
+            self.assertEqual(ozet["son_cikti"]["nihai_rapor"]["toplam_kampanya"], 2)
+
+            log_yol = Path(gecici_dizin) / ozet["oturum_id"] / "session.jsonl"
+            self.assertTrue(log_yol.exists())
+            log_metni = log_yol.read_text(encoding="utf-8")
+            self.assertNotIn(str(KOK), log_metni)
+            kayitlar = [json.loads(s) for s in log_metni.splitlines() if s.strip()]
+            olaylar = [k["event"] for k in kayitlar]
+            self.assertIn("zincir_basladi", olaylar)
+            self.assertIn("permission_requested", olaylar)
+            self.assertIn("permission_decision", olaylar)
+            self.assertIn("zincir_tamamlandi", olaylar)
+            ajanlar = {k.get("baglam", {}).get("aktif_ajan") for k in kayitlar}
+            self.assertTrue({"ajan1", "ajan2", "ajan3"}.issubset(ajanlar))
+
+    def test_ajan3_red_sonrasi_ajan2_yeniden_calisma_ve_onay(self) -> None:
+        """kampanya_sayisi=3 ve CPA<=80 iken Google Ads (123.46 TL) reddedilir, Ajan 2 hariç tutup onay alır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                max_red_turu=2,
+                runs_dizini=Path(gecici_dizin),
+            )
+            istek = GorevIstegi(
+                kategori="Moda",
+                hedef_bolge="TR-Marmara",
+                toplam_butce=10000.0,
+                hedef_cpa_max=80.0,
+                kampanya_sayisi=3,
+                arac_adi="mock",
+            )
+            ozet = ork.calistir(istek)
+
+            self.assertEqual(ozet["durum"], "onay")
+            self.assertEqual(ozet["red_turu"], 1)
+            self.assertIn("Google Ads", ozet["haric_kanallar"])
+            self.assertEqual(len(ozet["red_gecmisi"]), 1)
+            self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["gonderen_ajan"], "ajan3")
+            self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["hedef_ajan"], "ajan2")
+            self.assertEqual(
+                [a["ajan"] for a in ozet["adimlar"]],
+                ["ajan1", "ajan2", "ajan3", "ajan2", "ajan3"],
+            )
+
+    def test_ajan2_red_sonrasi_ajan1_yeniden_calisma_ve_onay(self) -> None:
+        """Ajan 1 ilk turda bayat/eksik veri döner; Ajan 2 reddeder; Ajan 1 yeniler ve zincir onaylanır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                max_red_turu=2,
+                runs_dizini=Path(gecici_dizin),
+                ek_env={"PRIMEBEE_MOCK_MODE": "ajan2_red_sonra_onay"},
+            )
+            istek = GorevIstegi(
+                kategori="Moda",
+                hedef_bolge="TR-Marmara",
+                toplam_butce=6000.0,
+                hedef_cpa_max=80.0,
+                kampanya_sayisi=2,
+                arac_adi="mock",
+            )
+            ozet = ork.calistir(istek)
+
+            self.assertEqual(ozet["durum"], "onay")
+            self.assertEqual(ozet["red_turu"], 1)
+            self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["gonderen_ajan"], "ajan2")
+            self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["hedef_ajan"], "ajan1")
+            self.assertEqual(
+                [a["ajan"] for a in ozet["adimlar"]],
+                ["ajan1", "ajan2", "ajan1", "ajan2", "ajan3"],
+            )
+
+    def test_geri_gonderme_ust_siniri_asilinca_cokmeden_durur(self) -> None:
+        """max_red_turu=2 aşıldığında program çökmeden 'ust_sinir_asildi' ile durmalıdır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                max_red_turu=2,
+                runs_dizini=Path(gecici_dizin),
+                ek_env={"PRIMEBEE_MOCK_MODE": "ajan2_ust_sinir"},
+            )
+            istek = GorevIstegi(
+                kategori="Moda",
+                hedef_bolge="TR-Marmara",
+                toplam_butce=6000.0,
+                hedef_cpa_max=80.0,
+                kampanya_sayisi=2,
+                arac_adi="mock",
+                max_red_turu=2,
+            )
+            ozet = ork.calistir(istek)
+
+            self.assertEqual(ozet["durum"], "ust_sinir_asildi")
+            self.assertEqual(ozet["red_turu"], 3)
+            self.assertIn("üst sınırı", ozet["mesaj"].lower())
+            log_yol = Path(gecici_dizin) / ozet["oturum_id"] / "session.jsonl"
+            olaylar = [json.loads(s)["event"] for s in log_yol.read_text(encoding="utf-8").splitlines() if s.strip()]
+            self.assertIn("ust_sinir_asildi", olaylar)
+
+    def test_izin_reddedilince_kontrollu_durur(self) -> None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=False,
+                izin_callback=lambda _istek: "deny",
+                runs_dizini=Path(gecici_dizin),
+            )
+            ozet = ork.calistir(GorevIstegi(arac_adi="mock"))
+            self.assertEqual(ozet["durum"], "izin_reddedildi")
+
+    def test_red_kanallarini_cikar_yardimcisi(self) -> None:
+        red = {
+            "sorunlu_alanlar": [
+                {"kampanya_kodu": "CMP-OPT-03", "alan": "simule_cpa_tl"},
+            ]
+        }
+        ajan2 = {
+            "onerilen_kampanyalar": [
+                {"kampanya_kodu": "CMP-OPT-01", "kanal": "E-posta"},
+                {"kampanya_kodu": "CMP-OPT-03", "kanal": "Google Ads"},
+            ]
+        }
+        self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
+
+
+class TestArayuzSunucusu(unittest.TestCase):
+    def test_web_arayuzu_dort_bilesen_ve_canli_izin_onayi(self) -> None:
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            sunucu = sunucu_olustur(
+                config_path=KOK / "config.json",
+                host="127.0.0.1",
+                port=0,
+                runs_dizini=Path(gecici_dizin),
+            )
+            port = sunucu.server_address[1]
+            t = threading.Thread(target=sunucu.serve_forever, daemon=True)
+            t.start()
+            base = f"http://127.0.0.1:{port}"
+            try:
+                # 1. Ana sayfa ve 4 bileşen başlıkları
+                with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
+                    html = resp.read().decode("utf-8")
+                    self.assertEqual(resp.status, 200)
+                    self.assertIn("İş Girişi ve Zed ACP Araç Seçimi", html)
+                    self.assertIn("Canlı İlerleme", html)
+                    self.assertIn("İzin Onay İsteği", html)
+                    self.assertIn("Sonuç ve Birleşik Oturum Kaydı", html)
+
+                # 2. Config uç noktası
+                with urllib.request.urlopen(f"{base}/api/config", timeout=5) as resp:
+                    cfg = json.loads(resp.read().decode("utf-8"))
+                    self.assertIn("araclar", cfg)
+                    self.assertIn("max_red_turu", cfg)
+
+                # 3. Manuel izin onaylı koşu başlat ve tüm izinleri UI API üzerinden onayla
+                req = urllib.request.Request(
+                    f"{base}/api/run",
+                    data=json.dumps({
+                        "arac_adi": "mock",
+                        "kategori": "Moda",
+                        "hedef_bolge": "TR-Marmara",
+                        "toplam_butce": 6000,
+                        "hedef_cpa_max": 80,
+                        "kampanya_sayisi": 2,
+                        "otomatik_onay": False,
+                    }).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    baslat = json.loads(resp.read().decode("utf-8"))
+                    oid = baslat["oturum_id"]
+
+                onaylanan_izin = 0
+                son_durum = None
+                for _ in range(400):
+                    with urllib.request.urlopen(f"{base}/api/runs/{oid}", timeout=5) as resp:
+                        son_durum = json.loads(resp.read().decode("utf-8"))
+                    for bekleyen in son_durum.get("bekleyen_izinler", []):
+                        izin_req = urllib.request.Request(
+                            f"{base}/api/permission",
+                            data=json.dumps({"izin_id": bekleyen["izin_id"], "karar": "allow"}).encode("utf-8"),
+                            headers={"Content-Type": "application/json"},
+                            method="POST",
+                        )
+                        with urllib.request.urlopen(izin_req, timeout=5) as iresp:
+                            self.assertEqual(iresp.status, 200)
+                            onaylanan_izin += 1
+                    if son_durum["durum"] != "calisiyor":
+                        break
+                    time.sleep(0.1)
+
+                self.assertIsNotNone(son_durum)
+                self.assertEqual(son_durum["durum"], "onay")
+                self.assertGreaterEqual(onaylanan_izin, 3)
+
+                with urllib.request.urlopen(f"{base}/api/runs", timeout=5) as resp:
+                    gecmis = json.loads(resp.read().decode("utf-8"))
+                    self.assertTrue(any(x["oturum_id"] == oid for x in gecmis))
+            finally:
+                sunucu.shutdown()
+                sunucu.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()
