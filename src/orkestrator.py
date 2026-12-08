@@ -35,6 +35,18 @@ AJAN_ETIKETLERI = {
     "ajan3": "Ajan 3 (Denetim ve Son Çıktı)",
 }
 
+ONAY_HEDEFLERI: Dict[str, Tuple[str, ...]] = {
+    "ajan1": ("ajan2",),
+    "ajan2": ("ajan3",),
+    "ajan3": ("kullanici",),
+}
+
+RED_HEDEFLERI: Dict[str, Tuple[str, ...]] = {
+    "ajan1": ("ajan1",),
+    "ajan2": ("ajan1",),
+    "ajan3": ("ajan2", "ajan1"),
+}
+
 
 @dataclass
 class GorevIstegi:
@@ -93,21 +105,65 @@ def zarf_oku(yol: Path) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
     return veri, None
 
 
+def _iso8601_utc_gecerli_mi(deger: Any) -> bool:
+    """ISO 8601 UTC zaman damgasını (YYYY-MM-DDTHH:MM:SSZ) doğrular."""
+    if not isinstance(deger, str):
+        return False
+    try:
+        datetime.strptime(deger, "%Y-%m-%dT%H:%M:%SZ")
+    except ValueError:
+        return False
+    return True
+
+
 def zarf_dogrula(ajan: str, zarf: Dict[str, Any]) -> Tuple[bool, str]:
-    """Ajan zarfının temel docs/mesaj-bicimi.md yapısını doğrular."""
+    """Ajan zarfının docs/mesaj-bicimi.md sözleşme yapısını ve yön/kimlik kurallarını doğrular."""
+    if not isinstance(zarf, dict):
+        return False, f"{ajan} zarfı JSON nesnesi olmalıdır."
+
+    if ajan not in ONAY_HEDEFLERI:
+        return False, f"Bilinmeyen ajan kimliği: {ajan!r}"
+
     durum = zarf.get("durum")
     if durum not in ("onay", "red"):
         return False, f"{ajan} zarfında geçersiz durum değeri: {durum!r}"
 
     for alan in ("gonderen_ajan", "hedef_ajan", "zaman_damgasi"):
-        if not zarf.get(alan):
+        deger = zarf.get(alan)
+        if not isinstance(deger, str) or not deger.strip():
             return False, f"{ajan} zarfında zorunlu alan eksik: {alan}"
 
+    gonderen = zarf["gonderen_ajan"]
+    if gonderen != ajan:
+        return False, f"{ajan} zarfında gonderen_ajan '{ajan}' olmalıdır (gelen: {gonderen!r})."
+
+    zaman_damgasi = zarf["zaman_damgasi"]
+    if not _iso8601_utc_gecerli_mi(zaman_damgasi):
+        return False, (
+            f"{ajan} zarfında zaman_damgasi geçerli ISO 8601 UTC biçiminde "
+            f"(YYYY-MM-DDTHH:MM:SSZ) olmalıdır (gelen: {zaman_damgasi!r})."
+        )
+
+    hedef = zarf["hedef_ajan"]
+    izinli_hedefler = RED_HEDEFLERI[ajan] if durum == "red" else ONAY_HEDEFLERI[ajan]
+    if hedef not in izinli_hedefler:
+        beklenen_metin = ", ".join(izinli_hedefler)
+        return False, (
+            f"{ajan} {durum} zarfında hedef_ajan sözleşmeye aykırı: {hedef!r} "
+            f"(beklenen: {beklenen_metin})."
+        )
+
     if durum == "red":
-        if not zarf.get("gerekce"):
+        gerekce = zarf.get("gerekce")
+        if not isinstance(gerekce, str) or not gerekce.strip():
             return False, f"{ajan} red zarfında 'gerekce' alanı eksik."
-        if not isinstance(zarf.get("sorunlu_alanlar"), list):
-            return False, f"{ajan} red zarfında 'sorunlu_alanlar' liste olmalıdır."
+        sorunlu_alanlar = zarf.get("sorunlu_alanlar")
+        if (
+            not isinstance(sorunlu_alanlar, list)
+            or not sorunlu_alanlar
+            or not all(isinstance(s, dict) for s in sorunlu_alanlar)
+        ):
+            return False, f"{ajan} red zarfında 'sorunlu_alanlar' boş olmayan nesne listesi olmalıdır."
         return True, "ok"
 
     if ajan == "ajan1":
@@ -121,6 +177,11 @@ def zarf_dogrula(ajan: str, zarf: Dict[str, Any]) -> Tuple[bool, str]:
         for alan in ("oneri_id", "kaynak", "uretim_zamani"):
             if not zarf.get(alan):
                 return False, f"Ajan 2 onay zarfında zorunlu alan eksik: {alan}"
+        if not _iso8601_utc_gecerli_mi(zarf.get("uretim_zamani")):
+            return False, (
+                "Ajan 2 onay zarfında uretim_zamani geçerli ISO 8601 UTC biçiminde "
+                f"(YYYY-MM-DDTHH:MM:SSZ) olmalıdır (gelen: {zarf.get('uretim_zamani')!r})."
+            )
         kampanyalar = zarf.get("onerilen_kampanyalar")
         if not isinstance(kampanyalar, list) or not kampanyalar:
             return False, "Ajan 2 onay zarfında 'onerilen_kampanyalar' boş olamaz."
@@ -491,6 +552,15 @@ class ZincirOrkestrator:
 
                     gecerli, dogrulama_not = zarf_dogrula("ajan1", zarf)
                     if not gecerli:
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "zarf_hatasi",
+                            {"ajan": "ajan1", "dosya": cikti_rel, "hata": dogrulama_not},
+                            aktif_ajan="ajan1",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
                         nihai_durum = "hata"
                         nihai_mesaj = dogrulama_not
                         break
@@ -513,6 +583,11 @@ class ZincirOrkestrator:
                     })
 
                     if zarf["durum"] == "red":
+                        hedef = zarf["hedef_ajan"]
+                        if hedef not in RED_HEDEFLERI["ajan1"]:
+                            nihai_durum = "hata"
+                            nihai_mesaj = f"Ajan 1 red zarfında geçersiz hedef_ajan: {hedef!r}"
+                            break
                         red_turu += 1
                         red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
                         if red_turu > max_red:
@@ -537,12 +612,12 @@ class ZincirOrkestrator:
                             log_dosyasi,
                             oid,
                             "geri_gonderme",
-                            {"red_turu": red_turu, "hedef_ajan": "ajan1", "gerekce": zarf.get("gerekce")},
+                            {"red_turu": red_turu, "hedef_ajan": hedef, "gerekce": zarf.get("gerekce")},
                             aktif_ajan="ajan1",
                             tur=tur,
                             red_turu=red_turu,
                         )
-                        aktif_ajan = "ajan1"
+                        aktif_ajan = hedef
                         continue
 
                     son_ajan1_yol = cikti_yol
@@ -609,6 +684,15 @@ class ZincirOrkestrator:
 
                     gecerli, dogrulama_not = zarf_dogrula("ajan2", zarf)
                     if not gecerli:
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "zarf_hatasi",
+                            {"ajan": "ajan2", "dosya": secili_rel, "hata": dogrulama_not},
+                            aktif_ajan="ajan2",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
                         nihai_durum = "hata"
                         nihai_mesaj = dogrulama_not
                         break
@@ -631,9 +715,11 @@ class ZincirOrkestrator:
                     })
 
                     if zarf["durum"] == "red":
-                        hedef = zarf.get("hedef_ajan", "ajan1")
-                        if hedef not in ("ajan1", "ajan2"):
-                            hedef = "ajan1"
+                        hedef = zarf["hedef_ajan"]
+                        if hedef not in RED_HEDEFLERI["ajan2"]:
+                            nihai_durum = "hata"
+                            nihai_mesaj = f"Ajan 2 red zarfında geçersiz hedef_ajan: {hedef!r}"
+                            break
                         red_turu += 1
                         red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
                         if red_turu > max_red:
@@ -721,6 +807,15 @@ class ZincirOrkestrator:
 
                     gecerli, dogrulama_not = zarf_dogrula("ajan3", zarf)
                     if not gecerli:
+                        self._olay_yaz(
+                            log_dosyasi,
+                            oid,
+                            "zarf_hatasi",
+                            {"ajan": "ajan3", "dosya": secili_rel, "hata": dogrulama_not},
+                            aktif_ajan="ajan3",
+                            tur=tur,
+                            red_turu=red_turu,
+                        )
                         nihai_durum = "hata"
                         nihai_mesaj = dogrulama_not
                         break
@@ -743,9 +838,11 @@ class ZincirOrkestrator:
                     })
 
                     if zarf["durum"] == "red":
-                        hedef = zarf.get("hedef_ajan", "ajan2")
-                        if hedef not in ("ajan1", "ajan2"):
-                            hedef = "ajan2"
+                        hedef = zarf["hedef_ajan"]
+                        if hedef not in RED_HEDEFLERI["ajan3"]:
+                            nihai_durum = "hata"
+                            nihai_mesaj = f"Ajan 3 red zarfında geçersiz hedef_ajan: {hedef!r}"
+                            break
                         yeni_haric = red_kanallarini_cikar(zarf, son_ajan2_zarfi)
                         for k in yeni_haric:
                             if k not in haric_kanallar:

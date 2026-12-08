@@ -17,7 +17,12 @@ KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "src"))
 
 from arayuz import sunucu_olustur  # noqa: E402
-from orkestrator import GorevIstegi, ZincirOrkestrator, red_kanallarini_cikar  # noqa: E402
+from orkestrator import (  # noqa: E402
+    GorevIstegi,
+    ZincirOrkestrator,
+    red_kanallarini_cikar,
+    zarf_dogrula,
+)
 
 
 class TestZincirOrkestrator(unittest.TestCase):
@@ -177,6 +182,126 @@ class TestZincirOrkestrator(unittest.TestCase):
             ]
         }
         self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
+
+    def test_zarf_dogrula_bozuk_yon_kimlik_ve_zaman_reddeder(self) -> None:
+        """PR #89 incelemesi: gonderen_ajan, hedef_ajan ve zaman_damgasi sözleşmeye aykırıysa reddedilmeli."""
+        bozuk_red = {
+            "durum": "red",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "bogus",
+            "zaman_damgasi": "not-a-date",
+            "gerekce": "Bozuk zarf testi",
+            "sorunlu_alanlar": [{"kayit_id": "RAD-1", "alan": "trend_puani", "hata_turu": "eksik_alan", "mesaj": "eksik"}],
+        }
+        gecerli, mesaj = zarf_dogrula("ajan2", bozuk_red)
+        self.assertFalse(gecerli)
+        self.assertIn("gonderen_ajan", mesaj)
+
+        # Doğru gönderen ama geçersiz zaman damgası
+        for kotu_zaman in ("not-a-date", "2026-12-08", "2026-02-31T10:00:00Z"):
+            zarf = {**bozuk_red, "gonderen_ajan": "ajan2", "hedef_ajan": "ajan1", "zaman_damgasi": kotu_zaman}
+            ok, note = zarf_dogrula("ajan2", zarf)
+            self.assertFalse(ok, f"Geçersiz zaman kabul edilmemeli: {kotu_zaman}")
+            self.assertIn("zaman_damgasi", note)
+
+        # Doğru gönderen ve zaman ama geçersiz red hedefleri
+        for ajan, kotu_hedefler in (
+            ("ajan1", ("ajan2", "ajan3", "bogus")),
+            ("ajan2", ("bogus", "ajan2", "ajan3", "kullanici")),
+            ("ajan3", ("bogus", "ajan3", "kullanici")),
+        ):
+            for hedef in kotu_hedefler:
+                zarf = {
+                    **bozuk_red,
+                    "gonderen_ajan": ajan,
+                    "hedef_ajan": hedef,
+                    "zaman_damgasi": "2026-12-08T10:00:00Z",
+                }
+                ok, note = zarf_dogrula(ajan, zarf)
+                self.assertFalse(ok, f"{ajan} red için {hedef} kabul edilmemeli")
+                self.assertIn("hedef_ajan", note)
+
+        # Boş sorunlu_alanlar red zarfında reddedilmeli
+        bos_sorun = {
+            **bozuk_red,
+            "gonderen_ajan": "ajan2",
+            "hedef_ajan": "ajan1",
+            "zaman_damgasi": "2026-12-08T10:00:00Z",
+            "sorunlu_alanlar": [],
+        }
+        ok, _ = zarf_dogrula("ajan2", bos_sorun)
+        self.assertFalse(ok)
+
+        # Onay zarfında yanlış hedef_ajan reddedilmeli
+        ajan1_onay_yanlis_hedef = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan3",
+            "zaman_damgasi": "2026-12-08T10:00:00Z",
+            "veriler": [{"kaynak": "Google Trends", "uretim_zamani": "2026-12-08T10:00:00Z"}],
+        }
+        ok, note = zarf_dogrula("ajan1", ajan1_onay_yanlis_hedef)
+        self.assertFalse(ok)
+        self.assertIn("hedef_ajan", note)
+
+        # Geçerli red zarfları kabul edilmeli (ajan2 -> ajan1, ajan3 -> ajan2/ajan1)
+        for ajan, hedef in (("ajan1", "ajan1"), ("ajan2", "ajan1"), ("ajan3", "ajan2"), ("ajan3", "ajan1")):
+            gecerli_red = {
+                **bozuk_red,
+                "gonderen_ajan": ajan,
+                "hedef_ajan": hedef,
+                "zaman_damgasi": "2026-12-08T10:00:00Z",
+            }
+            ok, note = zarf_dogrula(ajan, gecerli_red)
+            self.assertTrue(ok, f"Geçerli red kabul edilmeli ({ajan} -> {hedef}): {note}")
+
+    def test_orkestrator_bozuk_red_zarfinda_sessiz_yonlendirme_yapmaz(self) -> None:
+        """Ajan 2 geçersiz hedef_ajan içeren red zarfı döndürürse zincir hata ile durmalı, ajan1'e dönmemelidir."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                max_red_turu=2,
+                runs_dizini=Path(gecici_dizin),
+            )
+            gercek_adim = ork._acp_adimi_calistir
+
+            def sahte_adim(oid, log_dosyasi, aktif_ajan, tur, red_turu, prompt, secilen_arac):
+                if aktif_ajan == "ajan2":
+                    red_yol = Path(gecici_dizin) / oid / f"tur{tur}-ajan2-red.json"
+                    red_yol.write_text(
+                        json.dumps(
+                            {
+                                "durum": "red",
+                                "gonderen_ajan": "ajan2",
+                                "hedef_ajan": "bogus",
+                                "zaman_damgasi": "2026-12-08T10:00:00Z",
+                                "gerekce": "Geçersiz hedef testi",
+                                "sorunlu_alanlar": [
+                                    {"kayit_id": "RAD-1", "alan": "trend_puani", "hata_turu": "eksik_alan", "mesaj": "eksik"}
+                                ],
+                            },
+                            ensure_ascii=False,
+                            indent=2,
+                        ),
+                        encoding="utf-8",
+                    )
+                    return {"stopReason": "end_turn", "summary": "bozuk red yazıldı"}
+                return gercek_adim(oid, log_dosyasi, aktif_ajan, tur, red_turu, prompt, secilen_arac)
+
+            ork._acp_adimi_calistir = sahte_adim  # type: ignore[method-assign]
+            ozet = ork.calistir(GorevIstegi(arac_adi="mock", kampanya_sayisi=2))
+
+            self.assertEqual(ozet["durum"], "hata")
+            self.assertEqual(ozet["red_turu"], 0)
+            self.assertEqual([a["ajan"] for a in ozet["adimlar"]], ["ajan1"])
+            self.assertIn("hedef_ajan", ozet["mesaj"])
+
+            log_yol = Path(gecici_dizin) / ozet["oturum_id"] / "session.jsonl"
+            olaylar = [json.loads(s)["event"] for s in log_yol.read_text(encoding="utf-8").splitlines() if s.strip()]
+            self.assertIn("zarf_hatasi", olaylar)
+            self.assertNotIn("geri_gonderme", olaylar)
 
 
 class TestArayuzSunucusu(unittest.TestCase):
