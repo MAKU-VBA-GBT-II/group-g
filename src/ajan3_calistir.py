@@ -17,9 +17,13 @@ def main():
     parser = argparse.ArgumentParser(description="Ajan 3: CPA denetimi ve nihai onay/red çıktısı")
     parser.add_argument("--girdi", type=Path, default=KOK / "data" / "ajan2-uretilen.json")
     parser.add_argument("--cikti", type=Path, default=KOK / "data" / "ajan3-onay.json")
-    parser.add_argument("--red-cikti", type=Path, default=KOK / "data" / "ajan3-red.json")
+    parser.add_argument("--red-cikti", "--red_cikti", dest="red_cikti", type=Path, default=KOK / "data" / "ajan3-red.json")
     parser.add_argument("--simdi", default=None, help="Test için sabit UTC zaman (YYYY-MM-DDTHH:MM:SSZ)")
     args = parser.parse_args()
+
+    args.girdi = args.girdi if args.girdi.is_absolute() else KOK / args.girdi
+    args.cikti = args.cikti if args.cikti.is_absolute() else KOK / args.cikti
+    args.red_cikti = args.red_cikti if args.red_cikti.is_absolute() else KOK / args.red_cikti
 
     if not args.girdi.exists():
         sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")

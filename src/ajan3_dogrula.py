@@ -1,12 +1,17 @@
 """Ajan 3 - ALMA: Ajan 2 JSON zarfını sözleşmeye göre doğrular."""
 from datetime import datetime, timedelta, timezone
+import math
 
 ZORUNLU_UST = ["durum", "gonderen_ajan", "hedef_ajan", "zaman_damgasi", "oneri_id", "kaynak", "uretim_zamani", "onerilen_kampanyalar"]
 ZORUNLU_KAMPANYA = ["kampanya_kodu", "kanal", "kategori", "hedef_bolge", "uretilmis_baslik", "uretilmis_metin", "benzerlik_skoru", "planlanan_harcama_tl", "beklenen_donusum", "simule_cpa_tl", "hedef_cpa_max"]
+METIN_UST = ("oneri_id", "kaynak")
+METIN_KAMPANYA = ("kampanya_kodu", "kanal", "kategori", "hedef_bolge", "uretilmis_baslik", "uretilmis_metin")
 BAYATLIK_SAAT = 48
 
 
 def zaman_oku(metin):
+    if not isinstance(metin, str):
+        raise ValueError("Tarih metin biçiminde olmalı.")
     return datetime.strptime(metin, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
@@ -21,7 +26,16 @@ def _sorun(kayit_id, alan, hata_turu, mesaj, **ek):
 
 
 def _ondalik_deger(deger):
-    return isinstance(deger, (int, float)) and not isinstance(deger, bool)
+    if not isinstance(deger, (int, float)) or isinstance(deger, bool):
+        return False
+    try:
+        return math.isfinite(deger)
+    except OverflowError:
+        return False
+
+
+def _metin_dolu(deger):
+    return isinstance(deger, str) and bool(deger.strip())
 
 
 def dogrula(mesaj, simdi=None):
@@ -37,22 +51,22 @@ def dogrula(mesaj, simdi=None):
     for alan in ZORUNLU_UST:
         if mesaj.get(alan) in (None, ""):
             sorunlar.append(_sorun("-", alan, "eksik_alan", f"{alan} alanı boş veya null bırakılamaz."))
+        elif alan in METIN_UST and not _metin_dolu(mesaj[alan]):
+            sorunlar.append(_sorun("-", alan, "gecersiz_deger", f"{alan} boş olmayan bir metin olmalı."))
 
     if sorunlar:
         return sorunlar
 
-    try:
-        zaman = zaman_oku(mesaj["uretim_zamani"])
-        zarf_zamani = zaman_oku(mesaj["zaman_damgasi"])
-    except (ValueError, TypeError):
-        zaman = zarf_zamani = None
-        sorunlar.append(_sorun("-", "uretim_zamani", "gecersiz_deger", "Tarih alanları 'YYYY-MM-DDTHH:MM:SSZ' biçiminde olmalı."))
-    else:
-        for alan, tarih in (("uretim_zamani", zaman), ("zaman_damgasi", zarf_zamani)):
-            if tarih > simdi + timedelta(minutes=5):
-                sorunlar.append(_sorun("-", alan, "gelecek_zaman", f"{alan} gelecekte olamaz."))
-            elif simdi - tarih > timedelta(hours=BAYATLIK_SAAT):
-                sorunlar.append(_sorun("-", alan, "bayat_veri", f"{alan} {BAYATLIK_SAAT} saatten eski olamaz."))
+    for alan in ("uretim_zamani", "zaman_damgasi"):
+        try:
+            tarih = zaman_oku(mesaj[alan])
+        except (ValueError, TypeError):
+            sorunlar.append(_sorun("-", alan, "gecersiz_deger", f"{alan} 'YYYY-MM-DDTHH:MM:SSZ' biçiminde olmalı."))
+            continue
+        if tarih > simdi + timedelta(minutes=5):
+            sorunlar.append(_sorun("-", alan, "gelecek_zaman", f"{alan} gelecekte olamaz."))
+        elif simdi - tarih > timedelta(hours=BAYATLIK_SAAT):
+            sorunlar.append(_sorun("-", alan, "bayat_veri", f"{alan} {BAYATLIK_SAAT} saatten eski olamaz."))
 
     kampanyalar = mesaj.get("onerilen_kampanyalar")
     if not isinstance(kampanyalar, list) or not kampanyalar:
@@ -68,10 +82,13 @@ def dogrula(mesaj, simdi=None):
         for alan in ZORUNLU_KAMPANYA:
             if kampanya.get(alan) in (None, ""):
                 sorunlar.append(_sorun(kid, alan, "eksik_alan", f"{alan} alanı boş veya null bırakılamaz."))
-        if kampanya.get("kampanya_kodu"):
-            if kampanya["kampanya_kodu"] in kodlar:
+            elif alan in METIN_KAMPANYA and not _metin_dolu(kampanya[alan]):
+                sorunlar.append(_sorun(kid, alan, "gecersiz_deger", f"{alan} boş olmayan bir metin olmalı."))
+        kod = kampanya.get("kampanya_kodu")
+        if isinstance(kod, str) and kod:
+            if kod in kodlar:
                 sorunlar.append(_sorun(kid, "kampanya_kodu", "yinelenen_kayit", "kampanya_kodu benzersiz olmalı."))
-            kodlar.add(kampanya["kampanya_kodu"])
+            kodlar.add(kod)
 
         benzerlik = kampanya.get("benzerlik_skoru")
         if not _ondalik_deger(benzerlik) or not 0 <= benzerlik <= 1:
