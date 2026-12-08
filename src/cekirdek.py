@@ -18,6 +18,7 @@ Bu modül, Duyuru 10 ve 11 standartlarına ve resmi Zed ACP spesifikasyonuna
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,6 +28,70 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 ACP_PROTOCOL_VERSION = 1
+
+_MUTLAK_KULLANICI_DIZINI_DESENLERI = (
+    # Windows file:/// URL veya mutlak kullanıcı profili yolları (mevcut repo dışındaki hesaplar dahil)
+    re.compile(r"(?i)file:///[A-Za-z]:/(?:Users|Documents%20and%20Settings)/[^/\s\"'<>)\]]+"),
+    re.compile(
+        r"(?i)(?<![A-Za-z0-9._:-])/?[A-Za-z]:[/\\]{1,2}(?:Users|Documents and Settings)[/\\]{1,2}[^/\\\s\"'<>)\]]+"
+    ),
+    # macOS / Linux file:/// veya mutlak kullanıcı ev dizini yolları
+    re.compile(r"file:///(?:Users|home)/[^/\s\"'<>)\]]+"),
+    re.compile(r"(?<![A-Za-z0-9._:/-])/(?:Users|home)/[^/\s\"'<>)\]]+"),
+)
+
+
+def _kok_varyantlari(dizin: Path) -> List[str]:
+    """Bir dizinin Windows, POSIX ve file:// URI biçimlerini uzunluk sırasıyla döner."""
+    adaylar = set()
+    for taban in (dizin, dizin.resolve()):
+        str_yol = str(taban)
+        if str_yol:
+            adaylar.add(str_yol)
+            if "\\" in str_yol:
+                adaylar.add(str_yol.replace("\\", "\\\\"))
+        posix_yol = taban.as_posix()
+        if posix_yol:
+            adaylar.add(posix_yol)
+        try:
+            uri_yol = taban.as_uri()
+        except ValueError:
+            uri_yol = ""
+        if uri_yol:
+            adaylar.add(uri_yol)
+    return sorted((a for a in adaylar if a), key=len, reverse=True)
+
+
+def yollari_anonimize_et(deger: Any, calisma_dizini: Path) -> Any:
+    """Repo kökü ve repo dışındaki mutlak kullanıcı dizini yollarını (file:// dahil) maskeler."""
+    if isinstance(deger, dict):
+        return {anahtar: yollari_anonimize_et(alt, calisma_dizini) for anahtar, alt in deger.items()}
+    if isinstance(deger, list):
+        return [yollari_anonimize_et(alt, calisma_dizini) for alt in deger]
+    if not isinstance(deger, str):
+        return deger
+
+    metin = deger
+    for kok in _kok_varyantlari(calisma_dizini):
+        bayrak = re.IGNORECASE if (os.name == "nt" or ":" in kok) else 0
+        metin = re.sub(re.escape(kok), lambda _m: "<REPO>", metin, flags=bayrak)
+
+    metin = re.sub(r"(?i)file://+<REPO>", "<REPO>", metin)
+
+    try:
+        ev_dizini = Path.home()
+    except RuntimeError:
+        ev_dizini = None
+    if ev_dizini is not None:
+        for ev_kok in _kok_varyantlari(ev_dizini):
+            bayrak = re.IGNORECASE if (os.name == "nt" or ":" in ev_kok) else 0
+            metin = re.sub(re.escape(ev_kok), lambda _m: "<USER_HOME>", metin, flags=bayrak)
+
+    for desen in _MUTLAK_KULLANICI_DIZINI_DESENLERI:
+        metin = desen.sub("<USER_HOME>", metin)
+
+    metin = re.sub(r"(?i)file://+<USER_HOME>", "<USER_HOME>", metin)
+    return metin
 
 
 def utc_now() -> str:
@@ -116,6 +181,8 @@ class CekirdekACP:
         self.init_result: Dict[str, Any] = {}
         self.stderr_satirlari: List[str] = []
         self._stderr_thread: Optional[threading.Thread] = None
+        self._mesaj_tamponu: List[str] = []
+        self._mesaj_tampon_bicimi: str = "content"
 
     def _ayarlari_yukle(self) -> Dict[str, Any]:
         """Ayar dosyasını (config.json) okur."""
@@ -128,8 +195,8 @@ class CekirdekACP:
         """Oturum kayıtlarına eklenecek orkestrasyon bağlamını (aktif_ajan, tur vb.) günceller."""
         self.oturum_baglami.update(kwargs)
 
-    def log_yaz(self, event: str, data: Dict[str, Any]) -> None:
-        """Oturum olayını JSONL formatında kaydeder."""
+    def _kayit_yaz(self, event: str, data: Dict[str, Any]) -> None:
+        """Oturum olayını anonimleştirerek JSONL kütüğüne yazar."""
         kayit: Dict[str, Any] = {
             "timestamp": utc_now(),
             "arac": self.arac_adi,
@@ -147,24 +214,45 @@ class CekirdekACP:
             except Exception:
                 pass
 
-    def _gizlilik_icin_anonimize_et(self, deger: Any) -> Any:
-        """Çalışma dizinine ait mutlak yolları oturum kayıtlarında gizler."""
-        if isinstance(deger, dict):
-            return {anahtar: self._gizlilik_icin_anonimize_et(alt) for anahtar, alt in deger.items()}
-        if isinstance(deger, list):
-            return [self._gizlilik_icin_anonimize_et(alt) for alt in deger]
-        if not isinstance(deger, str):
-            return deger
+    def _mesaj_tamponunu_bosalt(self, yalnizca_tam_satirlar: bool = False) -> None:
+        """Akış hâlindeki agent_message_chunk parçalarını yol bütünlüğü korunarak loga yazar."""
+        if not self._mesaj_tamponu:
+            return
+        birlesik = "".join(self._mesaj_tamponu)
+        if yalnizca_tam_satirlar:
+            son_satir_sonu = birlesik.rfind("\n")
+            if son_satir_sonu == -1:
+                return
+            yazilacak = birlesik[: son_satir_sonu + 1]
+            kalan = birlesik[son_satir_sonu + 1 :]
+            self._mesaj_tamponu = [kalan] if kalan else []
+        else:
+            yazilacak = birlesik
+            self._mesaj_tamponu = []
 
-        metin = deger
-        kokler = (
-            str(self.calisma_dizini),
-            self.calisma_dizini.as_posix(),
-            self.calisma_dizini.as_uri(),
-        )
-        for kok in sorted(set(kok for kok in kokler if kok), key=len, reverse=True):
-            metin = metin.replace(kok, "<REPO>")
-        return metin
+        if not yazilacak:
+            return
+
+        if self._mesaj_tampon_bicimi == "delta":
+            guncelleme: Dict[str, Any] = {
+                "sessionUpdate": "agent_message_chunk",
+                "delta": yazilacak,
+            }
+        else:
+            guncelleme = {
+                "sessionUpdate": "agent_message_chunk",
+                "content": {"type": "text", "text": yazilacak},
+            }
+        self._kayit_yaz("session_update", guncelleme)
+
+    def log_yaz(self, event: str, data: Dict[str, Any]) -> None:
+        """Oturum olayını JSONL formatında kaydeder."""
+        self._mesaj_tamponunu_bosalt()
+        self._kayit_yaz(event, data)
+
+    def _gizlilik_icin_anonimize_et(self, deger: Any) -> Any:
+        """Çalışma dizini ve repo dışındaki mutlak kullanıcı yollarını oturum kayıtlarında gizler."""
+        return yollari_anonimize_et(deger, self.calisma_dizini)
 
     def _sonraki_id(self) -> int:
         self.req_id_counter += 1
@@ -574,36 +662,46 @@ class CekirdekACP:
             self._fs_yaz_isle(mesaj.get("id"), mesaj.get("params", {}))
         elif metot == "session/update":
             update = mesaj.get("params", {}).get("update", {})
-            self.log_yaz("session_update", update)
             su_tipi = update.get("sessionUpdate") or update.get("type")
 
             if su_tipi == "agent_message_chunk":
                 icerik = update.get("content", {})
-                parca = icerik.get("text") if isinstance(icerik, dict) else None
-                if parca is None:
+                if isinstance(icerik, dict) and icerik.get("text") is not None:
+                    parca = icerik.get("text")
+                    bicim = "content"
+                else:
                     parca = update.get("delta", "")
+                    bicim = "delta"
                 if parca:
                     if metin_parcalari is not None:
                         metin_parcalari.append(parca)
                     _guvenli_yazdir(parca, end="", flush=True)
-            elif su_tipi == "tool_call":
-                tc = update.get("toolCall", update)
-                baslik = tc.get("title") or tc.get("name") or tc.get("toolCallId", "arac")
-                durum = tc.get("status", "pending")
-                _guvenli_yazdir(f"\n  * [Araç Çağrısı] {baslik} ({durum})", flush=True)
-            elif su_tipi == "tool_call_update":
-                tc_id = update.get("toolCallId", "arac")
-                durum = update.get("status", "")
-                baslik = update.get("title", tc_id)
-                if durum:
-                    _guvenli_yazdir(f"\n  + [Araç Güncelleme] {baslik}: {durum}", flush=True)
-            elif su_tipi == "progress":
-                _guvenli_yazdir(f"  * [Canlı İlerleme] {update.get('message')}", flush=True)
-            elif su_tipi == "tool_result":
-                _guvenli_yazdir(
-                    f"  + [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}",
-                    flush=True,
-                )
+                    if self._mesaj_tamponu and self._mesaj_tampon_bicimi != bicim:
+                        self._mesaj_tamponunu_bosalt()
+                    self._mesaj_tampon_bicimi = bicim
+                    self._mesaj_tamponu.append(parca)
+                    if "\n" in parca:
+                        self._mesaj_tamponunu_bosalt(yalnizca_tam_satirlar=True)
+            else:
+                self.log_yaz("session_update", update)
+                if su_tipi == "tool_call":
+                    tc = update.get("toolCall", update)
+                    baslik = tc.get("title") or tc.get("name") or tc.get("toolCallId", "arac")
+                    durum = tc.get("status", "pending")
+                    _guvenli_yazdir(f"\n  * [Araç Çağrısı] {baslik} ({durum})", flush=True)
+                elif su_tipi == "tool_call_update":
+                    tc_id = update.get("toolCallId", "arac")
+                    durum = update.get("status", "")
+                    baslik = update.get("title", tc_id)
+                    if durum:
+                        _guvenli_yazdir(f"\n  + [Araç Güncelleme] {baslik}: {durum}", flush=True)
+                elif su_tipi == "progress":
+                    _guvenli_yazdir(f"  * [Canlı İlerleme] {update.get('message')}", flush=True)
+                elif su_tipi == "tool_result":
+                    _guvenli_yazdir(
+                        f"  + [Araç Çıktısı] {update.get('tool')}: Başarılı={update.get('success')}",
+                        flush=True,
+                    )
         elif mesaj.get("id") is not None and metot:
             # Desteklenmeyen ters RPC çağrısına standart JSON-RPC yanıtı dön
             self.log_yaz("unsupported_client_method", {"method": metot})
@@ -647,7 +745,7 @@ class CekirdekACP:
                 sonuc = dict(mesaj.get("result", {}))
                 birlesik_cevap = "".join(metin_parcalari).strip()
                 if birlesik_cevap and "summary" not in sonuc:
-                    sonuc["summary"] = birlesik_cevap
+                    sonuc["summary"] = self._gizlilik_icin_anonimize_et(birlesik_cevap)
                 if "status" not in sonuc:
                     stop_reason = sonuc.get("stopReason", "")
                     sonuc["status"] = "completed" if stop_reason == "end_turn" else (stop_reason or "completed")
@@ -665,6 +763,7 @@ class CekirdekACP:
 
     def kapat(self) -> None:
         """Alt süreci ve açık boruları düzgünce sonlandırır."""
+        self._mesaj_tamponunu_bosalt()
         if not self.proc:
             return
         try:

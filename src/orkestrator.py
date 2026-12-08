@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cekirdek import CekirdekACP, _guvenli_yazdir, utc_now  # noqa: E402
+from cekirdek import CekirdekACP, _guvenli_yazdir, utc_now, yollari_anonimize_et  # noqa: E402
 
 
 AJAN_ETIKETLERI = {
@@ -70,19 +70,8 @@ class GorevIstegi:
 
 
 def _anonimize_et(deger: Any, kok: Path) -> Any:
-    """Mutlak depo yollarını <REPO> ile maskeler."""
-    if isinstance(deger, dict):
-        return {k: _anonimize_et(v, kok) for k, v in deger.items()}
-    if isinstance(deger, list):
-        return [_anonimize_et(v, kok) for v in deger]
-    if not isinstance(deger, str):
-        return deger
-
-    metin = deger
-    kokler = (str(kok), kok.as_posix(), kok.as_uri())
-    for k in sorted({x for x in kokler if x}, key=len, reverse=True):
-        metin = metin.replace(k, "<REPO>")
-    return metin
+    """Mutlak depo yollarını <REPO>, repo dışındaki kullanıcı dizinlerini <USER_HOME> ile maskeler."""
+    return yollari_anonimize_et(deger, kok)
 
 
 def _goreceli_yol(yol: Path, kok: Path) -> str:

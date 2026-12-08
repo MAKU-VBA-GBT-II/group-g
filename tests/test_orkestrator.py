@@ -20,6 +20,7 @@ from arayuz import sunucu_olustur  # noqa: E402
 from orkestrator import (  # noqa: E402
     GorevIstegi,
     ZincirOrkestrator,
+    _anonimize_et,
     red_kanallarini_cikar,
     zarf_dogrula,
 )
@@ -313,6 +314,24 @@ class TestZincirOrkestrator(unittest.TestCase):
             olaylar = [json.loads(s)["event"] for s in log_yol.read_text(encoding="utf-8").splitlines() if s.strip()]
             self.assertIn("zarf_hatasi", olaylar)
             self.assertNotIn("geri_gonderme", olaylar)
+
+    def test_anonimize_et_repo_disi_kullanici_dizinlerini_maskeler(self) -> None:
+        """PR #96 incelemesi: Orkestratör özeti de repo dışı mutlak kullanıcı yollarını gizlemelidir."""
+        ham = {
+            "acp_ozet": (
+                f"İç dosya: {(KOK / 'runs' / 'r1' / 'son.json').as_uri()} | "
+                "Dış dosya: [not.md](file:///C:/Users/harici_kisi/Documents/gizli/not.md) | "
+                "Linux: /home/harici_linux/proje/veri.json"
+            )
+        }
+        temiz = _anonimize_et(ham, KOK)
+        metin = temiz["acp_ozet"]
+        self.assertNotIn("file:///", metin)
+        self.assertNotIn("harici_kisi", metin)
+        self.assertNotIn("harici_linux", metin)
+        self.assertIn("<REPO>/runs/r1/son.json", metin)
+        self.assertIn("<USER_HOME>/Documents/gizli/not.md", metin)
+        self.assertIn("<USER_HOME>/proje/veri.json", metin)
 
 
 class TestArayuzSunucusu(unittest.TestCase):

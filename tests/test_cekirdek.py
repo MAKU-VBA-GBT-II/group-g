@@ -113,6 +113,93 @@ class TestCekirdekACP(unittest.TestCase):
             self.assertNotIn(str(KOK), log_metni)
             self.assertIn("<REPO>", log_metni)
 
+    def test_oturum_logu_repo_disi_kullanici_dizinlerini_ve_file_url_baglantilarini_maskeler(self) -> None:
+        """PR #96 incelemesi: Ajan metnine gömülü repo dışı mutlak kullanıcı dizinleri maskelenmelidir."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "privacy-external-paths.jsonl"
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=log_yolu,
+            )
+            repo_uri = (KOK / "src" / "cekirdek.py").as_uri()
+            metin = (
+                f"Repo: [cekirdek.py]({repo_uri}) | "
+                "WinURI: [rapor.md](file:///C:/Users/baska_kullanici/Documents/proje/rapor.md) | "
+                r"WinPath: C:\Users\diger_hesap\Desktop\gizli.txt | "
+                "WinSlash: D:/Users/ornek_kisi/work/veri.json | "
+                "MacURI: [a.py](file:///Users/alice/proje/a.py) | "
+                "MacPath: /Users/alice/proje/b.py | "
+                "LinuxURI: [c.py](file:///home/bob/work/c.py) | "
+                "LinuxPath: /home/bob/work/d.py | "
+                "Web: https://github.com/users/octocat ve https://trends.google.com/trending?geo=TR"
+            )
+            cekirdek.log_yaz(
+                "session_update",
+                {"sessionUpdate": "agent_message_chunk", "content": {"type": "text", "text": metin}},
+            )
+
+            log_metni = log_yolu.read_text(encoding="utf-8")
+            for yasak in (
+                str(KOK),
+                "file:///",
+                "C:/Users",
+                "C:\\\\Users",
+                "D:/Users",
+                "baska_kullanici",
+                "diger_hesap",
+                "ornek_kisi",
+                "/Users/alice",
+                "/home/bob",
+            ):
+                self.assertNotIn(yasak, log_metni, f"Hassas yol sızdı: {yasak}")
+
+            self.assertIn("<REPO>/src/cekirdek.py", log_metni)
+            self.assertIn("<USER_HOME>/Documents/proje/rapor.md", log_metni)
+            self.assertIn("<USER_HOME>/work/veri.json", log_metni)
+            self.assertIn("<USER_HOME>/proje/a.py", log_metni)
+            self.assertIn("<USER_HOME>/work/d.py", log_metni)
+            self.assertIn("https://github.com/users/octocat", log_metni)
+            self.assertIn("https://trends.google.com/trending?geo=TR", log_metni)
+
+    def test_parcali_agent_message_chunk_akisi_bolunmus_yollari_tamamen_maskeler(self) -> None:
+        """PR #96 incelemesi: Birden çok agent_message_chunk'a bölünen file:/// yolları sızmamalıdır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "privacy-chunked.jsonl"
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=log_yolu,
+            )
+            repo_uri = KOK.as_uri()
+            bolme_noktasi = min(15, len(repo_uri) - 1)
+            parcalar = [
+                "Harici link: [tur1.json](file:///C:/Users/",
+                "baska_hesap/Documents/gizli/tur1.json)\n",
+                f"Repo link: [cekirdek.py]({repo_uri[:bolme_noktasi]}",
+                f"{repo_uri[bolme_noktasi:]}/src/cekirdek.py)",
+            ]
+            for parca in parcalar:
+                cekirdek._gelen_bildirim_veya_istek_isle(
+                    {
+                        "jsonrpc": "2.0",
+                        "method": "session/update",
+                        "params": {
+                            "update": {
+                                "sessionUpdate": "agent_message_chunk",
+                                "content": {"type": "text", "text": parca},
+                            }
+                        },
+                    }
+                )
+            cekirdek.log_yaz("session_completed", {"stopReason": "end_turn", "status": "completed"})
+
+            log_metni = log_yolu.read_text(encoding="utf-8")
+            for yasak in ("file:///", "C:/Users", "baska_hesap", str(KOK)):
+                self.assertNotIn(yasak, log_metni, f"Bölünmüş parçadan yol sızdı: {yasak}")
+            self.assertIn("[tur1.json](<USER_HOME>/Documents/gizli/tur1.json)", log_metni)
+            self.assertIn("[cekirdek.py](<REPO>/src/cekirdek.py)", log_metni)
+
     def test_uctan_uca_acp_calismasi_ve_log(self) -> None:
         with tempfile.TemporaryDirectory() as gecici_dizin:
             log_yolu = Path(gecici_dizin) / "test-session.jsonl"
