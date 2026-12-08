@@ -12,6 +12,8 @@ Ajan 3 girdisini bağımsız ve deterministik biçimde alır; üst zarfı, zorun
 - Girdi: `data/ajan2-uretilen.json` veya `data/ornek-ajan2.json`
 - Sözleşme: `docs/mesaj-bicimi.md` §3 ve §4
 - Çıktı: Geçerli girdiler işleme geçer; hatalı girdiler standart red zarfı üretilir.
+- Komutlar depo kök dizininden çalıştırılır; `data/...` gibi göreli yollar depo köküne göre çözülür.
+- Standart red çıktısı `data/ajan3-red.json` dosyasına yazılır.
 
 ## Kurallar
 - Üst zarf `durum=onay`, `gonderen_ajan=ajan2`, `hedef_ajan=ajan3` olmalıdır.
@@ -22,8 +24,10 @@ Ajan 3 girdisini bağımsız ve deterministik biçimde alır; üst zarfı, zorun
 
 ## Örnek
 ```bash
-python src/ajan3_calistir.py --girdi data/ornek-ajan2.json --simdi 2026-11-27T10:30:00Z
+python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
 ```
+
+`--simdi` yalnızca sabit saatli testlerde kullanılır; gerçek Ajan 2 çıktısının güncellik denetiminde bu seçeneği vermeyin.
 
 ## Reddetme
 Eksik alan, bozuk zarf, bayat tarih, yinelenen kampanya kodu veya tutarsız CPA girdisi işleme alınmaz.
