@@ -1,0 +1,17 @@
+{
+  "durum": "red",
+  "gonderen_ajan": "ajan3",
+  "hedef_ajan": "ajan2",
+  "zaman_damgasi": "2026-12-08T09:14:23Z",
+  "gerekce": "Kampanya simülasyonu kabul edilebilir maliyet eşiğini (CPA Tavanı) aşıyor.",
+  "sorunlu_alanlar": [
+    {
+      "kampanya_kodu": "CMP-OPT-03",
+      "alan": "simule_cpa_tl",
+      "hata_turu": "esik_asimi",
+      "mevcut_deger": 123.46,
+      "beklenen_ust_sinir": 80.00,
+      "mesaj": "Hesaplanan simule_cpa_tl (123.46 TL) hedef tavan eşik olan 80.00 TL değerini aşıyor."
+    }
+  ]
+}

@@ -244,6 +244,17 @@ class TestZincirOrkestrator(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("hedef_ajan", note)
 
+        # Sıfır dolgusu eksik zaman damgası reddedilmeli (katı YYYY-MM-DDTHH:MM:SSZ)
+        sifirsiz_zaman = {
+            **bozuk_red,
+            "gonderen_ajan": "ajan2",
+            "hedef_ajan": "ajan1",
+            "zaman_damgasi": "2026-1-2T10:00:00Z",
+        }
+        ok, note = zarf_dogrula("ajan2", sifirsiz_zaman)
+        self.assertFalse(ok)
+        self.assertIn("zaman_damgasi", note)
+
         # Geçerli red zarfları kabul edilmeli (ajan2 -> ajan1, ajan3 -> ajan2/ajan1)
         for ajan, hedef in (("ajan1", "ajan1"), ("ajan2", "ajan1"), ("ajan3", "ajan2"), ("ajan3", "ajan1")):
             gecerli_red = {

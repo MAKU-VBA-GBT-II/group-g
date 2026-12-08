@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -106,14 +107,14 @@ def zarf_oku(yol: Path) -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
 
 
 def _iso8601_utc_gecerli_mi(deger: Any) -> bool:
-    """ISO 8601 UTC zaman damgasını (YYYY-MM-DDTHH:MM:SSZ) doğrular."""
+    """ISO 8601 UTC zaman damgasını katı biçimde (YYYY-MM-DDTHH:MM:SSZ) doğrular."""
     if not isinstance(deger, str):
         return False
     try:
-        datetime.strptime(deger, "%Y-%m-%dT%H:%M:%SZ")
+        dt = datetime.strptime(deger, "%Y-%m-%dT%H:%M:%SZ")
     except ValueError:
         return False
-    return True
+    return dt.strftime("%Y-%m-%dT%H:%M:%SZ") == deger
 
 
 def zarf_dogrula(ajan: str, zarf: Dict[str, Any]) -> Tuple[bool, str]:
@@ -433,35 +434,67 @@ class ZincirOrkestrator:
         arac_adi: str,
     ) -> Dict[str, Any]:
         """Tek bir ajan adımını Zed ACP üzerinden çalıştırır ve birleşik loga yazar."""
-        cekirdek = CekirdekACP(
-            config_path=self.config_path,
-            arac_adi=arac_adi,
-            otomatik_onay=self.otomatik_onay,
-            log_dosyasi=log_dosyasi,
-            izin_callback=self.izin_callback,
-            olay_callback=self.olay_callback,
-            oturum_baglami={
-                "oturum_id": oturum_id,
-                "aktif_ajan": aktif_ajan,
-                "tur": tur,
-                "red_turu": red_turu,
-                "max_red_turu": self.max_red_turu,
-            },
-            ek_env={
-                **self.ek_env,
-                "PRIMEBEE_OTURUM_ID": oturum_id,
-                "PRIMEBEE_AKTIF_AJAN": aktif_ajan,
-                "PRIMEBEE_TUR": str(tur),
-                "PRIMEBEE_RED_TURU": str(red_turu),
-            },
-        )
-        try:
-            cekirdek.ajani_baslat()
-            cekirdek.acp_el_sikisma()
-            cekirdek.oturum_olustur()
-            return cekirdek.gorev_calistir(prompt)
-        finally:
-            cekirdek.kapat()
+        max_baslatma_denemesi = 1 if arac_adi == "mock" else 3
+        son_hata: Optional[Exception] = None
+
+        for deneme in range(1, max_baslatma_denemesi + 1):
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi=arac_adi,
+                otomatik_onay=self.otomatik_onay,
+                log_dosyasi=log_dosyasi,
+                izin_callback=self.izin_callback,
+                olay_callback=self.olay_callback,
+                oturum_baglami={
+                    "oturum_id": oturum_id,
+                    "aktif_ajan": aktif_ajan,
+                    "tur": tur,
+                    "red_turu": red_turu,
+                    "max_red_turu": self.max_red_turu,
+                },
+                ek_env={
+                    **self.ek_env,
+                    "PRIMEBEE_OTURUM_ID": oturum_id,
+                    "PRIMEBEE_AKTIF_AJAN": aktif_ajan,
+                    "PRIMEBEE_TUR": str(tur),
+                    "PRIMEBEE_RED_TURU": str(red_turu),
+                },
+            )
+            oturum_acildi = False
+            try:
+                cekirdek.ajani_baslat()
+                cekirdek.acp_el_sikisma()
+                cekirdek.oturum_olustur()
+                oturum_acildi = True
+                return cekirdek.gorev_calistir(prompt)
+            except Exception as exc:
+                son_hata = exc
+                if oturum_acildi or deneme >= max_baslatma_denemesi:
+                    raise
+                bekleme = 3 * deneme
+                self._olay_yaz(
+                    log_dosyasi,
+                    oturum_id,
+                    "acp_oturum_yeniden_deneme",
+                    {
+                        "deneme": deneme,
+                        "max_deneme": max_baslatma_denemesi,
+                        "bekleme_sn": bekleme,
+                        "hata": str(exc),
+                    },
+                    aktif_ajan=aktif_ajan,
+                    tur=tur,
+                    red_turu=red_turu,
+                )
+                _guvenli_yazdir(
+                    f"[Orkestratör] ACP oturumu başlatılamadı (deneme {deneme}/{max_baslatma_denemesi}): "
+                    f"{exc} — {bekleme} sn sonra tekrar deneniyor..."
+                )
+            finally:
+                cekirdek.kapat()
+            time.sleep(3 * deneme)
+
+        raise son_hata or RuntimeError("ACP oturumu başlatılamadı.")
 
     def calistir(self, istek: GorevIstegi, oturum_id: Optional[str] = None) -> Dict[str, Any]:
         """Üç ajanlı zinciri uçtan uca çalıştırır ve oturum özetini döner."""

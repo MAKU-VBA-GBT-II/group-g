@@ -674,8 +674,11 @@ class CekirdekACP:
             pass
         try:
             if self.proc.poll() is None:
-                self.proc.terminate()
-                self.proc.wait(timeout=5)
+                try:
+                    self.proc.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    self.proc.terminate()
+                    self.proc.wait(timeout=5)
         except Exception:
             try:
                 self.proc.kill()
