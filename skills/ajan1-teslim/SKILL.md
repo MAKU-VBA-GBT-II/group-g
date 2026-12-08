@@ -36,10 +36,12 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 3. **Biçim / Aralık Hatası:** `uretim_zamani` UTC ISO 8601 değilse, `trend_puani` `[0, 100]` dışındaysa veya `tahmini_rakip_cpa_tl <= 0` ise `durum: "red"` zarfı üretilir.
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `src/ajan1_toplayici.py` — `zarf_olustur_ve_dogrula` fonksiyonu
+- `src/ajan1_toplayici.py` — `zarf_olustur_ve_dogrula`, `_zarf_yaz`, `_yol_coz`, `calistir` fonksiyonları
 - `docs/mesaj-bicimi.md` — Ortak Mesaj Biçimi ve Sözleşmesi (v1.0)
 - `data/ornek-ajan1.json` — Referans örnek Ajan 1 çıktısı
-- `data/ajan1-cikti.json` — Canlı tarayıcı çalıştırmasından üretilen gerçek çıktı
+- `data/ajan1-cikti.json` — Canlı tarayıcı çalıştırmasından üretilen varsayılan çıktı (`--cikti` ile göreceli `runs/<oturum-id>/...` yollarına da yazılabilir)
 
 ## Nasıl Çalıştırılır?
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 3 --cikti data/ajan1-cikti.json`
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
+> Çekirdek orkestratörü uyumlu göreceli çıktı yoluyla:
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti runs/ornek/tur1-ajan1-cikti.json`

@@ -9,27 +9,30 @@ description: "PrimeBee (Grup G) Ajan 1 için JavaScript tabanlı açık web kayn
 Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese açık ve giriş/captcha gerektirmeyen JavaScript tabanlı web kaynaklarından (`https://trends.google.com/trending?geo=TR`) Playwright ile canlı piyasa ve arama trendi verilerini toplamaktır.
 
 ## Ne İşe Yarar?
-- Toplama öncesinde hedef alan adının `robots.txt` dosyasını otomatik kontrol eder (`robots_kontrol_et`).
+- Toplama öncesinde hedef alan adının `robots.txt` dosyasını yeniden denemeli olarak kontrol eder (`robots_kontrol_et`).
 - `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=18` yollarını) headless Chrome/Chromium tarayıcısıyla açar.
-- Dinamik JavaScript ile render edilen trend tablolarından başlık, arama hacmi, artış yüzdesi ve ilişkili aramaları alır.
+- Sayfa gecikmesi, zaman aşımı (`--zaman-asimi`) ve boş tablo durumlarına karşı `--deneme` (varsayılan `2`) parametresiyle otomatik yeniden deneme yapar; kaynaklardan biri zaman aşımına uğrasa dahi diğer kaynaktan veri almaya devam eder.
+- Ajan 2 veya Ajan 3'ten gelen red zarfını (`--red-girdi` veya `--red-gerekce`) okuyarak `bayat_veri`, `eksik_alan`, `bilinmeyen_kategori`, `bilinmeyen_bolge` ve `esik_asimi` gerekçelerine göre toplama parametrelerini günceller.
 - İstekler arasında `--bekleme` süresi (varsayılan `2.0 sn`) bırakarak rate-limit kuralına uyar.
 - Her kayıt için kaynak adı (`Google Trends`) ve UTC zaman damgası (`uretim_zamani`) bilgisini yakalar.
 
 ## Güvenlik, robots.txt ve KVKK Kuralları
-1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez. Örneğin `facebook.com/robots.txt` üzerinde `User-agent: *` için `Disallow: /` bulunduğu için Meta Ad Library varsayılan canlı akışta taranmaz (`--meta-etkin` verilse dahi `robots.txt` engeliyle durdurulur).
-2. **Giriş / Captcha Yasağı:** Oturum açma duvarı veya captcha/doğrulama ekranı görüldüğünde tarama derhâl durdurulur ve gerekçe raporlanır.
+1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez. Örneğin `facebook.com/robots.txt` üzerinde `User-agent: *` için `Disallow: /` bulunduğu için Meta Ad Library varsayılan canlı akışta taranmaz (`--meta-etkin` verilse dahi `robots.txt` engeliyle atlanır).
+2. **Giriş / Captcha Yasağı:** Oturum açma duvarı veya captcha/doğrulama ekranı görüldüğünde tarama derhâl durdurulur ve standart `durum: "red"` zarfı üretilir.
 3. **Kişisel Veri Yasağı:** Kullanıcı profili, yorum, telefon, e-posta veya T.C. kimlik numarası gibi hiçbir kişisel veri toplanmaz.
 4. **Bekleme Süresi:** Ardışık sayfa geçişleri arasında en az `1.5 - 2.0` saniye beklenir.
 
 ## Reddetme Durumları
-1. **robots.txt Engeli:** Hedef yol `robots.txt` tarafından yasaklanmışsa toplama işlemi başlatılmadan reddedilir.
-2. **Doğrulama / Erişim Engeli:** Captcha veya olağan dışı trafik uyarısı çıkarsa işlem durdurulur.
-3. **Boş Tablo / Timeout:** Hedef sayfada canlı trend satırları alınamazsa boş veri hatası üretilir.
+1. **robots.txt Engeli:** Hedef yol `robots.txt` tarafından yasaklanmışsa toplama işlemi başlatılmadan standart `durum: "red"` zarfı (`--cikti` yoluna) yazılır.
+2. **Doğrulama / Erişim Engeli:** Captcha veya olağan dışı trafik uyarısı çıkarsa işlem durdurulur ve red zarfı teslim edilir.
+3. **Boş Tablo / Timeout:** Tüm yeniden denemelere rağmen canlı trend satırları alınamazsa betik çökmeden `zaman_asimi` / `bos_veri` gerekçeli red zarfı üretir.
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `src/ajan1_toplayici.py` — `robots_kontrol_et`, `_tarayici_baslat`, `google_trends_cek`
+- `src/ajan1_toplayici.py` — `robots_kontrol_et`, `red_zarfi_oku`, `red_plani_cikar`, `_tarayici_baslat`, `google_trends_cek`
 - `docs/oneri.md` — Onaylı senaryo ve kaynak ilkeleri
 - `docs/mesaj-bicimi.md` — Ortak veri sözleşmesi
 
 ## Nasıl Çalıştırılır?
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0`
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
+> Red sonrası yeniden toplama:
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`
