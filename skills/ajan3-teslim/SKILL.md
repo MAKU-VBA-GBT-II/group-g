@@ -14,8 +14,12 @@ Denetim sonucunu iki ondalık hassasiyetli, UTF-8 ve doğrulanabilir JSON dosyal
 
 ## Çalıştırma
 ```bash
-python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --simdi 2026-11-30T23:45:00Z
-python src/ajan3_calistir.py --girdi data/ornek-ajan2.json --simdi 2026-11-30T23:45:00Z
+python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
+```
+
+Komut depo kökünden çalıştırılır; göreli dosya yolları depo köküne göre çözülür. `--simdi` yalnızca sabit zamanlı testlerde kullanılır, canlı Ajan 2 çıktısı için kullanılmaz. İstenirse çıktı yolları açıkça verilebilir:
+```bash
+python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --cikti data/ajan3-onay.json --red-cikti data/ajan3-red.json
 ```
 
 ## Teslim Kuralları

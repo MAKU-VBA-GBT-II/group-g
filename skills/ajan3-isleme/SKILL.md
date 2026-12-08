@@ -20,3 +20,5 @@ Her kampanya için `simule_cpa_tl > hedef_cpa_max` kuralını uygular. Eşiği a
 
 ## Çıktı
 İşleme sonucunda `src/ajan3_isle.py` kapsamında kampanya listesi filtrelenir ve nihai rapor nesnesi hazırlanır.
+Onay zarfı `hedef_ajan=kullanici` ve `nihai_rapor` alanlarını taşır. Eşik aşımı varsa standart red zarfı `hedef_ajan=ajan2`, `gerekce` ve `sorunlu_alanlar` alanlarıyla üretilir.
+Çekirdek/ACP çalıştırmasında girdi ve çıktı dosyaları depo köküne göre göreli yollarla belirtilir; Ajan 3 CLI sonucu JSON dosyasına yazar.

@@ -1,44 +1,45 @@
 ---
 name: cekirdek-acp
-description: "PrimeBee (Grup G) Çekirdek ve Arayüz rolü için resmi Zed ACP v1 (Agent Client Protocol) standardında alt süreç bağlantısı kurar, izin yönetimini sağlar ve oturum loglarını tutar."
+description: "PrimeBee (Grup G) Çekirdek ve Arayüz rolü için resmi Zed ACP v1 standardında 3 ajanlı zincir (Ajan 1 -> Ajan 2 -> Ajan 3), üst sınırlı geri gönderme döngüsü, izin onaylı web arayüzü ve birleşik oturum kaydı yönetir."
 ---
 
-# Çekirdek — Zed ACP v1 İstemcisi ve İzin Yönetimi (cekirdek-acp)
+# Çekirdek ve Arayüz — Zed ACP v1 Orkestrasyonu ve İzin Yönetimi (cekirdek-acp)
 
 ## Amaç Cümlesi
-Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin omurgası olarak, `config.json` üzerinden yapılandırılan Zed ACP v1 uyumlu bir yapay zekâ aracını (`gemini --acp`, `vibe-acp`, `@agentclientprotocol/claude-agent-acp`, `@agentclientprotocol/codex-acp` veya yerel test adaptörü) alt süreç (`subprocess`) olarak başlatmak, JSON-RPC 2.0 üzerinden oturum yönetmek, araç izin isteklerini denetlemek ve oturum loglarını kaydetmektir.
+Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.json` üzerinden seçilen Zed ACP v1 uyumlu bir aracı (`agy acp`, `vibe-acp`, `@agentclientprotocol/claude-agent-acp`, `@agentclientprotocol/codex-acp`, `gemini --acp` veya `mock`) alt süreç olarak başlatmak, `Ajan 1 -> Ajan 2 -> Ajan 3` zincirini uçtan uca yürütmek, üst sınırlı (`max_red_turu`, varsayılan 2) geri gönderme döngüsünü işletmek, 4 bileşenli web arayüzü üzerinden izin/ilerleme yönetimi sunmak ve tüm araç izlerini `runs/<oturum-id>/session.jsonl` altında birleştirmektir.
 
 ## Ne İşe Yarar?
-- `config.json` dosyasını okuyarak `--arac` parametresiyle seçilen Zed ACP aracını alt süreç olarak ayağa kaldırır.
-- Resmi `agentclientprotocol.com` v1 standardına uygun olarak `stdin/stdout` üzerinden JSON-RPC 2.0 el sıkışmasını (`initialize` (`protocolVersion: 1`) -> `session/new` -> `session/prompt`) yürütür.
-- Ajanın dosya/terminal gibi araçları çalıştırmadan önce gönderdiği `session/request_permission` isteklerini yakalar; izin politikasını denetler veya terminalden kullanıcı onayını alarak resmi Zed ACP `outcome` (`selected` / `optionId` veya `cancelled`) yanıtını ajana iletir.
-- İstemci tarafı dosya erişim isteklerini (`fs/read_text_file`, `fs/write_text_file`) çalışma dizini sınırları içinde güvenli biçimde karşılar.
-- Ajanın canlı cevap parçalarını ve araç çağrısı izlerini (`session/update`: `agent_message_chunk`, `tool_call`, `tool_call_update`) terminalde canlı gösterir.
-- Oturumun her adımını ISO 8601 UTC zaman damgasıyla `logs/session.jsonl` dosyasına yazar.
+- **Zed ACP v1 İstemcisi (`src/cekirdek.py`):** `initialize` (`protocolVersion: 1`) -> `session/new` -> `session/prompt`, `session/request_permission`, `fs/read_text_file`, `fs/write_text_file` ve `session/update` akışını yönetir; etkileşimli terminal veya web arayüzü geri çağrısıyla (`izin_callback`) izin onayı alır.
+- **3 Ajanlı Orkestratör (`src/orkestrator.py`):**
+  - Tek kullanıcı görevini alır; Ajan 1 -> Ajan 2 -> Ajan 3 zincirini sırayla Zed ACP üzerinden çalıştırır.
+  - Her adımın JSON çıktısını `docs/mesaj-bicimi.md` zarf sözleşmesine göre doğrular.
+  - Ajan 2 veya Ajan 3 red zarfı döndürdüğünde gerekçeyi (ve Ajan 3 CPA ihlallerinde ilgili kanalları) aktararak hedef ajanı yeniden çalıştırır.
+  - `max_red_turu` (varsayılan `2`) aşıldığında çökmeden kontrollü duruş (`ust_sinir_asildi`) üretir.
+  - Tüm adımların olaylarını, araç çağrılarını, izin kararlarını ve ara çıktı yollarını `<REPO>` ile anonimleştirerek `runs/<oturum-id>/session.jsonl` ve `ozet.json` dosyalarına kaydeder.
+- **4 Bileşenli Web Arayüzü (`src/arayuz.py`):**
+  1. İş girişi ve `config.json` tabanlı Zed ACP araç seçimi
+  2. Canlı ilerleme (`Ajan 1 -> Ajan 2 -> Ajan 3`, tur/red sayısı, canlı yanıt akışı)
+  3. İzin onay ekranı (canlı `Onayla` / `Reddet` kontrolü)
+  4. Son sonuç tablosu ve birleşik oturum kaydı (`runs/<oturum-id>/session.jsonl`) görünümü
 
 ## Konfigürasyon (`config.json`)
-`config.json` içindeki `aktif_arac` alanıyla veya `--arac` CLI parametresiyle araç değiştirilebilir:
-- `antigravity` → `agy acp` (Google Antigravity CLI, yerel Google oturumu ile — varsayılan)
-- `vibe` → `vibe-acp` (Mistral Vibe)
-- `claude` → `npx -y @agentclientprotocol/claude-agent-acp` (Claude Code)
-- `codex` → `npx -y @agentclientprotocol/codex-acp` (Codex)
-- `gemini` → `gemini --acp` (Google Gemini CLI)
-- `mock` → `python src/acp_mock_ajan.py` (Yerel Zed ACP v1 test ve demo ajanı)
+- `aktif_arac`: Varsayılan Zed ACP aracı (`antigravity`, `vibe`, `claude`, `codex`, `gemini`, `mock`)
+- `max_red_turu`: Geri gönderme üst sınırı (varsayılan `2`)
+- `runs_dizini`: Birleşik oturum kayıtlarının dizini (`runs`)
+- `izin_politikasi`: Otomatik onaylanan ve kullanıcı onayı gerektiren araç listesi
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `config.json` — ACP araçları ve izin politikası ayarları
-- `src/cekirdek.py` — Çekirdek Zed ACP v1 istemcisi ve izin yöneticisi
-- `src/acp_mock_ajan.py` — Yerel Zed ACP v1 uyumlu test ajanı
-- `logs/session.jsonl` — Gerçekleştirilen çalıştırmanın oturum günlüğü
-- `tests/test_cekirdek.py` — Çekirdek birim testleri
+- `config.json` — Zed ACP araçları, izin politikası ve üst sınır ayarları
+- `src/cekirdek.py` — Zed ACP v1 istemcisi ve izin yöneticisi
+- `src/orkestrator.py` — 3 ajanlı zincir orkestratörü ve geri gönderme döngüsü
+- `src/arayuz.py` — Harici bağımlılıksız 4 bileşenli web arayüzü
+- `src/acp_mock_ajan.py` — Yerel Zed ACP v1 test ajanı
+- `tests/test_cekirdek.py` & `tests/test_orkestrator.py` — Birim ve entegrasyon testleri
 
 ## Nasıl Çalıştırılır?
-* Varsayılan araçla etkileşimli izin onayı:
-  > `python src/cekirdek.py`
-* Belirli bir Zed ACP aracı seçerek:
+* 4 bileşenli web arayüzünü başlatmak için:
+  > `python src/arayuz.py --port 8765`
+* 3 ajanlı zinciri terminalden uçtan uca çalıştırmak için:
+  > `python src/orkestrator.py --arac antigravity --kategori Moda --hedef-cpa-max 80`
+* Tekil Zed ACP oturumu testi için (Hafta 1 uyumlu):
   > `python src/cekirdek.py --arac antigravity`
-  > `python src/cekirdek.py --arac vibe`
-  > `python src/cekirdek.py --arac claude`
-  > `python src/cekirdek.py --arac codex`
-* Yerel test ajanıyla (otomatik onay):
-  > `python src/cekirdek.py --arac mock --otomatik-onay`

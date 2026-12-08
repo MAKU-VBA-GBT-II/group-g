@@ -28,10 +28,12 @@ Bu skill aşağıdaki durumlarda kayıtları eler veya işlemi gerekçesiyle **R
 3. **Geçersiz Sayısal Değer:** `trend_puani` aralık dışıysa veya `tahmini_rakip_cpa_tl <= 0` ise işlem durdurulur.
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `src/ajan1_toplayici.py` — `pii_temizle`, `_meta_kart_ayristir`, `hacim_puana_cevir`, `referans_cpa_hesapla`, `kayitlari_isle` fonksiyonları
-- `data/kampanya-simulasyon-g3.csv` — Kategori bazlı sentetik rakip CPA medyan referansı
+- `src/ajan1_toplayici.py` — `pii_temizle`, `sirket_referanslari_oku`, `red_plani_cikar`, `_meta_kart_ayristir`, `hacim_puana_cevir`, `referans_cpa_hesapla`, `kayitlari_isle` fonksiyonları
+- `data/kampanya-simulasyon-g3.csv` — Kategori/bölge doğrulaması ve sentetik rakip CPA medyan referansı
 - `docs/mesaj-bicimi.md` — Hedef şema ve alan kuralları
 
 ## Nasıl Çalıştırılır?
-Python üzerinden işleme fonksiyonu doğrudan veya uçtan uca betik içinde çağrılır:
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 3`
+Python üzerinden işleme fonksiyonu doğrudan veya Zed ACP / Çekirdek üzerinden çağrılır:
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
+> Red gerekçesiyle yeniden işleme:
+> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --red-gerekce "Veri 48 saatten eski"`
