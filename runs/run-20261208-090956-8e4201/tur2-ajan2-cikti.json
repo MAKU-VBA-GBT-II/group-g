@@ -1,0 +1,37 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan2",
+  "hedef_ajan": "ajan3",
+  "zaman_damgasi": "2026-12-08T09:11:06Z",
+  "oneri_id": "PROP-202612-01",
+  "kaynak": "PrimeBee Sentetik + Google Trends NLP",
+  "uretim_zamani": "2026-12-08T09:11:06Z",
+  "onerilen_kampanyalar": [
+    {
+      "kampanya_kodu": "CMP-OPT-01",
+      "kanal": "E-posta",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "uretilmis_baslik": "Size Özel Kasimpasa Sk Goztepe Puan Durumlari Kampanya Duyurusu",
+      "uretilmis_metin": "Sizin için seçtik: Kasimpasa Sk Goztepe Puan Durumlari ürünlerinde PrimeBee kampanya fırsatı. Bu avantajı kaçırmamak için bağlantıya tıklayın.",
+      "benzerlik_skoru": 0.07,
+      "planlanan_harcama_tl": 5000.00,
+      "beklenen_donusum": 454,
+      "simule_cpa_tl": 11.01,
+      "hedef_cpa_max": 80.00
+    },
+    {
+      "kampanya_kodu": "CMP-OPT-02",
+      "kanal": "SEO",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "uretilmis_baslik": "Aek Rehberi ve Kampanya Seçenekleri",
+      "uretilmis_metin": "Aek seçeneklerini karşılaştırın ve PrimeBee ile kampanya fırsatlarını detaylı rehberimizde inceleyin.",
+      "benzerlik_skoru": 0.22,
+      "planlanan_harcama_tl": 5000.00,
+      "beklenen_donusum": 168,
+      "simule_cpa_tl": 29.76,
+      "hedef_cpa_max": 80.00
+    }
+  ]
+}

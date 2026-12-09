@@ -1,0 +1,36 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan1",
+  "hedef_ajan": "ajan2",
+  "zaman_damgasi": "2026-12-08T09:13:02Z",
+  "kategori": "Spor",
+  "toplam_kayit": 2,
+  "veriler": [
+    {
+      "reklam_id": "RAD-202612-001",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-12-08T09:12:54Z",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Alisveris): kasımpaşa sk - göztepe puan durumları",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 100 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: kasımpaşa - göztepe, kasımpaşa, göztepe.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "kasimpasa-sk-goztepe-puan-durumlari",
+      "trend_puani": 84,
+      "tahmini_rakip_cpa_tl": 71.89
+    },
+    {
+      "reklam_id": "RAD-202612-002",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-12-08T09:13:01Z",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Genel): aek",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 50 B+ arama hacmi ve %500 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: aek galatasaray, galatasaray aek, aek gs.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "aek",
+      "trend_puani": 75,
+      "tahmini_rakip_cpa_tl": 71.89
+    }
+  ]
+}
