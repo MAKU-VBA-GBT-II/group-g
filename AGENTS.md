@@ -23,11 +23,11 @@ Bu dosya, PrimeBee ekibinin skill envanteridir: hangi skill nerede, kime ait ve 
 
 | Üye | Yeni Görev Rolü | ACP Aracı / Abonelik | Sorumluluk Alanı |
 |---|---|---|---|
-| **Dilara Başer** | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Antigravity / Zed ACP) | ACP alt süreç bağlantısı, izin/ilerleme yönetimi, oturum logları, sprint koordinasyonu |
-| **Ceren Doğrul** | **Çekirdek ve Arayüz Desteği (Junior)** | Gemini Plus & Claude | Çekirdek log doğrulaması ve arayüz testleri |
-| **Tuana Gürkan** | **Ajan 1 (Web Veri Toplama)** | Gemini Plus (Antigravity ACP) | Tarayıcı tabanlı canlı web verisi toplama, PII temizliği, sözleşmeye uygun JSON teslimi |
-| **Özge Nur Doğu** | **Ajan 2 (Birleştirme & Analiz)** | Claude | Sentetik veriyle birleştirme, NLP metin türetme, TF-IDF benzerlik ve red mekanizması |
-| **Nuri Enes Seyhan** | **Ajan 3 (Denetim & Son Çıktı)** | Gemini | Denetim kuralları, CPA eşik kontrolü, onay/red döngüsü ve nihai çıktı raporu |
+| **Dilara Başer** | **Çekirdek ve Arayüz (PM / Lider)** | Gemini Pro (Google Antigravity CLI — `agy acp`) | ACP alt süreç bağlantısı, izin/ilerleme yönetimi, oturum logları, sprint koordinasyonu |
+| **Ceren Doğrul** | **Çekirdek ve Arayüz Desteği (Junior)** | GitHub Copilot (Zed ACP) | Çekirdek log doğrulaması ve arayüz testleri |
+| **Tuana Gürkan** | **Ajan 1 (Web Veri Toplama)** | Gemini Plus (Google Antigravity CLI — `agy acp`) | Tarayıcı tabanlı canlı web verisi toplama, PII temizliği, sözleşmeye uygun JSON teslimi |
+| **Özge Nur Doğu** | **Ajan 2 (Birleştirme & Analiz)** | Google Antigravity CLI (`agy acp`) | Sentetik veriyle birleştirme, NLP metin türetme, TF-IDF benzerlik ve red mekanizması |
+| **Nuri Enes Seyhan** | **Ajan 3 (Denetim & Son Çıktı)** | GitHub Copilot CLI (`copilot --acp`) | Denetim kuralları, CPA eşik kontrolü, onay/red döngüsü ve nihai çıktı raporu |
 
 ## Skill envanteri
 
