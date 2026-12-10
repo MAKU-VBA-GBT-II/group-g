@@ -294,9 +294,10 @@ class ZincirOrkestrator:
         cikti_yol: str,
         red_zarfi: Optional[Dict[str, Any]],
     ) -> str:
+        # OS bağımsız: sabit "python"/"python3" yerine çekirdeği çalıştıran (.venv) yorumlayıcı
         komut_parcalari = [
-            "python",
-            "src/ajan1_toplayici.py",
+            sys.executable,
+            str(Path("src") / "ajan1_toplayici.py"),
             "--kategori",
             istek.kategori,
             "--hedef_bolge",
