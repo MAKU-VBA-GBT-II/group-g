@@ -60,7 +60,7 @@ Argümanlar (hepsi isteğe bağlı):
 - `--cikti_dizini`: PNG'lerin yazılacağı klasör (varsayılan: `visuals/`)
 
 Veri dosyası yoksa ya da gerekli sütunlar eksikse betik hata mesajı verip durur, grafik üretmez.
-Gerekli paketler: `pandas`, `matplotlib` (`pip install pandas matplotlib`).
+Gerekli paketler: `pandas`, `matplotlib` — `requirements.txt` içindedir ve `python baslat.py` ile depo içindeki `.venv`'e otomatik kurulur (elle `pip install` gerekmez).
 
 ## Örnek giriş / çıktı
 **Giriş:** `data/kampanya-performans.csv` (260 satır: 5 kanal × 52 hafta, 2025-10-06 – 2026-09-28)

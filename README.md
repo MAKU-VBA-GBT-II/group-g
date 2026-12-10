@@ -57,7 +57,9 @@ Anahtarsızdır; `config.json` yoksa `baslat.py` onu bu dosyadan oluşturur. Ü�
 | `vibe` | Mistral Vibe | `vibe-acp` |
 | `mock` | Yerel test ajanı | API anahtarı gerektirmez (CI ve prova) |
 
-Çekirdek, ACP aracını başlatırken `.venv/bin` (`.venv\Scripts`) yolunu alt sürecin `PATH` başına ekler ve `PYTHONUTF8=1` tanımlar; ajanların çalıştırdığı Python betikleri her OS'te `.venv` paketlerini kullanır. ACP komutları (`npx.cmd`/`.exe` dâhil) `shutil.which` ile çözülür.
+Çekirdek, ACP aracını başlatırken `.venv/bin` (`.venv\Scripts`) yolunu alt sürecin `PATH` başına ekler ve `PYTHONUTF8=1` tanımlar; ajanların çalıştırdığı Python betikleri her OS'te `.venv` paketlerini kullanır. ACP komutları (`npx.cmd`/`.exe` dâhil) `shutil.which` ile çözülür. Bu nedenle ajan skill'lerindeki ve promptlarındaki `python src/...` komutları tek bir OS'e bağlı değildir: `python` adı her işletim sisteminde `.venv` içindeki yorumlayıcıya çözülür (`.venv\Scripts\python.exe` / `.venv/bin/python`); sistemde `python` ya da `python3` olup olmaması fark etmez. Çekirdek de `python`/`python3` komutlarını `sys.executable` ile çözer.
+
+Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
 ### Örnek çıktı (gerçek uçtan uca koşu)
 
