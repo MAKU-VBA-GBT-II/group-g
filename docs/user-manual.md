@@ -1,10 +1,10 @@
 # Kullanım Kılavuzu (User Manual) — PrimeBee Mini Ürünü
 
 **Ürün:** PrimeBee Dijital Pazarlama Simülasyonu ve Analitik Karar Destek Sistemi  
-**Sürüm:** v1.0 (Görev 2)  
+**Sürüm:** v2.0 (Final — Çok Ajanlı Şirket Programı; §2 kurulum güncellendi, §3–§5 Görev 2 modülleri)  
 **Hazırlayan:** Tuana GÜRKAN (DQ)  
 **Tarih:** 2026-11-02  
-**İlgili Issue:** [#44 (G2-test)](https://github.com/MAKU-VBA-GBT-II/group-g/issues/44)  
+**İlgili Issue:** [#44 (G2-test)](https://github.com/MAKU-VBA-GBT-II/group-g/issues/44), [#99 (Final kurulum)](https://github.com/MAKU-VBA-GBT-II/group-g/issues/99)  
 
 ---
 
@@ -22,16 +22,23 @@ PrimeBee Mini Ürünü; çok kanallı dijital pazarlama kampanyalarının perfor
 
 ## 2. Sistem Gereksinimleri ve Kurulum
 
-### Gereksinimler:
-- Python 3.10 veya üzeri
-- `pandas` (>= 1.5.0)
-- `matplotlib` (>= 3.6.0)
+### Gereksinimler
+- **Python 3.10+** (Windows, macOS veya Linux) — başka hiçbir Python paketinin sistemde kurulu olması gerekmez
+- **Node.js 18+** (Claude Code / Codex ACP adaptörleri `npx` ile çalışır)
+- Yerel oturumu açık **en az 1 Zed ACP aracı**: Mistral Vibe (`vibe-acp`), Claude Code veya Codex
 
-### Bağımlılıkların Kurulumu:
-Terminalden veya komut istemcisinden aşağıdaki komutla gerekli kütüphaneleri kurun:
+### Tek komutla kurulum ve başlatma
+Repoyu klonlayın (veya `final` Release ZIP'ini indirip açın) ve depo kökünde:
+
 ```bash
-pip install pandas matplotlib
+python baslat.py        # Windows
+python3 baslat.py       # macOS / Linux
 ```
+
+`baslat.py` ilk çalıştırmada depo içinde izole bir **`.venv`** oluşturur (sistem Python'una dokunmaz), `requirements.txt` içindeki tüm bağımlılıkları (`pandas`, `matplotlib`, `playwright`) ve Playwright Chromium tarayıcısını **otomatik** kurar, ardından web arayüzünü açar (`http://127.0.0.1:8765`). Sonraki çalıştırmalarda kurulum atlanır. Yalnız kurulum/doğrulama için: `python baslat.py --sadece-kur`. Elle `pip install` gerekmez.
+
+### Bu kılavuzdaki `python ...` komutları
+§3'teki komutlar `.venv` içindeki Python ile çalıştırılır: Windows'ta `.venv\Scripts\python`, macOS/Linux'ta `.venv/bin/python` (veya `.venv`'i etkinleştirdikten sonra `python`). Ajanların ACP üzerinden çalıştırdığı komutlarda bu otomatiktir: Çekirdek, `.venv` yolunu alt sürecin `PATH` başına ekler.
 
 ---
 
@@ -98,4 +105,6 @@ Bu komut `visuals/` klasörü altına 3 adet yüksek çözünürlüklü (200 DPI
 | `ValueError: baslangic_tarihi bir Pazartesi olmalıdır` | Verilen tarih Pazartesi gününe denk gelmiyor. | Başlangıç tarihini bir Pazartesi günü olacak şekilde ayarlayın (`YYYY-MM-DD`). |
 | `ValueError: hafta_sayisi 1 ile 104 arasında olmalıdır` | 1'den küçük veya 104'ten büyük hafta değeri girilmiş. | `--hafta_sayisi` değerini 1 ile 104 arasında belirtin. |
 | `FileNotFoundError: data/kampanya-simulasyon-g2.csv` | Veri dosyası henüz üretilmemiş. | Önce `python src/simulasyon.py` komutunu çalıştırarak veriyi üretin. |
+| `ModuleNotFoundError: No module named 'pandas'` (veya `playwright`) | Komut sistem Python'u ile çalıştırılmış, `.venv` ile değil. | `python baslat.py --sadece-kur` çalıştırın ve komutu `.venv` Python'u ile verin (bkz. §2). |
+| `.venv oluşturulamadı` (Ubuntu/Debian) | `python3-venv` paketi eksik. | `sudo apt install python3-venv` kurup `python3 baslat.py` komutunu tekrarlayın. |
 | `ValueError: CSV sütunları şemayla uyuşmuyor` | CSV üzerinde manuel değişiklik yapılmış veya başlıklar silinmiş. | `python src/simulasyon.py` komutunu çalıştırarak veriyi yeniden üretin. |
