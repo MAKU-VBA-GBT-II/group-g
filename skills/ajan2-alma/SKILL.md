@@ -14,7 +14,7 @@ Ajan 2'ye her yeni Ajan 1 mesajı (gerçek çıktı ya da `data/ornek-ajan1.json
 ## Kullanılan dosyalar
 | Dosya | Rol |
 |---|---|
-| `data/ornek-ajan1.json` | Girdi (Ajan 1 mesajı) |
+| `data/ajan1-cikti.json` | Girdi (Ajan 1 gerçek çıktısı; red testi için `data/ornek-ajan1-bozuk.json`) |
 | `data/kampanya-simulasyon-g3.csv` | Geçerli kategori ve bölge listesi için |
 | `src/ajan2_dogrula.py` | Doğrulama ve red zarfı kodu |
 | `src/ajan2_calistir.py` | Çalıştırıcı |

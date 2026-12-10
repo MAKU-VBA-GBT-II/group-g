@@ -216,6 +216,21 @@ class TestAjan1(unittest.TestCase):
         self.assertIsNotNone(kayit)
         self.assertEqual(kayit["iliskili_aramalar"], ["kışlık kaban"])
 
+    def test_calistir_playwright_eksik_olsa_da_standart_red_zarfi_yazar(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cikti = Path(tmp) / "ajan1-cikti.json"
+            with patch.dict(sys.modules, {"playwright": None, "playwright.sync_api": None}):
+                with patch("ajan1_toplayici.robots_kontrol_et", return_value=(False, "Disallow: /")):
+                    sonuc = a1.calistir(cikti_yolu=cikti)
+                self.assertEqual(sonuc["durum"], "red")
+                self.assertEqual(sonuc["sorunlu_alanlar"][0]["hata_turu"], "robots_engeli")
+
+                with patch("ajan1_toplayici.robots_kontrol_et", return_value=(True, "OK")):
+                    sonuc2 = a1.calistir(cikti_yolu=cikti)
+                self.assertEqual(sonuc2["durum"], "red")
+                self.assertEqual(sonuc2["gonderen_ajan"], "ajan1")
+                self.assertTrue(cikti.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

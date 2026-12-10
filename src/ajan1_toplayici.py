@@ -873,8 +873,6 @@ def calistir(
     zaman_asimi_ms: int = 45_000,
 ) -> dict[str, Any]:
     """Ajan 1 uçtan uca akışını (alma -> işleme -> teslim) ACP ve hata dayanıklılığıyla çalıştırır."""
-    from playwright.sync_api import sync_playwright
-
     bilinen_kategoriler, bilinen_bolgeler = sirket_referanslari_oku()
     red_zarfi = red_zarfi_oku(red_girdi) if red_girdi else None
     plan = red_plani_cikar(
@@ -939,6 +937,8 @@ def calistir(
             meta_etkin = False
 
     try:
+        from playwright.sync_api import sync_playwright
+
         with sync_playwright() as p:
             tarayici = _tarayici_baslat(p, gorunur=gorunur)
             try:
