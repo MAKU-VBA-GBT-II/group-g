@@ -300,16 +300,55 @@ class CekirdekACP:
         except Exception:
             pass
 
-    def _komut_coz(self, komut_adi: str) -> str:
-        """Windows/Linux ortamında çalıştırılabilir komut yolunu çözer."""
+    def _venv_bin_dizinleri(self) -> List[Path]:
+        """Depo içindeki izole .venv ve (varsa) aktif sanal ortamın çalıştırılabilir dizinleri."""
+        dizinler: List[Path] = []
+        alt_klasor = "Scripts" if os.name == "nt" else "bin"
+        yerel = self.calisma_dizini / ".venv" / alt_klasor
+        if yerel.is_dir():
+            dizinler.append(yerel)
+        if sys.prefix != getattr(sys, "base_prefix", sys.prefix):
+            aktif = Path(sys.executable).resolve().parent
+            if all(aktif != d.resolve() for d in dizinler):
+                dizinler.append(aktif)
+        return dizinler
+
+    def alt_surec_ortami(self) -> Dict[str, str]:
+        """ACP alt sürecinin ortamı: .venv PATH'in başında, UTF-8 zorunlu (Duyuru 14 §2.3)."""
+        alt_env = dict(os.environ)
+        venv_dizinleri = self._venv_bin_dizinleri()
+        if venv_dizinleri:
+            mevcut = alt_env.get("PATH", "")
+            alt_env["PATH"] = os.pathsep.join([str(d) for d in venv_dizinleri] + ([mevcut] if mevcut else []))
+            alt_env["VIRTUAL_ENV"] = str(venv_dizinleri[0].parent)
+        alt_env["PYTHONIOENCODING"] = "utf-8"
+        alt_env["PYTHONUTF8"] = "1"
+        for k, v in self.ek_env.items():
+            alt_env[str(k)] = str(v)
+        return alt_env
+
+    def _komut_listesi_coz(self, komut_adi: str, args: List[str], path: Optional[str] = None) -> List[str]:
+        """Komutu ve argümanlarını çözer; kurulu ACP adaptörü varsa npx yerine doğrudan onu kullanır."""
+        if komut_adi == "npx":
+            for i, arg in enumerate(args):
+                if arg.startswith("@agentclientprotocol/"):
+                    paket = arg.split("/", 1)[1].split("@", 1)[0]
+                    dogrudan = shutil.which(paket, path=path)
+                    if dogrudan:
+                        return [dogrudan] + list(args[i + 1:])
+                    break
+        return [self._komut_coz(komut_adi, path)] + list(args)
+
+    def _komut_coz(self, komut_adi: str, path: Optional[str] = None) -> str:
+        """Windows/macOS/Linux ortamında çalıştırılabilir komut yolunu çözer (npx.cmd, .exe dâhil)."""
         if komut_adi in ("python", "python3"):
             return sys.executable
-        bulunan = shutil.which(komut_adi)
+        bulunan = shutil.which(komut_adi, path=path)
         if bulunan:
             return bulunan
         if os.name == "nt":
             for uzanti in (".cmd", ".exe", ".bat"):
-                bulunan = shutil.which(komut_adi + uzanti)
+                bulunan = shutil.which(komut_adi + uzanti, path=path)
                 if bulunan:
                     return bulunan
             if komut_adi == "agy":
@@ -329,16 +368,13 @@ class CekirdekACP:
 
         arac_bilgi = araclar[self.arac_adi]
         ham_komut = [arac_bilgi["komut"]] + list(arac_bilgi.get("args", []))
-        cozulen_komut = [self._komut_coz(arac_bilgi["komut"])] + list(arac_bilgi.get("args", []))
+        alt_env = self.alt_surec_ortami()
+        cozulen_komut = self._komut_listesi_coz(
+            arac_bilgi["komut"], list(arac_bilgi.get("args", [])), alt_env.get("PATH")
+        )
 
         _guvenli_yazdir(f"\n[Çekirdek] ACP Aracı Başlatılıyor: {arac_bilgi.get('tanim', self.arac_adi)}")
         _guvenli_yazdir(f"[Çekirdek] Çalıştırılan Komut: {' '.join(ham_komut)}")
-
-        alt_env = dict(os.environ)
-        alt_env["PYTHONIOENCODING"] = "utf-8"
-        alt_env["PYTHONUTF8"] = "1"
-        for k, v in self.ek_env.items():
-            alt_env[str(k)] = str(v)
 
         try:
             self.proc = subprocess.Popen(
