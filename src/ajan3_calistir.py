@@ -29,11 +29,14 @@ def main():
         sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")
     try:
         mesaj = json.loads(args.girdi.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as hata:
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as hata:
         mesaj = None
         sorunlar = [{"kayit_id": "-", "alan": "mesaj", "hata_turu": "zarf_hatasi", "mesaj": f"Geçerli JSON değil: {hata}"}]
 
-    simdi = alma.zaman_oku(args.simdi) if args.simdi else datetime.now(timezone.utc).replace(microsecond=0)
+    try:
+        simdi = alma.zaman_oku(args.simdi) if args.simdi else datetime.now(timezone.utc).replace(microsecond=0)
+    except (ValueError, TypeError) as hata:
+        sys.exit(f"HATA: --simdi YYYY-MM-DDTHH:MM:SSZ biçiminde olmalı: {hata}")
     if mesaj is not None:
         sorunlar = alma.dogrula(mesaj, simdi)
     if sorunlar:

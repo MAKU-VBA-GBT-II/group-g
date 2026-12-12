@@ -24,9 +24,10 @@ Ajan 3 girdisini bağımsız ve deterministik biçimde alır; üst zarfı, zorun
 
 ## Örnek
 ```bash
-python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
+"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
 ```
 
+Windows, macOS ve Linux'ta Python çağrısı işletim sistemine göre `.venv` içindeki yorumlayıcıyla yapılmalıdır. Sabit kullanıcı yolları, `python`/`python3` varsayımı veya Windows `\` ayracı kullanmayın.
 `--simdi` yalnızca sabit saatli testlerde kullanılır; gerçek Ajan 2 çıktısının güncellik denetiminde bu seçeneği vermeyin.
 
 ## Reddetme

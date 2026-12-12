@@ -7,6 +7,26 @@
 
 ---
 
+## İnşa Haftası 3 — Ajan 3 Çapraz-OS Uyumluluğu — 2026-12-12
+
+**Sorumlu:** Nuri Enes Seyhan
+**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)
+**Dal:** `fix/ajan3-cross-os-ci`
+
+| Kontrol | Beklenen Sonuç | Gerçekleşen Sonuç | Durum |
+|---|---|---|---|
+| Kök paket manifesti | Ajan 3 ve depo için kullanılan Python paketleri `requirements.txt` içinde olmalı. | `pandas`, `matplotlib`, `numpy`, `scikit-learn`, `statsmodels` kök manifestinde tanımlandı. | Geçti |
+| .venv ve göreli yollar | Ajan 3 betikleri `.venv` Python'u, `encoding="utf-8"` ve depo kökü göreli yollarıyla çalışmalı. | Betikler `Path` ve UTF-8 kullanıyor; göreli girdiler/çıktılar depo köküne göre çözülüyor. | Geçti |
+| GitHub Actions | `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde birim testleri geçmeli. | 3-OS matrix workflow'u eklendi; PR CI sonucu inceleme kanıtı olarak bekleniyor. | PR sonrası doğrulanacak |
+| OS hijyeni | Ajan 3 betik ve skill'lerinde sabit kullanıcı yolu veya tek OS'e özgü komut bulunmamalı. | Ajan 3 dosyaları platform-bağımsız `Path` kullanıyor; skill örnekleri `.venv` yorumlayıcısı gösteriyor. | Geçti |
+| Ajan 3 testleri | Kırmızı/onay, NaN/Infinity, geçersiz kod ve göreli CLI yolları kapsanmalı. | Windows üzerinde `.venv` Python'u ile odaklı 7 test ve tam 48 test geçti. | Geçti |
+
+**Yerel kanıt:** 2026-12-12, Windows, `.venv` Python 3.14; odaklı Ajan 3 suite 7/7 geçti, tam suite 48/48 geçti.
+**GitHub Actions:** PR açıldıktan sonra `ubuntu-latest`, `macos-latest`, `windows-latest` sonuçları bu satıra PR kanıtı olarak eklenmelidir.
+**Temiz klasör / canlı Zed ACP koşusu:** Bu Issue kapsamındaki ayrı PR #103 / Çekirdek tesliminden sonraki adım olarak yeni klasörde yapılmalı; bu PR'ın kabulünün yerine geçmez.
+
+---
+
 ## Hafta 6 Tam Test Koşumu — 2026-11-02 (Görev 2)
 
 Görev 2 mini ürününün `main` dalındaki tüm bileşenleri (`data/kampanya-simulasyon-g2.csv`, `src/simulasyon.py`, `src/analiz_g2.py`, `src/grafik_uret.py`) üzerinde `tests/test-cases.md` dosyasındaki 8 kabul senaryosu bağımsız olarak koşulmuş ve doğrulanmıştır.
