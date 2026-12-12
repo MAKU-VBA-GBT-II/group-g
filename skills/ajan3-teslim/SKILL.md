@@ -14,12 +14,13 @@ Denetim sonucunu iki ondalık hassasiyetli, UTF-8 ve doğrulanabilir JSON dosyal
 
 ## Çalıştırma
 ```bash
-python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
+"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
 ```
 
+Windows, macOS ve Linux'ta `.venv` içindeki Python yorumlayıcısını kullanın; sabit kullanıcı yolu veya OS'e özgü ayırıcı/komut kullanmayın.
 Komut depo kökünden çalıştırılır; göreli dosya yolları depo köküne göre çözülür. `--simdi` yalnızca sabit zamanlı testlerde kullanılır, canlı Ajan 2 çıktısı için kullanılmaz. İstenirse çıktı yolları açıkça verilebilir:
 ```bash
-python src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --cikti data/ajan3-onay.json --red-cikti data/ajan3-red.json
+"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --cikti data/ajan3-onay.json --red-cikti data/ajan3-red.json
 ```
 
 ## Teslim Kuralları

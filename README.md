@@ -32,3 +32,21 @@ Kendi satırınızı başlangıç rolünüzle ekleyin. Lider `PM`'dir; diğer ü
 | `tests/` | `test-cases.md`, `test-log.md` |
 | `reports/` | Haftalık sprint raporları (`report-wXX.md`) |
 | `exchange/` | Görev 3 veri değişimi (`output.csv`) |
+
+## Kurulum ve test
+
+Deponun kökünde işletim sisteminden bağımsız olarak sanal ortam oluşturun:
+
+```bash
+python -m venv .venv
+```
+
+Windows'ta `.venv\Scripts\python -m pip install -r requirements.txt`; macOS/Linux'ta
+`.venv/bin/python -m pip install -r requirements.txt`.
+
+Testleri platformdaki `.venv` yorumlayıcısıyla çalıştırın:
+
+```bash
+.venv\Scripts\python -m unittest discover -s tests -t .  # Windows
+.venv/bin/python -m unittest discover -s tests -t .       # macOS/Linux
+```

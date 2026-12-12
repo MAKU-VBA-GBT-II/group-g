@@ -98,6 +98,32 @@ class Ajan3Testleri(unittest.TestCase):
             self.assertEqual(json.loads(onay_yolu.read_text(encoding="utf-8"))["durum"], "onay")
             self.assertFalse(red_yolu.exists())
 
+    def test_utf8_red_zarfi_yazilir(self):
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            girdi = Path(gecici_dizin) / "bozuk.json"
+            girdi.write_text("{gecersiz", encoding="utf-8")
+            red = Path(gecici_dizin) / "nested" / "red.json"
+
+            calistir = subprocess.run(
+                [
+                    sys.executable,
+                    str(self.kok / "src" / "ajan3_calistir.py"),
+                    "--girdi",
+                    str(girdi),
+                    "--red-cikti",
+                    str(red),
+                ],
+                cwd=gecici_dizin,
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+
+            icerik = red.read_text(encoding="utf-8")
+            self.assertIn("Geçerli JSON değil", icerik)
+            self.assertIn('"gonderen_ajan": "ajan3"', icerik)
+            self.assertIn("RED:", calistir.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
