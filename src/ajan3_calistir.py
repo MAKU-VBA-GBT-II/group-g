@@ -13,6 +13,17 @@ import ajan3_teslim as teslim
 KOK = Path(__file__).resolve().parent.parent
 
 
+def guvenli_yazdir(metin):
+    try:
+        print(metin, flush=True)
+    except UnicodeEncodeError:
+        kodlama = getattr(sys.stdout, "encoding", None) or "ascii"
+        print(
+            metin.encode(kodlama, errors="replace").decode(kodlama, errors="replace"),
+            flush=True,
+        )
+
+
 def main():
     parser = argparse.ArgumentParser(description="Ajan 3: CPA denetimi ve nihai onay/red çıktısı")
     parser.add_argument("--girdi", type=Path, default=KOK / "data" / "ajan2-uretilen.json")
@@ -29,18 +40,21 @@ def main():
         sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")
     try:
         mesaj = json.loads(args.girdi.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as hata:
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as hata:
         mesaj = None
         sorunlar = [{"kayit_id": "-", "alan": "mesaj", "hata_turu": "zarf_hatasi", "mesaj": f"Geçerli JSON değil: {hata}"}]
 
-    simdi = alma.zaman_oku(args.simdi) if args.simdi else datetime.now(timezone.utc).replace(microsecond=0)
+    try:
+        simdi = alma.zaman_oku(args.simdi) if args.simdi else datetime.now(timezone.utc).replace(microsecond=0)
+    except (ValueError, TypeError) as hata:
+        sys.exit(f"HATA: --simdi YYYY-MM-DDTHH:MM:SSZ biçiminde olmalı: {hata}")
     if mesaj is not None:
         sorunlar = alma.dogrula(mesaj, simdi)
     if sorunlar:
         red = alma.red_zarfi(sorunlar, simdi)
         args.red_cikti.parent.mkdir(parents=True, exist_ok=True)
         teslim.json_yaz(red, args.red_cikti)
-        print(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
+        guvenli_yazdir(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
         return
 
     sonuc = isleme.denetle(mesaj, simdi)
@@ -48,9 +62,11 @@ def main():
     hedef.parent.mkdir(parents=True, exist_ok=True)
     teslim.json_yaz(sonuc, hedef)
     if sonuc["durum"] == "red":
-        print(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} kampanya) -> {hedef}")
+        guvenli_yazdir(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} kampanya) -> {hedef}")
     else:
-        print(f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} kampanya nihai rapora dahil -> {hedef}")
+        guvenli_yazdir(
+            f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} kampanya nihai rapora dahil -> {hedef}"
+        )
 
 
 if __name__ == "__main__":
