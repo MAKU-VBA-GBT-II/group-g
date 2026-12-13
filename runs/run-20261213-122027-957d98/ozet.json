@@ -1,0 +1,124 @@
+{
+  "oturum_id": "run-20261213-122027-957d98",
+  "durum": "onay",
+  "mesaj": "Zincir başarıyla tamamlandı: 2 kampanya onaylandı.",
+  "arac": "claude",
+  "baslangic_zamani": "2026-12-13T12:20:27.470301+00:00",
+  "bitis_zamani": "2026-12-13T12:22:19.417168+00:00",
+  "toplam_adim": 5,
+  "red_turu": 1,
+  "max_red_turu": 2,
+  "haric_kanallar": [
+    "Google Ads"
+  ],
+  "istek": {
+    "gorev_metni": "Moda kategorisi için güncel rakip/trend verilerini topla, maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle.",
+    "kategori": "Moda",
+    "hedef_bolge": "TR-Marmara",
+    "toplam_butce": 10000.0,
+    "hedef_cpa_max": 80.0,
+    "kampanya_sayisi": 3,
+    "limit": 3
+  },
+  "log_dosyasi": "runs/run-20261213-122027-957d98/session.jsonl",
+  "adimlar": [
+    {
+      "tur": 1,
+      "ajan": "ajan1",
+      "durum": "onay",
+      "dosya": "runs/run-20261213-122027-957d98/tur1-ajan1-cikti.json",
+      "acp_ozet": "Ajan 1 çalıştı (çıkış kodu 0) ve `runs/run-20261213-122027-957d98/tur1-ajan1-cikti.json` dosyasını yazdı. Ancak dosyadaki veri istenen Moda kategorisine ait değil.\n\n**Sonuç**\n- Zarf alanları tam ve sözleşme biçiminde: `durum=onay`, gönderen `ajan1`, hedef `ajan2`, zaman damgası `2026-12-13T12:20:48Z`.\n- Kaynak Google Trends TR, bölge TR-Marmara. `--limit 3` istendi ama yalnızca 2 kayıt geldi:\n\n| reklam_id | trend_kelime | trend_puani | tahmini_rakip_cpa_tl |\n|---|---|---|---|\n| RAD-202612-001 | kocaelispor-genclerbirligi | 80 | 71.89 |\n| RAD-202612-002 | elazigspor | 67 | 71.89 |\n\n**Sorunlar**\n1. **Kategori değişti:** Script Moda kategorisinde canlı trend bulamadı ve hata vermek yerine kategoriyi kendiliğinden \"Spor\" yaptı. Gelen kayıtlar futbol maçlarıyla ilgili. Bunlar Moda kampanya önerisi için anlamlı değil, ama zarf yine de `onay` durumunda Ajan 2'ye gidiyor.\n2. **Yanlış etiket:** 1. kaydın başlığında \"(Alisveris)\" yazıyor, oysa içerik bir futbol maçı.\n3. **Aynı CPA değeri:** İki kaydın `tahmini_rakip_cpa_tl` değeri de 71.89 TL. Bu rakam canlı veriden değil, sentetik referanstan geliyor. 80 TL hedefinin altında kalıyor, ama CPA denetimini bu yüzden Ajan 3 yapmalı.\n\n**Öneri:** Kategori eşleşmediğinde Ajan 1'in Spor'a geçmek yerine bir red zarfı dönmesi (ör. `veri_bulunamadi`) daha doğru olur. Ya da Moda için arama terimleri genişletilmeli. Kodda bir değişiklik yapmadım. Zinciri bu haliyle sürdürmek mi, yoksa bu turu reddetmek mi istediğinize çekirdek/PM karar vermeli."
+    },
+    {
+      "tur": 2,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261213-122027-957d98/tur2-ajan2-cikti.json",
+      "acp_ozet": "Ajan 2 komutu sorunsuz çalıştı (çıkış kodu 0) ve sonucu **onay** oldu. Zarf `runs/run-20261213-122027-957d98/tur2-ajan2-cikti.json` dosyasına yazıldı ve Ajan 3'e gönderilmeye hazır. Ret olmadığı için `tur2-ajan2-red.json` dosyası oluşmadı.\n\n**3 kampanya önerisi** (toplam bütçe 10.000 TL eşit bölündü, her biri 3.333,33 TL):\n\n| Kod | Kanal | CPA (TL) | CPA tavanı (TL) | Beklenen dönüşüm | Benzerlik skoru |\n|---|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | 11,04 | 80,00 | 302 | 0,16 |\n| CMP-OPT-02 | SEO | 29,76 | 80,00 | 112 | 0,00 |\n| CMP-OPT-03 | Google Ads | **123,46** | 80,00 | – | 0,15 |\n\n**Dikkat edilmesi gerekenler:**\n1. **CMP-OPT-03 80 TL tavanını aşıyor.** Ajan 2 tavanı aşan kampanyayı elemiyor; bu kontrolü Ajan 3 yapıyor. Bu yüzden Ajan 3'ün bu kampanyayı reddetmesi bekleniyor.\n2. **Kategori uyuşmuyor.** İstek \"Moda\" kategorisi içindi, ama Ajan 1'in topladığı trendler spor ağırlıklı (Kocaelispor, Elazığspor) ve üç önerinin de kategorisi **Spor**. Yani Ajan 1 Moda'ya göre filtrelemeden veri toplamış görünüyor. Bunun Ajan 1 tarafında düzeltilmesi gerekebilir.\n3. **Benzerlik skorları düşük** (0,00–0,16). Üretilen reklam metinleri ile trend verisi arasındaki eşleşme zayıf."
+    },
+    {
+      "tur": 3,
+      "ajan": "ajan3",
+      "durum": "red",
+      "dosya": "runs/run-20261213-122027-957d98/tur3-ajan3-red.json",
+      "acp_ozet": "**Karar: RED.** Denetim tamamlandı ve bir kampanya CPA tavanını aştığı için Ajan 2 çıktısı reddedildi. Komut hatasız bitti (çıkış kodu 0).\n\n- **Sorunlu kampanya:** `CMP-OPT-03`\n- **Neden:** Simüle edilen CPA 123,46 TL. Hedef tavan 80,00 TL olduğu için tavanı 43,46 TL aşıyor (hata türü `esik_asimi`, alan `simule_cpa_tl`).\n- **Red zarfı:** `runs/run-20261213-122027-957d98/tur3-ajan3-red.json` dosyasına yazıldı. Gerekçeli zarf Ajan 2'ye geri gönderilmek üzere hazır.\n- **Onay raporu:** Bu turda red verildiği için `tur3-ajan3-onay.json` üretilmedi.\n\nBir sonraki adımda Ajan 2'nin `CMP-OPT-03` kampanyasını CPA'yı 80 TL'nin altına çekecek şekilde yeniden düzenleyip çıktıyı tekrar göndermesi gerekiyor."
+    },
+    {
+      "tur": 4,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261213-122027-957d98/tur4-ajan2-cikti.json",
+      "acp_ozet": "Ajan 2 komutu çalıştı ve başarıyla bitti (çıkış kodu 0). Ajan 3'ün CPA eşiği reddi giderildi.\n\n**Sonuç: Onay zarfı üretildi.** Dosya: `runs/run-20261213-122027-957d98/tur4-ajan2-cikti.json`\n\n| Kampanya | Kanal | Simüle CPA | Tavan | Benzerlik | Geçmiş veri kaynağı |\n|---|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | 11,01 TL | 80,00 TL | 0,16 | kanal_geneli |\n| CMP-OPT-02 | SEO | 29,76 TL | 80,00 TL | 0,00 | kategori |\n\n- **Red gerekçesi giderildi:** 123,46 TL CPA ile tavanı aşan CMP-OPT-03 yeni öneriler arasında yok. İki kampanyanın CPA'sı da 80 TL tavanının epey altında.\n- **Kanal hariç tutma uygulandı:** Önerilerde Google Ads yok.\n- **Parametreler:** Toplam bütçe 10.000 TL, 2 kampanya.\n- Ajan 2 kendi tarafında red üretmedi. Bu yüzden `tur4-ajan2-red.json` dosyasının yazılması beklenmiyor.\n\n**Dikkat:** CMP-OPT-02'nin (SEO) TF-IDF benzerlik skoru 0,00. Bu, önerinin Ajan 1'in topladığı moda trend metinleriyle hiç örtüşmediği anlamına geliyor. Ajan 3 benzerlik için bir alt sınır uyguluyorsa bu kampanya o kurala takılabilir.\n\nÇıktı Ajan 3 denetimine hazır."
+    },
+    {
+      "tur": 5,
+      "ajan": "ajan3",
+      "durum": "onay",
+      "dosya": "runs/run-20261213-122027-957d98/tur5-ajan3-onay.json",
+      "acp_ozet": "## Ajan 3 Denetim Sonucu: **ONAY** ✅\n\nKomut hatasız çalıştı (çıkış kodu 0). Ajan 2'nin 4. tur çıktısı şema ve tarih kontrollerinden geçti. İki kampanyanın ikisi de 80 TL CPA sınırının altında kaldığı için nihai rapora alındı. Reddedilen kampanya yok, bu yüzden red dosyası oluşmadı.\n\n| Kampanya | Kanal | Simüle CPA | Eşik | Karar |\n|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | 11,01 TL | 80,00 TL | Onay |\n| CMP-OPT-02 | SEO | 29,76 TL | 80,00 TL | Onay |\n\n**Çıktı:** `runs/run-20261213-122027-957d98/tur5-ajan3-onay.json` (`oneri_id: PROP-202612-01`)\n\n**Dikkat:**\n- **Kategori görevle uyuşmuyor:** Görevde Moda kategorisi istenmişti, ama onaylanan iki kampanya da **Spor** kategorisinde. Metinler Kocaelispor, Elazığspor gibi Google Trends sonuçlarından üretilmiş. Ajan 3 kategoriyi denetlemediği için kampanyalar CPA kontrolünden geçti. Gerçek kullanımda bu fark Ajan 1 ya da Ajan 2'de yakalanmalı.\n- **Benzerlik skorları düşük:** CMP-OPT-02 kampanyasının benzerlik skoru 0,00, CMP-OPT-01'inki 0,16. Bu, üretilen metnin trend verisiyle neredeyse hiç örtüşmediğini gösteriyor."
+    }
+  ],
+  "red_gecmisi": [
+    {
+      "tur": 3,
+      "red_turu": 1,
+      "zarf": {
+        "durum": "red",
+        "gonderen_ajan": "ajan3",
+        "hedef_ajan": "ajan2",
+        "zaman_damgasi": "2026-12-13T12:21:33Z",
+        "gerekce": "Kampanya simülasyonu kabul edilebilir maliyet eşiğini (CPA Tavanı) aşıyor.",
+        "sorunlu_alanlar": [
+          {
+            "kampanya_kodu": "CMP-OPT-03",
+            "alan": "simule_cpa_tl",
+            "hata_turu": "esik_asimi",
+            "mevcut_deger": 123.46,
+            "beklenen_ust_sinir": 80.0,
+            "mesaj": "Hesaplanan simule_cpa_tl (123.46 TL) hedef tavan eşik olan 80.00 TL değerini aşıyor."
+          }
+        ]
+      }
+    }
+  ],
+  "son_cikti": {
+    "durum": "onay",
+    "gonderen_ajan": "ajan3",
+    "hedef_ajan": "kullanici",
+    "zaman_damgasi": "2026-12-13T12:22:10Z",
+    "oneri_id": "PROP-202612-01",
+    "kaynak": "PrimeBee Sentetik + Google Trends NLP",
+    "nihai_rapor": {
+      "toplam_kampanya": 2,
+      "onaylanan_kampanyalar": [
+        {
+          "kampanya_kodu": "CMP-OPT-01",
+          "kanal": "E-posta",
+          "kategori": "Spor",
+          "hedef_bolge": "TR-Marmara",
+          "uretilmis_baslik": "Size Özel Kocaelispor Genclerbirligi Kampanya Duyurusu",
+          "uretilmis_metin": "Sizin için seçtik: Kocaelispor Genclerbirligi ürünlerinde PrimeBee kampanya fırsatı. Bu avantajı kaçırmamak için bağlantıya tıklayın.",
+          "benzerlik_skoru": 0.16,
+          "planlanan_harcama_tl": 5000.0,
+          "beklenen_donusum": 454,
+          "simule_cpa_tl": 11.01,
+          "hedef_cpa_max": 80.0
+        },
+        {
+          "kampanya_kodu": "CMP-OPT-02",
+          "kanal": "SEO",
+          "kategori": "Spor",
+          "hedef_bolge": "TR-Marmara",
+          "uretilmis_baslik": "Elazigspor Rehberi ve Kampanya Seçenekleri",
+          "uretilmis_metin": "Elazigspor seçeneklerini karşılaştırın ve PrimeBee ile kampanya fırsatlarını detaylı rehberimizde inceleyin.",
+          "benzerlik_skoru": 0.0,
+          "planlanan_harcama_tl": 5000.0,
+          "beklenen_donusum": 168,
+          "simule_cpa_tl": 29.76,
+          "hedef_cpa_max": 80.0
+        }
+      ],
+      "reddedilen_kampanyalar": []
+    }
+  }
+}

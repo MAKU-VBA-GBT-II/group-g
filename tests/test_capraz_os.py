@@ -136,6 +136,19 @@ class TestBaslatici(unittest.TestCase):
         for paket in ("pandas", "matplotlib", "playwright"):
             self.assertIn(paket, req)
 
+    def test_tum_ajan_promptlari_sys_executable_kullanir(self) -> None:
+        from orkestrator import GorevIstegi, ZincirOrkestrator  # noqa: PLC0415
+
+        ork = ZincirOrkestrator.__new__(ZincirOrkestrator)
+        istek = GorevIstegi()
+        p1 = ork._ajan1_prompt_hazirla(istek, "runs/x/t1.json", None)
+        p2 = ork._ajan2_prompt_hazirla(istek, "runs/x/t1.json", "runs/x/t2.json", "runs/x/t2-red.json", [], None)
+        p3 = ork._ajan3_prompt_hazirla(istek, "runs/x/t2.json", "runs/x/t3.json", "runs/x/t3-red.json")
+        for etiket, prompt in (("ajan1", p1), ("ajan2", p2), ("ajan3", p3)):
+            with self.subTest(ajan=etiket):
+                komut = next(s for s in prompt.splitlines() if s.startswith("KOMUT:"))
+                self.assertIn(sys.executable, komut)
+
 
 if __name__ == "__main__":
     unittest.main()

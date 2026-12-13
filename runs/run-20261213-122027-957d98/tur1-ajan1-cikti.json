@@ -1,0 +1,36 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan1",
+  "hedef_ajan": "ajan2",
+  "zaman_damgasi": "2026-12-13T12:20:48Z",
+  "kategori": "Spor",
+  "toplam_kayit": 2,
+  "veriler": [
+    {
+      "reklam_id": "RAD-202612-001",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-12-13T12:20:41Z",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Alisveris): kocaelispor - gençlerbirliği",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 50 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: kocaelispor, kocaelispor maçı.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "kocaelispor-genclerbirligi",
+      "trend_puani": 80,
+      "tahmini_rakip_cpa_tl": 71.89
+    },
+    {
+      "reklam_id": "RAD-202612-002",
+      "kaynak": "Google Trends",
+      "uretim_zamani": "2026-12-13T12:20:48Z",
+      "kategori": "Spor",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Google Trends TR (Genel): elazığspor",
+      "reklam_metni": "Türkiye genelinde son 24 saatte 10 B+ arama hacmi ve %400 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: muşspor, elazığ muş maçı, muş spor.",
+      "reklam_formati": "Metin",
+      "trend_kelime": "elazigspor",
+      "trend_puani": 67,
+      "tahmini_rakip_cpa_tl": 71.89
+    }
+  ]
+}
