@@ -17,15 +17,44 @@
 |---|---|---|---|
 | Kök paket manifesti | Ajan 3 ve depo için kullanılan Python paketleri `requirements.txt` içinde olmalı. | `pandas`, `matplotlib`, `numpy`, `scikit-learn`, `statsmodels` kök manifestinde tanımlandı. | Geçti |
 | .venv ve göreli yollar | Ajan 3 betikleri `.venv` Python'u, `encoding="utf-8"` ve depo kökü göreli yollarıyla çalışmalı. | Betikler `Path` ve UTF-8 kullanıyor; göreli girdiler/çıktılar depo köküne göre çözülüyor. | Geçti |
-| GitHub Actions | `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde birim testleri geçmeli. | 3-OS matrix workflow'u eklendi; PR CI sonucu inceleme kanıtı olarak bekleniyor. | PR sonrası doğrulanacak |
+| GitHub Actions | `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde birim testleri geçmeli. | PR #106'daki 3-OS matrix kontrollerinin üçü de geçti. | Geçti |
 | OS hijyeni | Ajan 3 betik ve skill'lerinde sabit kullanıcı yolu veya tek OS'e özgü komut bulunmamalı. | Ajan 3 dosyaları platform-bağımsız `Path` kullanıyor; skill örnekleri `.venv` yorumlayıcısı gösteriyor. | Geçti |
 | Ajan 3 testleri | Kırmızı/onay, NaN/Infinity, geçersiz kod ve göreli CLI yolları kapsanmalı. | Windows üzerinde `.venv` Python'u ile odaklı 7 test ve tam 48 test geçti. | Geçti |
 
 **Yerel kanıt:** 2026-12-12, Windows, `.venv` Python 3.14; odaklı Ajan 3 suite 7/7 geçti, tam suite 48/48 geçti.
-**GitHub Actions:** PR açıldıktan sonra `ubuntu-latest`, `macos-latest`, `windows-latest` sonuçları bu satıra PR kanıtı olarak eklenmelidir.
-**Temiz klasör / canlı Zed ACP koşusu:** Bu Issue kapsamındaki ayrı PR #103 / Çekirdek tesliminden sonraki adım olarak yeni klasörde yapılmalı; bu PR'ın kabulünün yerine geçmez.
+**GitHub Actions güncellemesi:** PR #106 main'e birleştirildi; `ubuntu-latest`, `macos-latest`, `windows-latest` kontrollerinin üçü de geçti.
+**Temiz klasör / canlı Zed ACP koşusu:** Temiz klon ve kurulum sonucu aşağıdaki Duyuru 14 kaydında belgelenmiştir; canlı ACP zinciri kimlik doğrulama nedeniyle tamamlanamamıştır.
 
 ---
+
+## Duyuru 14 — Temiz Klasör / Gerçek Zed ACP Provası — 2026-12-13
+
+**Sorumlu:** Nuri Enes Seyhan
+**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)
+**Ayrı Kanıt Dalı:** `fix/ajan3-temiz-klasor-prova`
+
+| Kontrol | Sonuç |
+|---|---|
+| OS / Python | Windows 11 / Python 3.14.0 |
+| Temiz klon | `109ddd2` üzerinde sıfırdan yeni ve ayrı bir klasöre klonlandı. |
+| Kurulum komutu | `python baslat.py --sadece-kur`; ilk çalıştırma `.venv`, bağımlılıklar ve Playwright Chromium'u kurdu. İkinci çalıştırma kurulumun güncel olduğunu doğrulayıp atladı. |
+| Tam testler | `.venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 74 test geçti. |
+| Gerçek Claude Zed ACP | Claude adaptörü bağlandı (`Claude Agent v0.117.1`, protokol v1), ancak canlı oturum `Authentication required` döndüğü için uçtan uca zincir tamamlanmadı. Oturum kaydı: `runs/run-20261213-125437-b69d94/session.jsonl` (yerel temiz klon kaydı; auth hatası nedeniyle repoya eklenmedi). |
+| Gerçek Codex Zed ACP | Codex adaptörü bağlandı (`Codex v2.14.1`, protokol v1), ancak yerel Codex oturumu bulunmadığı için 3 denemede `Authentication required` döndü. Oturum kaydı: `runs/run-20261213-125613-95fedd/session.jsonl` (yerel temiz klon kaydı; auth hatası nedeniyle repoya eklenmedi). |
+| Kalan eksik | Gerçek bir Zed ACP zincirinin başarılı tamamlanması için Claude veya Codex hesabında yerel oturum açılması ve prova tekrarlanması gerekir. |
+
+**Durum:** Temiz kurulum ve testler geçti; gerçek uçtan uca Zed ACP prova erişim kimlik doğrulaması nedeniyle eksik kaldı. Bu kayıt başarı olarak sunulmuyor.
+
+### PR #106 main'e birleştikten sonra tekrar — 2026-12-14
+
+| Kontrol | Sonuç |
+|---|---|
+| Güncel main | `41f2597` (`#106` merge commit'i), yeni `group-g-clean-102-main` klasörüne sıfırdan klonlandı. |
+| Kurulum | `python baslat.py --sadece-kur` tamamlandı; Python 3.14.0, pandas 3.1.2 ve Playwright Chromium kuruldu. |
+| Tam testler | `.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 75 test geçti. |
+| Uygulama açılışı | `python baslat.py --tarayici-acma` ile arayüz başlatıldı; `http://127.0.0.1:8765` HTTP 200 döndürdü. |
+| GitHub Copilot ACP | PR #108 henüz main'e birleştirilmedi; temiz klonda `copilot` komutu bulunmadığından gerçek Copilot ACP koşusu bu provada denenemedi. PR #108 main'e alındıktan sonra Copilot ile tekrar denenmeli. |
+| Gerçek ACP | Claude/Codex komutları `npx` ile hazır, ancak Claude/Codex oturumları bulunmadığından başarılı gerçek ajan koşusu hâlâ bekliyor. |
 
 ## Hafta 6 Tam Test Koşumu — 2026-11-02 (Görev 2)
 
