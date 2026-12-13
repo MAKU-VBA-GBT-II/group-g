@@ -31,7 +31,7 @@ description: Doğrulanmış Ajan 1 verisini şirketin geçmiş kampanya verisiyl
 
 ## Örnek giriş / çıktı
 **Giriş:** `data/ornek-ajan1.json` (Moda, TR-Marmara, 3 rakip reklam)
-**Komut:** `python src/ajan2_calistir.py --simdi 2026-11-27T10:30:00Z`
+**Komut:** `python src/ajan2_calistir.py --girdi data/ornek-ajan1.json --simdi 2026-11-27T10:30:00Z`
 **Çıktı (terminal):**
 ```
 ONAY: 3 kampanya önerisi -> data/ajan2-uretilen.json
