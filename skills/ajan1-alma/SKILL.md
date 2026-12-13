@@ -10,7 +10,7 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 
 ## Ne İşe Yarar?
 - Toplama öncesinde hedef alan adının `robots.txt` dosyasını yeniden denemeli olarak kontrol eder (`robots_kontrol_et`).
-- `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=18` yollarını) headless Chrome/Chromium tarayıcısıyla açar.
+- `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=18` yollarını) headless tarayıcıyla açar; önce `.venv` ile kurulan Playwright Chromium, o açılamazsa sistem Chrome/Edge denenir (`_tarayici_baslat`).
 - Sayfa gecikmesi, zaman aşımı (`--zaman-asimi`) ve boş tablo durumlarına karşı `--deneme` (varsayılan `2`) parametresiyle otomatik yeniden deneme yapar; kaynaklardan biri zaman aşımına uğrasa dahi diğer kaynaktan veri almaya devam eder.
 - Ajan 2 veya Ajan 3'ten gelen red zarfını (`--red-girdi` veya `--red-gerekce`) okuyarak `bayat_veri`, `eksik_alan`, `bilinmeyen_kategori`, `bilinmeyen_bolge` ve `esik_asimi` gerekçelerine göre toplama parametrelerini günceller.
 - İstekler arasında `--bekleme` süresi (varsayılan `2.0 sn`) bırakarak rate-limit kuralına uyar.
@@ -25,14 +25,21 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 ## Reddetme Durumları
 1. **robots.txt Engeli:** Hedef yol `robots.txt` tarafından yasaklanmışsa toplama işlemi başlatılmadan standart `durum: "red"` zarfı (`--cikti` yoluna) yazılır.
 2. **Doğrulama / Erişim Engeli:** Captcha veya olağan dışı trafik uyarısı çıkarsa işlem durdurulur ve red zarfı teslim edilir.
-3. **Boş Tablo / Timeout:** Tüm yeniden denemelere rağmen canlı trend satırları alınamazsa betik çökmeden `zaman_asimi` / `bos_veri` gerekçeli red zarfı üretir.
+3. **Kurulum Eksik (`kurulum_eksik`):** `playwright` paketi yoksa veya Chromium başlatılamazsa betik çökmeden, kurulum ipucunu (`baslat.py --sadece-kur` / `<PY> -m playwright install chromium`) içeren red zarfı yazar.
+4. **Ağ Yok (`ag_hatasi`):** `robots.txt` okunamazsa veya sayfa `net::ERR_*` / DNS hatası verirse "internet bağlantısını kontrol edin" gerekçeli red zarfı üretilir (robots engeliyle karıştırılmaz).
+5. **Boş Tablo / Timeout:** Tüm yeniden denemelere rağmen canlı trend satırları alınamazsa betik çökmeden `zaman_asimi` / `bos_veri` gerekçeli red zarfı üretir.
 
 ## Kullanılan Dosyalar ve Kaynaklar
 - `src/ajan1_toplayici.py` — `robots_kontrol_et`, `red_zarfi_oku`, `red_plani_cikar`, `_tarayici_baslat`, `google_trends_cek`
 - `docs/oneri.md` — Onaylı senaryo ve kaynak ilkeleri
 - `docs/mesaj-bicimi.md` — Ortak veri sözleşmesi
 
+## Çalıştırma Ortamı (Windows · macOS · Linux)
+- Kurulum tek komuttur: depo kökünde `baslat.py --sadece-kur` → izole `.venv`, `requirements.txt` (`playwright` dâhil) ve Playwright Chromium kurulur.
+- Aşağıdaki komutlardaki `<PY>` = `.venv` Python'u: Windows'ta `.venv\Scripts\python.exe`, macOS/Linux'ta `.venv/bin/python`. Çekirdek üzerinden (ACP) çalışırken ajan promptundaki komut, çekirdeği çalıştıran yorumlayıcıyla (`sys.executable`) kurulur; sabit `python`/`python3` varsayımı yoktur.
+- Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
+
 ## Nasıl Çalıştırılır?
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
 > Red sonrası yeniden toplama:
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`

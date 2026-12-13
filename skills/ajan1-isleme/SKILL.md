@@ -32,8 +32,13 @@ Bu skill aşağıdaki durumlarda kayıtları eler veya işlemi gerekçesiyle **R
 - `data/kampanya-simulasyon-g3.csv` — Kategori/bölge doğrulaması ve sentetik rakip CPA medyan referansı
 - `docs/mesaj-bicimi.md` — Hedef şema ve alan kuralları
 
+## Çalıştırma Ortamı (Windows · macOS · Linux)
+- Kurulum tek komuttur: depo kökünde `baslat.py --sadece-kur` → izole `.venv`, `requirements.txt` (`playwright` dâhil) ve Playwright Chromium kurulur.
+- Aşağıdaki komutlardaki `<PY>` = `.venv` Python'u: Windows'ta `.venv\Scripts\python.exe`, macOS/Linux'ta `.venv/bin/python`. Çekirdek üzerinden (ACP) çalışırken ajan promptundaki komut, çekirdeği çalıştıran yorumlayıcıyla (`sys.executable`) kurulur; sabit `python`/`python3` varsayımı yoktur.
+- Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
+
 ## Nasıl Çalıştırılır?
 Python üzerinden işleme fonksiyonu doğrudan veya Zed ACP / Çekirdek üzerinden çağrılır:
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Red gerekçesiyle yeniden işleme:
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --red-gerekce "Veri 48 saatten eski"`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --red-gerekce "Veri 48 saatten eski"`

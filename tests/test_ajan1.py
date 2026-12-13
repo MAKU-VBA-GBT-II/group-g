@@ -5,8 +5,11 @@ Depo kökünden çalıştırma:
 """
 
 import json
+import os
+import re
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -230,6 +233,156 @@ class TestAjan1(unittest.TestCase):
                 self.assertEqual(sonuc2["durum"], "red")
                 self.assertEqual(sonuc2["gonderen_ajan"], "ajan1")
                 self.assertTrue(cikti.exists())
+
+
+class _SahteChromium:
+    """Tüm kanallarda başlatma hatası veren sahte Playwright chromium nesnesi."""
+
+    def __init__(self) -> None:
+        self.denenen_kanallar: list = []
+
+    def launch(self, **kwargs):  # noqa: ANN001, ANN201
+        self.denenen_kanallar.append(kwargs.get("channel"))
+        raise RuntimeError("Executable doesn't exist at /yok/chrome\nuzun ayrinti")
+
+
+class _SahtePlaywright:
+    def __init__(self) -> None:
+        self.chromium = _SahteChromium()
+
+
+class TestAjan1CaprazOS(unittest.TestCase):
+    """#100 — Ajan 1'in Windows/macOS/Linux'ta aynı davranması için testler."""
+
+    AJAN1_DOSYALARI = [
+        KOK / "src" / "ajan1_toplayici.py",
+        KOK / "skills" / "ajan1-alma" / "SKILL.md",
+        KOK / "skills" / "ajan1-isleme" / "SKILL.md",
+        KOK / "skills" / "ajan1-teslim" / "SKILL.md",
+    ]
+
+    def test_ajan1_dosyalarinda_makineye_ozel_mutlak_yol_yok(self) -> None:
+        desen = re.compile(r"[A-Za-z]:\\\\?Users|/Users/[A-Za-z]|/home/[A-Za-z]")
+        for dosya in self.AJAN1_DOSYALARI:
+            icerik = dosya.read_text(encoding="utf-8")
+            self.assertIsNone(desen.search(icerik), f"{dosya.name} içinde sabit kullanıcı yolu var")
+
+    def test_skill_komutlari_sabit_python_varsaymiyor(self) -> None:
+        for dosya in self.AJAN1_DOSYALARI[1:]:
+            icerik = dosya.read_text(encoding="utf-8")
+            self.assertNotRegex(icerik, r"`python3? src/", f"{dosya.name} sabit python komutu içeriyor")
+            self.assertIn("<PY> src/ajan1_toplayici.py", icerik)
+
+    def test_orkestrator_ajan1_promptu_calisan_yorumlayiciyi_kullanir(self) -> None:
+        import orkestrator  # noqa: PLC0415
+
+        istek = orkestrator.GorevIstegi(gorev_metni="Moda trendleri", kategori="Moda", hedef_bolge="TR-Marmara")
+        ork = orkestrator.ZincirOrkestrator.__new__(orkestrator.ZincirOrkestrator)
+        prompt = ork._ajan1_prompt_hazirla(istek, "runs/x/ajan1-cikti.json", None)
+        komut = next(s for s in prompt.splitlines() if s.startswith("KOMUT:"))
+        self.assertIn(sys.executable, komut)
+        self.assertIn(str(Path("src") / "ajan1_toplayici.py"), komut)
+
+    def test_varsayilan_yollar_depo_kokune_bagli_ve_pathlib(self) -> None:
+        self.assertIsInstance(a1.VARSAYILAN_CIKTI, Path)
+        self.assertTrue(a1.VARSAYILAN_CIKTI.is_absolute())
+        self.assertEqual(a1.VARSAYILAN_CIKTI.relative_to(a1.KOK).parts, ("data", "ajan1-cikti.json"))
+        self.assertEqual(a1._yol_coz(Path("data") / "x.json"), a1.KOK / "data" / "x.json")
+
+    def test_zarf_yaz_ic_ice_klasor_olusturur_ve_turkce_karakter_korur(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            hedef = Path(tmp) / "runs" / "tur 1" / "ajan1-çıktı.json"
+            zarf = {"durum": "red", "gerekce": "Ağ hatası: şğüöçıİ"}
+            yazilan = a1._zarf_yaz(zarf, hedef)
+            self.assertTrue(yazilan.exists())
+            self.assertEqual(json.loads(yazilan.read_text(encoding="utf-8"))["gerekce"], "Ağ hatası: şğüöçıİ")
+
+    def test_tarayici_once_venv_chromiumu_dener_sonra_kurulum_ipucu_verir(self) -> None:
+        pw = _SahtePlaywright()
+        with self.assertRaises(a1.TarayiciKurulumHatasi) as ctx:
+            a1._tarayici_baslat(pw)
+        self.assertEqual(pw.chromium.denenen_kanallar, [None, "chrome", "msedge"])
+        mesaj = str(ctx.exception)
+        self.assertIn("playwright install chromium", mesaj)
+        self.assertIn(sys.executable, mesaj)
+        self.assertNotIn("uzun ayrinti", mesaj)
+
+    def test_playwright_paketi_yoksa_kurulum_eksik_red_zarfi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cikti = Path(tmp) / "ajan1-cikti.json"
+            with patch.dict(sys.modules, {"playwright": None, "playwright.sync_api": None}), \
+                    patch("ajan1_toplayici.robots_kontrol_et", return_value=(True, "OK")):
+                sonuc = a1.calistir(cikti_yolu=cikti)
+            self.assertEqual(sonuc["durum"], "red")
+            self.assertEqual(sonuc["sorunlu_alanlar"][0]["hata_turu"], "kurulum_eksik")
+            self.assertIn("baslat.py", sonuc["gerekce"])
+
+    def test_chromium_baslatilamazsa_kurulum_eksik_red_zarfi(self) -> None:
+        sahte_modul = types.ModuleType("playwright.sync_api")
+
+        class _Baglam:
+            def __enter__(self):  # noqa: ANN204
+                return _SahtePlaywright()
+
+            def __exit__(self, *a):  # noqa: ANN002, ANN204
+                return False
+
+        sahte_modul.sync_playwright = lambda: _Baglam()
+        with tempfile.TemporaryDirectory() as tmp:
+            cikti = Path(tmp) / "ajan1-cikti.json"
+            with patch.dict(sys.modules, {"playwright": types.ModuleType("playwright"), "playwright.sync_api": sahte_modul}), \
+                    patch("ajan1_toplayici.robots_kontrol_et", return_value=(True, "OK")):
+                sonuc = a1.calistir(cikti_yolu=cikti)
+            self.assertEqual(sonuc["sorunlu_alanlar"][0]["hata_turu"], "kurulum_eksik")
+            self.assertEqual(json.loads(cikti.read_text(encoding="utf-8"))["durum"], "red")
+
+    def test_ag_yoksa_robots_engeli_yerine_ag_hatasi(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            cikti = Path(tmp) / "ajan1-cikti.json"
+            with patch(
+                "ajan1_toplayici.urllib.request.urlopen",
+                side_effect=OSError("<urlopen error [Errno 11001] getaddrinfo failed>"),
+            ), patch("ajan1_toplayici.time.sleep"):
+                sonuc = a1.calistir(cikti_yolu=cikti, deneme_sayisi=1)
+            self.assertEqual(sonuc["durum"], "red")
+            self.assertEqual(sonuc["sorunlu_alanlar"][0]["hata_turu"], "ag_hatasi")
+            self.assertIn("internet", sonuc["gerekce"])
+
+    def test_ag_hatasi_mi_tarayici_hatalarini_tanir(self) -> None:
+        self.assertTrue(a1.ag_hatasi_mi("Page.goto: net::ERR_INTERNET_DISCONNECTED at https://trends"))
+        self.assertTrue(a1.ag_hatasi_mi("net::ERR_NAME_NOT_RESOLVED"))
+        self.assertFalse(a1.ag_hatasi_mi("Timeout 45000ms exceeded"))
+
+    def test_requirements_playwright_iceriyor(self) -> None:
+        req = KOK / "requirements.txt"
+        if not req.exists():
+            self.skipTest("requirements.txt henüz yok (Çekirdek PR #103 ile gelir)")
+        satirlar = [s.strip().lower() for s in req.read_text(encoding="utf-8").splitlines()]
+        self.assertTrue(any(s.startswith("playwright") for s in satirlar))
+
+
+class TestAjan1GercekTarayici(unittest.TestCase):
+    """`.venv` Chromium'u 3 OS'te headless açılabiliyor mu? (Kurulu değilse atlanır.)"""
+
+    def test_headless_chromium_acilir_ve_yerel_sayfayi_okur(self) -> None:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("playwright kurulu değil")
+        with sync_playwright() as p:
+            try:
+                tarayici = p.chromium.launch(headless=True)
+            except Exception as exc:  # noqa: BLE001
+                # CI'da baslat.py Chromium'u kurar; orada başlatılamaması gerçek bir OS hatasıdır.
+                if "Executable doesn't exist" in str(exc) and not os.environ.get("CI"):
+                    self.skipTest("Playwright Chromium indirilmemiş (yerel makine)")
+                raise
+            try:
+                sayfa = tarayici.new_page()
+                sayfa.set_content("<html><body><h1>PrimeBee Ajan 1 — Çapraz OS</h1></body></html>")
+                self.assertEqual(sayfa.inner_text("h1"), "PrimeBee Ajan 1 — Çapraz OS")
+            finally:
+                tarayici.close()
 
 
 if __name__ == "__main__":

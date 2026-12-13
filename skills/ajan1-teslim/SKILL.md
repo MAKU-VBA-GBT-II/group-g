@@ -41,7 +41,12 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 - `data/ornek-ajan1.json` — Referans örnek Ajan 1 çıktısı
 - `data/ajan1-cikti.json` — Canlı tarayıcı çalıştırmasından üretilen varsayılan çıktı (`--cikti` ile göreceli `runs/<oturum-id>/...` yollarına da yazılabilir)
 
+## Çalıştırma Ortamı (Windows · macOS · Linux)
+- Kurulum tek komuttur: depo kökünde `baslat.py --sadece-kur` → izole `.venv`, `requirements.txt` (`playwright` dâhil) ve Playwright Chromium kurulur.
+- Aşağıdaki komutlardaki `<PY>` = `.venv` Python'u: Windows'ta `.venv\Scripts\python.exe`, macOS/Linux'ta `.venv/bin/python`. Çekirdek üzerinden (ACP) çalışırken ajan promptundaki komut, çekirdeği çalıştıran yorumlayıcıyla (`sys.executable`) kurulur; sabit `python`/`python3` varsayımı yoktur.
+- Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
+
 ## Nasıl Çalıştırılır?
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Çekirdek orkestratörü uyumlu göreceli çıktı yoluyla:
-> `python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti runs/ornek/tur1-ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti runs/ornek/tur1-ajan1-cikti.json`

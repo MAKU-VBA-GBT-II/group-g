@@ -110,6 +110,36 @@ TCKN_RE = re.compile(r"\b\d{11}\b")
 HANDLE_RE = re.compile(r"(?<!\w)@[A-Za-z0-9_.]{2,}\b")
 DOMAIN_RE = re.compile(r"^[A-Z0-9-]+(?:\.[A-Z0-9-]+)+$")
 
+ROBOTS_OKUNAMADI = "robots.txt okunamadı"
+AG_HATASI_IZLERI = (
+    "net::err_",
+    "urlopen error",
+    "getaddrinfo",
+    "name or service not known",
+    "nodename nor servname",
+    "temporary failure in name resolution",
+    "connection refused",
+    "network is unreachable",
+)
+
+
+class TarayiciKurulumHatasi(RuntimeError):
+    """Playwright paketi veya Chromium tarayıcısı kurulu/çalıştırılabilir değil."""
+
+
+def kurulum_ipucu() -> str:
+    """Çalışan Python yorumlayıcısına göre (OS bağımsız) kurulum ipucu üretir."""
+    return (
+        "Depo kökünde 'baslat.py --sadece-kur' ile .venv kurulumunu tamamlayın "
+        f"veya şunu çalıştırın: \"{sys.executable}\" -m playwright install chromium"
+    )
+
+
+def ag_hatasi_mi(metin: str) -> bool:
+    """Hata metninin DNS/bağlantı kaynaklı (internet yok) olup olmadığını tahmin eder."""
+    kucuk = metin.lower()
+    return any(iz in kucuk for iz in AG_HATASI_IZLERI)
+
 
 def utc_simdi_iso() -> str:
     """ISO 8601 UTC zaman damgası üretir (YYYY-MM-DDTHH:MM:SSZ)."""
@@ -175,7 +205,7 @@ def robots_kontrol_et(
             son_hata = exc
             if deneme < deneme_sayisi:
                 time.sleep(bekleme_sn)
-    return False, f"robots.txt okunamadı: {son_hata}"
+    return False, f"{ROBOTS_OKUNAMADI}: {son_hata}"
 
 
 def pii_temizle(metin: str) -> str:
@@ -233,6 +263,7 @@ def hacim_puana_cevir(hacim_metni: str, sira_indeksi: int = 0) -> int:
 def referans_cpa_hesapla(kategori: str, sentetik_yol: Path = SENTETIK_VERI_YOLU) -> float:
     """Şirket sentetik verisinden kategori bazlı referans rakip CPA medyanını hesaplar."""
     degerler: list[float] = []
+    sentetik_yol = _yol_coz(sentetik_yol)
     if sentetik_yol.exists():
         with sentetik_yol.open("r", encoding="utf-8", newline="") as f:
             okuyucu = csv.DictReader(f)
@@ -248,9 +279,13 @@ def referans_cpa_hesapla(kategori: str, sentetik_yol: Path = SENTETIK_VERI_YOLU)
 
 
 def _tarayici_baslat(playwright_obj: Any, gorunur: bool = False) -> Any:
-    """Sistemde kurulu Chrome/Edge veya Playwright Chromium tarayıcısını başlatır."""
-    deneme_kanallari = ["chrome", "msedge", None]
-    son_hata: Exception | None = None
+    """Önce `.venv` ile kurulan Playwright Chromium'u, olmazsa sistem Chrome/Edge'i başlatır.
+
+    Sıralama 3 OS'te aynı davranış için `baslat.py`'nin kurduğu Chromium'u önceler; sistem
+    tarayıcıları yalnız yedektir. Hiçbiri açılamazsa kurulum ipuçlu `TarayiciKurulumHatasi` verir.
+    """
+    deneme_kanallari: list[str | None] = [None, "chrome", "msedge"]
+    hatalar: list[str] = []
     for kanal in deneme_kanallari:
         try:
             kwargs: dict[str, Any] = {"headless": not gorunur}
@@ -258,8 +293,11 @@ def _tarayici_baslat(playwright_obj: Any, gorunur: bool = False) -> Any:
                 kwargs["channel"] = kanal
             return playwright_obj.chromium.launch(**kwargs)
         except Exception as exc:
-            son_hata = exc
-    raise RuntimeError(f"Tarayıcı başlatılamadı: {son_hata}")
+            ilk_satir = (str(exc).strip().splitlines() or [type(exc).__name__])[0]
+            hatalar.append(f"{kanal or 'chromium'}: {ilk_satir[:200]}")
+    raise TarayiciKurulumHatasi(
+        "Tarayıcı başlatılamadı (" + "; ".join(hatalar) + "). " + kurulum_ipucu()
+    )
 
 
 def _google_trends_satir_ayristir(ham_satir: str, sira_indeksi: int, alt_etiket: str) -> dict[str, Any] | None:
@@ -908,18 +946,39 @@ def calistir(
         bekleme_sn=1.0,
     )
     if not trends_izin:
+        ag_sorunu = trends_not.startswith(ROBOTS_OKUNAMADI)
+        gerekce = (
+            f"Ağ/erişim hatası: Google Trends robots.txt okunamadı, internet bağlantısını kontrol edin ({trends_not})"
+            if ag_sorunu
+            else f"Google Trends robots.txt engeli: {trends_not}"
+        )
         zarf = _red_zarfi_olustur(
-            gerekce=f"Google Trends robots.txt engeli veya erişim hatası: {trends_not}",
+            gerekce=gerekce,
             sorunlu_alanlar=[
                 {
                     "kayit_id": "GENEL",
                     "alan": "kaynak",
-                    "hata_turu": "robots_engeli",
+                    "hata_turu": "ag_hatasi" if ag_sorunu else "robots_engeli",
                     "mesaj": trends_not,
                 }
             ],
         )
         _zarf_yaz(zarf, cikti_yolu)
+        _guvenli_yazdir(f"[Ajan 1 Hata] {gerekce}", file=sys.stderr)
+        return zarf
+
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError as exc:
+        mesaj = f"Playwright paketi bulunamadı ({exc}). {kurulum_ipucu()}"
+        zarf = _red_zarfi_olustur(
+            gerekce=f"Kurulum eksik: {mesaj}",
+            sorunlu_alanlar=[
+                {"kayit_id": "GENEL", "alan": "kaynak", "hata_turu": "kurulum_eksik", "mesaj": mesaj}
+            ],
+        )
+        _zarf_yaz(zarf, cikti_yolu)
+        _guvenli_yazdir(f"[Ajan 1 Hata] {mesaj}", file=sys.stderr)
         return zarf
 
     reklamlar: list[dict[str, Any]] = []
@@ -936,9 +995,8 @@ def calistir(
             kaynak_hatalari.append(f"Meta Ad Library robots.txt engeli: {meta_not}")
             meta_etkin = False
 
+    kurulum_hatasi: str | None = None
     try:
-        from playwright.sync_api import sync_playwright
-
         with sync_playwright() as p:
             tarayici = _tarayici_baslat(p, gorunur=gorunur)
             try:
@@ -1025,12 +1083,23 @@ def calistir(
                         _guvenli_yazdir(f"[Ajan 1 Uyarı] Meta Ad Library atlandı: {exc}")
             finally:
                 tarayici.close()
+    except TarayiciKurulumHatasi as exc:
+        kurulum_hatasi = str(exc)
+        kaynak_hatalari.append(kurulum_hatasi)
     except Exception as exc:
         kaynak_hatalari.append(f"Tarayıcı çalıştırma hatası: {exc}")
 
     if not trendler and not reklamlar:
         detay = " | ".join(kaynak_hatalari) if kaynak_hatalari else "Hedef kaynaklardan kayıt dönmedi."
-        hata_turu = "zaman_asimi" if "timeout" in detay.lower() else "bos_veri"
+        if kurulum_hatasi:
+            hata_turu = "kurulum_eksik"
+        elif ag_hatasi_mi(detay):
+            hata_turu = "ag_hatasi"
+        elif "timeout" in detay.lower():
+            hata_turu = "zaman_asimi"
+        else:
+            hata_turu = "bos_veri"
+        _guvenli_yazdir(f"[Ajan 1 Hata] {hata_turu}: {detay}", file=sys.stderr)
         zarf = _red_zarfi_olustur(
             gerekce=f"Canlı web verisi toplanamadı: {detay}",
             sorunlu_alanlar=[
