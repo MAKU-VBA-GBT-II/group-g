@@ -17,7 +17,7 @@
 |---|---|---|---|
 | Kök paket manifesti | Ajan 3 ve depo için kullanılan Python paketleri `requirements.txt` içinde olmalı. | `pandas`, `matplotlib`, `numpy`, `scikit-learn`, `statsmodels` kök manifestinde tanımlandı. | Geçti |
 | .venv ve göreli yollar | Ajan 3 betikleri `.venv` Python'u, `encoding="utf-8"` ve depo kökü göreli yollarıyla çalışmalı. | Betikler `Path` ve UTF-8 kullanıyor; göreli girdiler/çıktılar depo köküne göre çözülüyor. | Geçti |
-| GitHub Actions | `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde birim testleri geçmeli. | 3-OS matrix workflow'u eklendi; PR CI sonucu inceleme kanıtı olarak bekleniyor. | PR sonrası doğrulanacak |
+| GitHub Actions | `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde birim testleri geçmeli. | PR #106'daki 3-OS matrix kontrollerinin üçü de geçti. | Geçti |
 | OS hijyeni | Ajan 3 betik ve skill'lerinde sabit kullanıcı yolu veya tek OS'e özgü komut bulunmamalı. | Ajan 3 dosyaları platform-bağımsız `Path` kullanıyor; skill örnekleri `.venv` yorumlayıcısı gösteriyor. | Geçti |
 | Ajan 3 testleri | Kırmızı/onay, NaN/Infinity, geçersiz kod ve göreli CLI yolları kapsanmalı. | Windows üzerinde `.venv` Python'u ile odaklı 7 test ve tam 48 test geçti. | Geçti |
 
@@ -44,6 +44,16 @@
 | Kalan eksik | Gerçek bir Zed ACP zincirinin başarılı tamamlanması için Claude veya Codex hesabında yerel oturum açılması ve prova tekrarlanması gerekir. |
 
 **Durum:** Temiz kurulum ve testler geçti; gerçek uçtan uca Zed ACP prova erişim kimlik doğrulaması nedeniyle eksik kaldı. Bu kayıt başarı olarak sunulmuyor.
+
+### PR #106 main'e birleştikten sonra tekrar — 2026-12-14
+
+| Kontrol | Sonuç |
+|---|---|
+| Güncel main | `41f2597` (`#106` merge commit'i), yeni `group-g-clean-102-main` klasörüne sıfırdan klonlandı. |
+| Kurulum | `python baslat.py --sadece-kur` tamamlandı; Python 3.14.0, pandas 3.1.2 ve Playwright Chromium kuruldu. |
+| Tam testler | `.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 75 test geçti. |
+| Uygulama açılışı | `python baslat.py --tarayici-acma` ile arayüz başlatıldı; `http://127.0.0.1:8765` HTTP 200 döndürdü. |
+| Gerçek ACP | Claude/Codex komutları `npx` ile hazır, ancak Claude/Codex/Vibe yerel oturum açma durumu mevcut değil; başarılı gerçek ajan koşusu hâlâ bekliyor. |
 
 ## Hafta 6 Tam Test Koşumu — 2026-11-02 (Görev 2)
 
