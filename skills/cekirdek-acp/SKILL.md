@@ -6,7 +6,7 @@ description: "PrimeBee (Grup G) Çekirdek ve Arayüz rolü için resmi Zed ACP v
 # Çekirdek ve Arayüz — Zed ACP v1 Orkestrasyonu ve İzin Yönetimi (cekirdek-acp)
 
 ## Amaç Cümlesi
-Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.json` üzerinden seçilen Zed ACP v1 uyumlu bir aracı (`agy acp`, `vibe-acp`, `@agentclientprotocol/claude-agent-acp`, `@agentclientprotocol/codex-acp`, `gemini --acp` veya `mock`) alt süreç olarak başlatmak, `Ajan 1 -> Ajan 2 -> Ajan 3` zincirini uçtan uca yürütmek, üst sınırlı (`max_red_turu`, varsayılan 2) geri gönderme döngüsünü işletmek, 4 bileşenli web arayüzü üzerinden izin/ilerleme yönetimi sunmak ve tüm araç izlerini `runs/<oturum-id>/session.jsonl` altında birleştirmektir.
+Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.json` üzerinden seçilen Zed ACP v1 uyumlu bir aracı (`vibe-acp`, `npx -y @agentclientprotocol/claude-agent-acp`, `npx -y @agentclientprotocol/codex-acp`, `agy acp`, `gemini --acp`, `copilot --acp` veya `mock`) alt süreç olarak başlatmak, `Ajan 1 -> Ajan 2 -> Ajan 3` zincirini uçtan uca yürütmek, üst sınırlı (`max_red_turu`, varsayılan 2) geri gönderme döngüsünü işletmek, 4 bileşenli web arayüzü üzerinden izin/ilerleme yönetimi sunmak ve tüm araç izlerini `runs/<oturum-id>/session.jsonl` altında birleştirmektir.
 
 ## Ne İşe Yarar?
 - **Zed ACP v1 İstemcisi (`src/cekirdek.py`):** `initialize` (`protocolVersion: 1`) -> `session/new` -> `session/prompt`, `session/request_permission`, `fs/read_text_file`, `fs/write_text_file` ve `session/update` akışını yönetir; etkileşimli terminal veya web arayüzü geri çağrısıyla (`izin_callback`) izin onayı alır.
@@ -22,24 +22,26 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.
   3. İzin onay ekranı (canlı `Onayla` / `Reddet` kontrolü)
   4. Son sonuç tablosu ve birleşik oturum kaydı (`runs/<oturum-id>/session.jsonl`) görünümü
 
-## Konfigürasyon (`config.json`)
-- `aktif_arac`: Varsayılan Zed ACP aracı (`antigravity`, `vibe`, `claude`, `codex`, `gemini`, `mock`)
+## Konfigürasyon (`config.json` / `config.example.json`)
+- `aktif_arac`: Varsayılan Zed ACP aracı (`claude`, `vibe`, `codex`, `antigravity`, `gemini`, `copilot`, `mock`)
 - `max_red_turu`: Geri gönderme üst sınırı (varsayılan `2`)
 - `runs_dizini`: Birleşik oturum kayıtlarının dizini (`runs`)
 - `izin_politikasi`: Otomatik onaylanan ve kullanıcı onayı gerektiren araç listesi
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `config.json` — Zed ACP araçları, izin politikası ve üst sınır ayarları
-- `src/cekirdek.py` — Zed ACP v1 istemcisi ve izin yöneticisi
+- `baslat.py` — Tek komutlu çapraz-OS başlatıcı (izole `.venv`, bağımlılık + Playwright Chromium kurulumu, `--sadece-kur`, arayüz açılışı)
+- `config.json` & `config.example.json` — Anahtarsız, UTF-8 BOM'suz Zed ACP araçları, izin politikası ve üst sınır ayarları
+- `requirements.txt` — Kök Python bağımlılık bildirimi
+- `src/cekirdek.py` — Zed ACP v1 istemcisi, `.venv` `PATH` + `PYTHONUTF8=1` aktarımı, yol anonimleştirme ve izin yöneticisi
 - `src/orkestrator.py` — 3 ajanlı zincir orkestratörü ve geri gönderme döngüsü
 - `src/arayuz.py` — Harici bağımlılıksız 4 bileşenli web arayüzü
 - `src/acp_mock_ajan.py` — Yerel Zed ACP v1 test ajanı
-- `tests/test_cekirdek.py` & `tests/test_orkestrator.py` — Birim ve entegrasyon testleri
+- `tests/test_cekirdek.py`, `tests/test_orkestrator.py`, `tests/test_capraz_os.py`, `tests/uctan_uca_sahte_acp.py` — Birim, çapraz-OS ve uçtan uca testler
 
 ## Nasıl Çalıştırılır?
-* 4 bileşenli web arayüzünü başlatmak için:
-  > `python src/arayuz.py --port 8765`
-* 3 ajanlı zinciri terminalden uçtan uca çalıştırmak için:
-  > `python src/orkestrator.py --arac antigravity --kategori Moda --hedef-cpa-max 80`
+* Tek komutla kurulum + 4 bileşenli web arayüzünü başlatmak için (Windows: `python`, macOS/Linux: `python3`):
+  > `python baslat.py` *(yalnız kurulum/doğrulama için: `python baslat.py --sadece-kur`)*
+* 3 ajanlı zinciri terminalden uçtan uca çalıştırmak için (`.venv` Python yorumlayıcısı ile — Windows: `.venv/Scripts/python.exe`, macOS/Linux: `.venv/bin/python`):
+  > `"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-cpa-max 80`
 * Tekil Zed ACP oturumu testi için (Hafta 1 uyumlu):
-  > `python src/cekirdek.py --arac antigravity`
+  > `"<.venv Python>" src/cekirdek.py --arac claude`
