@@ -22,10 +22,28 @@
 | Ajan 3 testleri | Kırmızı/onay, NaN/Infinity, geçersiz kod ve göreli CLI yolları kapsanmalı. | Windows üzerinde `.venv` Python'u ile odaklı 7 test ve tam 48 test geçti. | Geçti |
 
 **Yerel kanıt:** 2026-12-12, Windows, `.venv` Python 3.14; odaklı Ajan 3 suite 7/7 geçti, tam suite 48/48 geçti.
-**GitHub Actions:** PR açıldıktan sonra `ubuntu-latest`, `macos-latest`, `windows-latest` sonuçları bu satıra PR kanıtı olarak eklenmelidir.
-**Temiz klasör / canlı Zed ACP koşusu:** Bu Issue kapsamındaki ayrı PR #103 / Çekirdek tesliminden sonraki adım olarak yeni klasörde yapılmalı; bu PR'ın kabulünün yerine geçmez.
+**GitHub Actions güncellemesi:** PR #106 main'e birleştirildi; `ubuntu-latest`, `macos-latest`, `windows-latest` kontrollerinin üçü de geçti.
+**Temiz klasör / canlı Zed ACP koşusu:** Temiz klon ve kurulum sonucu aşağıdaki Duyuru 14 kaydında belgelenmiştir; canlı ACP zinciri kimlik doğrulama nedeniyle tamamlanamamıştır.
 
 ---
+
+## Duyuru 14 — Temiz Klasör / Gerçek Zed ACP Provası — 2026-12-13
+
+**Sorumlu:** Nuri Enes Seyhan  
+**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)  
+**Ayrı Kanıt Dalı:** `fix/ajan3-temiz-klasor-prova`
+
+| Kontrol | Sonuç |
+|---|---|
+| OS / Python | Windows 11 / Python 3.14.0 |
+| Temiz klon | `109ddd2` üzerinde `C:\Users\Nuri Enes\Desktop\group-g-clean-102` altında sıfırdan klonlandı. |
+| Kurulum komutu | `python baslat.py --sadece-kur`; ilk çalıştırma `.venv`, bağımlılıklar ve Playwright Chromium'u kurdu. İkinci çalıştırma kurulumun güncel olduğunu doğrulayıp atladı. |
+| Tam testler | `.venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 74 test geçti. |
+| Gerçek Claude Zed ACP | Claude adaptörü bağlandı (`Claude Agent v0.117.1`, protokol v1), ancak canlı oturum `Authentication required` döndüğü için Uçtan uca zincir tamamlanmadı. Oturum kaydı: `runs/run-20261213-125437-b69d94/session.jsonl`. |
+| Gerçek Codex Zed ACP | Codex adaptörü bağlandı (`Codex v2.14.1`, protokol v1), ancak yerel Codex oturumu bulunmadığı için 3 denemede `Authentication required` döndü. Oturum kaydı: `runs/run-20261213-125613-95fedd/session.jsonl`. |
+| Kalan eksik | Gerçek bir Zed ACP zincirinin başarılı tamamlanması için Claude veya Codex hesabında yerel oturum açılması ve prova tekrarlanması gerekir. |
+
+**Durum:** Temiz kurulum ve testler geçti; gerçek uçtan uca Zed ACP prova erişim kimlik doğrulaması nedeniyle eksik kaldı. Bu kayıt başarı olarak sunulmuyor.
 
 ## Hafta 6 Tam Test Koşumu — 2026-11-02 (Görev 2)
 
