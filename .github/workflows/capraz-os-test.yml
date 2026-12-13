@@ -1,0 +1,54 @@
+name: capraz-os-test
+
+# Duyuru 14 §3.1 — Windows · macOS · Linux matrisinde temiz kurulum, birim testleri
+# ve sahte ACP ajanıyla Ajan 1 -> Ajan 2 -> Ajan 3 + geri gönderme zinciri.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capraz-os-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    env:
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Temiz kurulum (python baslat.py --sadece-kur)
+        run: python baslat.py --sadece-kur
+
+      - name: Kurulum ikinci kez atlanıyor mu?
+        shell: bash
+        run: python baslat.py --sadece-kur | tee kur2.log && grep -q "Kurulum güncel" kur2.log
+
+      - name: Birim testleri (.venv)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Sahte ACP uçtan uca zincir + geri gönderme (.venv)
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then PY=.venv/Scripts/python.exe; else PY=.venv/bin/python; fi
+          "$PY" tests/uctan_uca_sahte_acp.py

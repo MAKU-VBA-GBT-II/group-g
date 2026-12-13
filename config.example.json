@@ -1,0 +1,66 @@
+{
+  "aktif_arac": "claude",
+  "araclar": {
+    "vibe": {
+      "tanim": "Mistral Vibe (Zed ACP, mistral-vibe ile gelir)",
+      "komut": "vibe-acp",
+      "args": []
+    },
+    "claude": {
+      "tanim": "Claude Code (Zed ACP adaptörü; kuruluysa doğrudan claude-agent-acp)",
+      "komut": "npx",
+      "args": [
+        "-y",
+        "@agentclientprotocol/claude-agent-acp"
+      ]
+    },
+    "codex": {
+      "tanim": "Codex / ChatGPT (Zed ACP adaptörü; kuruluysa doğrudan codex-acp)",
+      "komut": "npx",
+      "args": [
+        "-y",
+        "@agentclientprotocol/codex-acp"
+      ]
+    },
+    "antigravity": {
+      "tanim": "Google Antigravity CLI (Zed ACP)",
+      "komut": "agy",
+      "args": [
+        "acp"
+      ]
+    },
+    "gemini": {
+      "tanim": "Google Gemini CLI (Zed ACP)",
+      "komut": "gemini",
+      "args": [
+        "--acp"
+      ]
+    },
+    "mock": {
+      "tanim": "Yerel Test ve Demo Zed ACP Ajanı",
+      "komut": "python",
+      "args": [
+        "src/acp_mock_ajan.py"
+      ]
+    }
+  },
+  "izin_politikasi": {
+    "varsayilan_karar": "sor",
+    "otomatik_onaylanan_araclar": [
+      "fs/read_text_file",
+      "fs/readFile",
+      "read"
+    ],
+    "onay_istenen_araclar": [
+      "terminal/runCommand",
+      "execute",
+      "edit",
+      "fs/write_text_file",
+      "fs/writeFile"
+    ]
+  },
+  "log_dizini": "logs",
+  "oturum_log_dosyasi": "logs/session.jsonl",
+  "runs_dizini": "runs",
+  "max_red_turu": 2
+}

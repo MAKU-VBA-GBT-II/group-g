@@ -2,6 +2,84 @@
 
 VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyonu** çalışma deposu.
 
+[![capraz-os-test](https://github.com/MAKU-VBA-GBT-II/group-g/actions/workflows/capraz-os-test.yml/badge.svg)](https://github.com/MAKU-VBA-GBT-II/group-g/actions/workflows/capraz-os-test.yml)
+
+## Çok Ajanlı Şirket Programı — Hızlı Başlangıç
+
+**Senaryo:** PrimeBee bir dijital pazarlama ajansıdır. Kullanıcı bir iş tanımı (kategori, hedef bölge, toplam bütçe, CPA tavanı) girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
+
+| Ajan | Görev | Skill'ler |
+|---|---|---|
+| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye'den Playwright ile canlı trend verisi toplar, PII temizler, sözleşmeye uygun zarfla teslim eder | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
+| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 verisini şirketin kampanya verisiyle birleştirir; reklam metni, TF-IDF benzerlik skoru ve CPA hesaplar | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
+| **Ajan 3 — Denetim ve Son Çıktı** | CPA eşiği ve sözleşme denetimi yapar; onayda nihai rapor, aşımda gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
+
+Red zarfı gelirse Çekirdek işi ilgili ajana **geri gönderir** (en fazla 2 tur; sınır aşılınca çökmeden `ust_sinir_asildi` ile durur). Tüm araç izleri `runs/<oturum-id>/session.jsonl` birleşik oturum kaydına yazılır. Ortak mesaj biçimi: [`docs/mesaj-bicimi.md`](docs/mesaj-bicimi.md) · Ajan/skill listesi: [`AGENTS.md`](AGENTS.md).
+
+### Ön koşullar
+
+- **Python 3.10+** (Windows, macOS veya Linux)
+- **Node.js 18+** (Claude Code / Codex ACP adaptörleri `npx` ile çalışır)
+- Yerel oturumu açık **en az 1 Zed ACP aracı**: Mistral Vibe (`vibe-acp`), Claude Code veya Codex
+- Başka hiçbir paketin sistemde kurulu olması gerekmez; her şey depo içindeki `.venv`'e kurulur.
+
+### İndir ve tek komutla çalıştır
+
+```bash
+git clone https://github.com/MAKU-VBA-GBT-II/group-g.git   # veya Releases → final → ZIP indir
+cd group-g
+python baslat.py        # Windows
+python3 baslat.py       # macOS / Linux
+```
+
+Çift tıklama kısayolları: `baslat.bat` (Windows), `baslat.command` (macOS), `baslat.sh` (Linux).
+
+`baslat.py` yalnızca Python standart kütüphanesini kullanır. İlk çalıştırmada depo içinde izole **`.venv`** oluşturur (sistem Python'una dokunmaz, PEP 668 hatasına takılmaz), `requirements.txt` bağımlılıklarını ve Playwright Chromium'u kurar, sonra arayüzü tarayıcıda açar (`http://127.0.0.1:8765`). Sonraki çalıştırmalarda kurulumu atlar.
+
+| Bayrak | Açıklama |
+|---|---|
+| `--sadece-kur` (`--setup-only`) | Arayüzü açmadan yalnız kurulum + ortam doğrulaması (CI ve temiz kurulum testi) |
+| `--yeniden-kur` | Kurulum güncel olsa bile `.venv` bağımlılıklarını yeniden kurar |
+| `--port 8765` / `--tarayici-acma` | Arayüz portu / tarayıcıyı otomatik açmama |
+
+Arayüzde: (1) iş tanımı + ACP aracı seçimi, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç ve birleşik oturum kaydı.
+
+Komut satırından aynı zincir: `.venv` içindeki Python ile `src/orkestrator.py --arac claude` (yerel test için `--arac mock --otomatik-onay`).
+
+### Ayar dosyası (`config.example.json`)
+
+Anahtarsızdır; `config.json` yoksa `baslat.py` onu bu dosyadan oluşturur. Üç demo aracı resmî Zed ACP komutlarıyla hazır tanımlıdır, kod/JSON düzenlemeden arayüzden seçilir:
+
+| Anahtar | Araç | Komut |
+|---|---|---|
+| `claude` (varsayılan) | Claude Code | `npx -y @agentclientprotocol/claude-agent-acp` (kuruluysa doğrudan `claude-agent-acp`) |
+| `codex` | Codex (ChatGPT) | `npx -y @agentclientprotocol/codex-acp` (kuruluysa doğrudan `codex-acp`) |
+| `vibe` | Mistral Vibe | `vibe-acp` |
+| `mock` | Yerel test ajanı | API anahtarı gerektirmez (CI ve prova) |
+
+Çekirdek, ACP aracını başlatırken `.venv/bin` (`.venv\Scripts`) yolunu alt sürecin `PATH` başına ekler ve `PYTHONUTF8=1` tanımlar; ajanların çalıştırdığı Python betikleri her OS'te `.venv` paketlerini kullanır. ACP komutları (`npx.cmd`/`.exe` dâhil) `shutil.which` ile çözülür. Bu nedenle ajan skill'lerindeki ve promptlarındaki `python src/...` komutları tek bir OS'e bağlı değildir: `python` adı her işletim sisteminde `.venv` içindeki yorumlayıcıya çözülür (`.venv\Scripts\python.exe` / `.venv/bin/python`); sistemde `python` ya da `python3` olup olmaması fark etmez. Çekirdek de `python`/`python3` komutlarını `sys.executable` ile çözer.
+
+Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
+
+### Örnek çıktı (gerçek uçtan uca koşu)
+
+[`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) — Zed ACP ile geri gönderme içeren koşu:
+
+```text
+Ajan 1 → Ajan 2 → Ajan 3 [RED: Google Ads CPA 123.46 > 80.00] → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY]
+durum: onay | red_turu: 1/2 | toplam_kampanya: 2
+  CMP-OPT-01  E-posta  simule_cpa_tl: 11.01  (hedef_cpa_max: 80.00)
+  CMP-OPT-02  SEO      simule_cpa_tl: 29.76  (hedef_cpa_max: 80.00)
+```
+
+Özet: `runs/<oturum-id>/ozet.json` · Birleşik kayıt: `runs/<oturum-id>/session.jsonl`
+
+### Test ve 3-OS CI
+
+- Birim testleri: `python -m unittest discover -s tests -p "test_*.py"` (`.venv` Python'u ile)
+- Sahte ACP uçtan uca zincir + geri gönderme: `python tests/uctan_uca_sahte_acp.py`
+- [`.github/workflows/capraz-os-test.yml`](.github/workflows/capraz-os-test.yml): her PR'da ve `main`'de `ubuntu-latest`, `macos-latest`, `windows-latest` üzerinde temiz kurulum (`baslat.py --sadece-kur`) + birim testleri + sahte ACP zinciri.
+
 ## PrimeBee
 
 | Alan | Değer |

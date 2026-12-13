@@ -1,0 +1,5 @@
+# PrimeBee (Grup G) — Python bağımlılıkları
+# Kurulum: python baslat.py  (izole .venv oluşturur ve bu dosyayı otomatik kurar)
+pandas>=2.0
+matplotlib>=3.7
+playwright>=1.40

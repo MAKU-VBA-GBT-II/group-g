@@ -12,3 +12,10 @@ __pycache__/
 
 # Geçici çıktılar
 *.tmp
+
+# Izole sanal ortam ve gizli bilgiler (Duyuru 14)
+.venv/
+venv/
+.env
+.env.*
+node_modules/
