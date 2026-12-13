@@ -36,11 +36,11 @@
 | Kontrol | Sonuç |
 |---|---|
 | OS / Python | Windows 11 / Python 3.14.0 |
-| Temiz klon | `109ddd2` üzerinde `C:\Users\Nuri Enes\Desktop\group-g-clean-102` altında sıfırdan klonlandı. |
+| Temiz klon | `109ddd2` üzerinde sıfırdan yeni ve ayrı bir klasöre klonlandı. |
 | Kurulum komutu | `python baslat.py --sadece-kur`; ilk çalıştırma `.venv`, bağımlılıklar ve Playwright Chromium'u kurdu. İkinci çalıştırma kurulumun güncel olduğunu doğrulayıp atladı. |
 | Tam testler | `.venv/Scripts/python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 74 test geçti. |
-| Gerçek Claude Zed ACP | Claude adaptörü bağlandı (`Claude Agent v0.117.1`, protokol v1), ancak canlı oturum `Authentication required` döndüğü için Uçtan uca zincir tamamlanmadı. Oturum kaydı: `runs/run-20261213-125437-b69d94/session.jsonl`. |
-| Gerçek Codex Zed ACP | Codex adaptörü bağlandı (`Codex v2.14.1`, protokol v1), ancak yerel Codex oturumu bulunmadığı için 3 denemede `Authentication required` döndü. Oturum kaydı: `runs/run-20261213-125613-95fedd/session.jsonl`. |
+| Gerçek Claude Zed ACP | Claude adaptörü bağlandı (`Claude Agent v0.117.1`, protokol v1), ancak canlı oturum `Authentication required` döndüğü için uçtan uca zincir tamamlanmadı. Oturum kaydı: `runs/run-20261213-125437-b69d94/session.jsonl` (yerel temiz klon kaydı; auth hatası nedeniyle repoya eklenmedi). |
+| Gerçek Codex Zed ACP | Codex adaptörü bağlandı (`Codex v2.14.1`, protokol v1), ancak yerel Codex oturumu bulunmadığı için 3 denemede `Authentication required` döndü. Oturum kaydı: `runs/run-20261213-125613-95fedd/session.jsonl` (yerel temiz klon kaydı; auth hatası nedeniyle repoya eklenmedi). |
 | Kalan eksik | Gerçek bir Zed ACP zincirinin başarılı tamamlanması için Claude veya Codex hesabında yerel oturum açılması ve prova tekrarlanması gerekir. |
 
 **Durum:** Temiz kurulum ve testler geçti; gerçek uçtan uca Zed ACP prova erişim kimlik doğrulaması nedeniyle eksik kaldı. Bu kayıt başarı olarak sunulmuyor.
@@ -53,7 +53,8 @@
 | Kurulum | `python baslat.py --sadece-kur` tamamlandı; Python 3.14.0, pandas 3.1.2 ve Playwright Chromium kuruldu. |
 | Tam testler | `.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py" -v` -> 75 test geçti. |
 | Uygulama açılışı | `python baslat.py --tarayici-acma` ile arayüz başlatıldı; `http://127.0.0.1:8765` HTTP 200 döndürdü. |
-| Gerçek ACP | Claude/Codex komutları `npx` ile hazır, ancak Claude/Codex/Vibe yerel oturum açma durumu mevcut değil; başarılı gerçek ajan koşusu hâlâ bekliyor. |
+| GitHub Copilot ACP | PR #108 henüz main'e birleştirilmedi; temiz klonda `copilot` komutu bulunmadığından gerçek Copilot ACP koşusu bu provada denenemedi. PR #108 main'e alındıktan sonra Copilot ile tekrar denenmeli. |
+| Gerçek ACP | Claude/Codex komutları `npx` ile hazır, ancak Claude/Codex oturumları bulunmadığından başarılı gerçek ajan koşusu hâlâ bekliyor. |
 
 ## Hafta 6 Tam Test Koşumu — 2026-11-02 (Görev 2)
 
