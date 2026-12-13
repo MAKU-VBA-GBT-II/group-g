@@ -70,7 +70,7 @@ def benzerlik_skoru(uretilen, rakip_metinler):
 
 
 def sirket_verisi_oku(yol):
-    df = pd.read_csv(yol)
+    df = pd.read_csv(yol, encoding="utf-8")
     eksik = [c for c in GEREKLI_SUTUNLAR if c not in df.columns]
     if eksik:
         raise ValueError(f"Şirket verisinde eksik sütun(lar): {', '.join(eksik)}")
