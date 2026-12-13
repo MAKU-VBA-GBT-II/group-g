@@ -27,6 +27,7 @@ class TestCekirdekACP(unittest.TestCase):
         self.assertIn("araclar", cekirdek.config)
         self.assertIn("antigravity", cekirdek.config["araclar"])
         self.assertIn("gemini", cekirdek.config["araclar"])
+        self.assertIn("copilot", cekirdek.config["araclar"])
         self.assertIn("vibe", cekirdek.config["araclar"])
         self.assertIn("claude", cekirdek.config["araclar"])
         self.assertIn("codex", cekirdek.config["araclar"])

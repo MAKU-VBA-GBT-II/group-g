@@ -36,6 +36,13 @@
         "--acp"
       ]
     },
+    "copilot": {
+      "tanim": "GitHub Copilot CLI (Zed ACP)",
+      "komut": "copilot",
+      "args": [
+        "--acp"
+      ]
+    },
     "mock": {
       "tanim": "Yerel Test ve Demo Zed ACP Ajanı",
       "komut": "python",

@@ -71,12 +71,13 @@ Her iki araçla da **birebir aynı iki uçtan uca senaryo** çalıştırılmış
 ## 4. Tekrar Çalıştırma Komutları
 
 ```bash
-# 1. Tek komutlu kurulum doğrulaması
+# 1. Tek komutlu kurulum doğrulaması (macOS/Linux: python3 baslat.py --sadece-kur)
 python baslat.py --sadece-kur
 
 # 2. Claude Code (Zed ACP) ile Senaryo A (doğrudan onay)
-.venv/Scripts/python.exe src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 2 --limit 3 --otomatik-onay
+#    (Windows: .venv/Scripts/python.exe · macOS/Linux: .venv/bin/python)
+"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 2 --limit 3 --otomatik-onay
 
 # 3. Claude Code (Zed ACP) ile Senaryo B (geri gönderme döngüsü)
-.venv/Scripts/python.exe src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 3 --limit 3 --otomatik-onay
+"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 3 --limit 3 --otomatik-onay
 ```
