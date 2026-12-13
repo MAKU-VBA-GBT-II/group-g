@@ -29,8 +29,8 @@
 
 ## Duyuru 14 — Temiz Klasör / Gerçek Zed ACP Provası — 2026-12-13
 
-**Sorumlu:** Nuri Enes Seyhan  
-**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)  
+**Sorumlu:** Nuri Enes Seyhan
+**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)
 **Ayrı Kanıt Dalı:** `fix/ajan3-temiz-klasor-prova`
 
 | Kontrol | Sonuç |
