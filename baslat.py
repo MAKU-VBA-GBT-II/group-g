@@ -129,7 +129,15 @@ def bagimliliklari_kur() -> None:
         if not npm:
             raise SystemExit("[baslat] HATA: package.json var ama npm bulunamadı (Node.js kurun).")
         calistir([npm, "install"], "Node.js bağımlılıkları kuruluyor (npm install)")
-    calistir([py, "-m", "playwright", "install", "chromium"], "Tarayıcı bileşeni kuruluyor (Playwright Chromium)")
+    try:
+        calistir([py, "-m", "playwright", "install", "chromium"], "Tarayıcı bileşeni kuruluyor (Playwright Chromium)")
+    except SystemExit:
+        if sys.platform.startswith("linux"):
+            yazdir(
+                f"  İpucu (Ubuntu/Debian): Eksik sistem kütüphaneleri için "
+                f"'sudo {py} -m playwright install-deps chromium' çalıştırıp tekrar deneyin."
+            )
+        raise
 
 
 def config_hazirla() -> None:

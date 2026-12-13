@@ -35,6 +35,10 @@ _MUTLAK_KULLANICI_DIZINI_DESENLERI = (
     re.compile(
         r"(?i)(?<![A-Za-z0-9._:-])/?[A-Za-z]:[/\\]{1,2}(?:Users|Documents and Settings)[/\\]{1,2}[^/\\\s\"'<>)\]]+"
     ),
+    # Git Bash / MSYS2 / Cygwin sürücü yolları (ör. /c/Users/..., /mnt/c/Users/...)
+    re.compile(
+        r"(?i)(?<![A-Za-z0-9._:/-])/(?:mnt/)?[A-Za-z]/(?:Users|Documents and Settings)/[^/\s\"'<>)\]]+"
+    ),
     # macOS / Linux file:/// veya mutlak kullanıcı ev dizini yolları
     re.compile(r"file:///(?:Users|home)/[^/\s\"'<>)\]]+"),
     re.compile(r"(?<![A-Za-z0-9._:/-])/(?:Users|home)/[^/\s\"'<>)\]]+"),
@@ -42,7 +46,7 @@ _MUTLAK_KULLANICI_DIZINI_DESENLERI = (
 
 
 def _kok_varyantlari(dizin: Path) -> List[str]:
-    """Bir dizinin Windows, POSIX ve file:// URI biçimlerini uzunluk sırasıyla döner."""
+    """Bir dizinin Windows, POSIX, MSYS2 (/c/...) ve file:// URI biçimlerini uzunluk sırasıyla döner."""
     adaylar = set()
     for taban in (dizin, dizin.resolve()):
         str_yol = str(taban)
@@ -53,6 +57,12 @@ def _kok_varyantlari(dizin: Path) -> List[str]:
         posix_yol = taban.as_posix()
         if posix_yol:
             adaylar.add(posix_yol)
+            # Windows sürücü yolunun Git Bash / MSYS2 (/c/...) ve WSL (/mnt/c/...) biçimleri
+            if len(posix_yol) >= 3 and posix_yol[1:3] == ":/" and posix_yol[0].isalpha():
+                surucu = posix_yol[0].lower()
+                kalan = posix_yol[2:]
+                adaylar.add(f"/{surucu}{kalan}")
+                adaylar.add(f"/mnt/{surucu}{kalan}")
         try:
             uri_yol = taban.as_uri()
         except ValueError:

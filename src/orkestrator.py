@@ -342,8 +342,8 @@ class ZincirOrkestrator:
         red_zarfi: Optional[Dict[str, Any]],
     ) -> str:
         komut_parcalari = [
-            "python",
-            "src/ajan2_calistir.py",
+            sys.executable,
+            str(Path("src") / "ajan2_calistir.py"),
             "--girdi",
             girdi_yol,
             "--sirket",
@@ -394,8 +394,8 @@ class ZincirOrkestrator:
         red_yol: str,
     ) -> str:
         komut = _komut_bicimle([
-            "python",
-            "src/ajan3_calistir.py",
+            sys.executable,
+            str(Path("src") / "ajan3_calistir.py"),
             "--girdi",
             girdi_yol,
             "--cikti",

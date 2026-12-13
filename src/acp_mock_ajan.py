@@ -181,8 +181,13 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
 
 
 def _gercek_python_komutunu_calistir(komut: str) -> tuple[bool, str]:
-    """'python ...' ile başlayan komutu mevcut Python yorumlayıcısıyla çalıştırır."""
-    parcalar = shlex.split(komut)
+    """'python ...' veya sys.executable ile başlayan komutu mevcut Python yorumlayıcısıyla çalıştırır."""
+    parcalar = shlex.split(komut, posix=(os.name != "nt"))
+    if os.name == "nt":
+        parcalar = [
+            p[1:-1] if len(p) >= 2 and p[0] == p[-1] and p[0] in ('"', "'") else p
+            for p in parcalar
+        ]
     if parcalar and parcalar[0] in ("python", "python3"):
         parcalar[0] = sys.executable
     run_res = subprocess.run(

@@ -12,6 +12,7 @@ __pycache__/
 
 # Geçici çıktılar
 *.tmp
+debug.log
 
 # Izole sanal ortam ve gizli bilgiler (Duyuru 14)
 .venv/

@@ -61,9 +61,12 @@ Anahtarsızdır; `config.json` yoksa `baslat.py` onu bu dosyadan oluşturur. Ü�
 
 Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
-### Örnek çıktı (gerçek uçtan uca koşu)
+### Örnek çıktı (2 farklı Zed ACP aracıyla gerçek uçtan uca koşular)
 
-[`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) — Zed ACP ile geri gönderme içeren koşu:
+Aynı iş hem **Google Antigravity (`agy acp`)** hem de **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile uçtan uca (doğrudan onay + geri gönderme döngüsü) doğrulanmıştır. Ayrıntılı süre/davranış karşılaştırması: [`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md).
+
+- **Claude Code (`claude-agent-acp`) — geri gönderme döngüsü:** [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
+- **Antigravity (`agy acp`) — geri gönderme döngüsü:** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
 
 ```text
 Ajan 1 → Ajan 2 → Ajan 3 [RED: Google Ads CPA 123.46 > 80.00] → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY]

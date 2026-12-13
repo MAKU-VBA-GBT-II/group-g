@@ -241,6 +241,23 @@ class TestCekirdekACP(unittest.TestCase):
             self.assertIn("session_update", events)
             self.assertIn("session_completed", events)
 
+    def test_msys2_ve_wsl_surucu_yollari_anonimize_edilir(self):
+        from cekirdek import yollari_anonimize_et
+
+        metin = (
+            "cd /c/Users/ornek_hesap/projeler/group-g && ls && "
+            "cat /mnt/c/Users/baska_hesap/gizli.txt"
+        )
+        temiz = yollari_anonimize_et(metin, KOK)
+        self.assertNotIn("ornek_hesap", temiz)
+        self.assertNotIn("baska_hesap", temiz)
+        self.assertIn("<USER_HOME>", temiz)
+        # Repo kökünün MSYS2 biçimi de (Windows'ta) <REPO> olarak maskelenmeli
+        kok_posix = KOK.resolve().as_posix()
+        if len(kok_posix) >= 3 and kok_posix[1:3] == ":/" and kok_posix[0].isalpha():
+            msys_kok = f"/{kok_posix[0].lower()}{kok_posix[2:]}"
+            self.assertEqual(yollari_anonimize_et(f"cd {msys_kok} && pwd", KOK), "cd <REPO> && pwd")
+
 
 if __name__ == "__main__":
     unittest.main()
