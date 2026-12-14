@@ -132,3 +132,27 @@ Hafta 6 kapsamlı sistem testi sırasında tespit edilen işlevsel kısıt ve ha
 |---:|---|---|---|---|---|---|
 | 2 | Veri satırı sayısı | 2026-10-18 | Nuri Enes Seyhan (DQ) | En az 100 veri satırı; v2 sözlüğüne göre hedef 260 veri satırı olmalı. | 260 veri satırı (başlıkla 261 satır). | Geçti |
 | 5 | Kanal kategori değerleri | 2026-10-18 | Ceren Doğrul (Junior) | Yalnızca izin verilen 5 kanal bulunmalı; her kanalda 52 kayıt olmalı. | Google Ads (52), Meta Ads (52), TikTok Ads (52), E-posta (52), SEO (52); toplam 260 kayıt. | Geçti |
+
+
+## İnşa Haftası 3 — Temiz Klasör Canlı Zed ACP Koşusu (agy acp) — 2026-12-14
+
+**Sorumlu:** Özge Nur Doğu
+**İlgili Issue:** [#102](https://github.com/MAKU-VBA-GBT-II/group-g/issues/102)
+**Dal:** `test/ozge-temiz-klasor-prova`
+
+Depo, mevcut çalışma klasöründen ayrı, sıfırdan yeni bir klasöre klonlandı ve yalnızca `README.md` adımları izlendi.
+
+| Kontrol | Beklenen Sonuç | Gerçekleşen Sonuç | Durum |
+|---|---|---|---|
+| Sıfırdan klon | Güncel `main` yeni klasöre klonlanmalı. | Yeni klasöre klonlandı. | Geçti |
+| Kurulum | `python baslat.py --sadece-kur` hatasız bitmeli. | Kurulum ve doğrulama başarılı. Claude Code (`npx`) ve Codex (`npx`) hazır, Mistral Vibe bu makinede kurulu değil. | Geçti |
+| ACP aracı | `agy acp` ile bağlantı kurulmalı. | Antigravity ACP Server v1.5.21 (protokol v1) ile bağlantı kuruldu. | Geçti |
+| Uçtan uca koşu | Ajan 1 → Ajan 2 → Ajan 3 zinciri gerçek ACP aracıyla çalışmalı. | 3 adımda tamamlandı (yaklaşık 8 dk), durum `onay`. | Geçti |
+| Onaylanan öneriler | Simüle CPA, 80 TL tavanının altında olmalı. | 2 kampanya onaylandı: E-posta 11.01 TL, SEO 29.76 TL. | Geçti |
+| Geri gönderme turu | Ajan 3 reddederse Ajan 2 yeniden üretmeli. | Bu koşuda red çıkmadı (`red_turu` 0), geri gönderme turu denenmedi. | Uygulanmadı |
+| İzin yönetimi | Her ajan komutu kullanıcıya sorulmalı. | `--otomatik-onay` kullanılmadı. 3 ajan komutunun (Ajan 1, 2, 3) izni tek tek onaylandı. | Geçti |
+
+**Koşu bilgileri:** Windows, `.venv` Python 3.13.7, `agy` 1.5.21, oturum `run-20261214-121408-a4fb35` (yerel temiz klon kaydı; repoya eklenmedi). Komut: `python src/orkestrator.py --arac antigravity --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 2 --limit 3`. Ajan 1 canlı trend bulamadığı için kategoriyi `Spor` olarak güncelledi, öneriler bu kategori üzerinden üretildi.
+**Not:** Bu kayıtta birim test paketi çalıştırılmadı (75/75 sonucu PR #109 kaydında). Geri gönderme akışı, `docs/coklu-arac-testi.md` içindeki ve `runs/` altındaki önceki oturum kayıtlarında belgelidir.
+
+---
