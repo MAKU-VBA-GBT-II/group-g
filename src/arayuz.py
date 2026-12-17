@@ -116,6 +116,11 @@ class ArayuzYoneticisi:
             "ozet": None,
         }
         with self._lock:
+            # Çift başlatma koruması (sunucu tarafı): aynı anda tek zincir çalışır.
+            # Kontrol ve kayıt aynı kilit altında yapılır; eşzamanlı iki istekten biri reddedilir.
+            calisan = next((k["oturum_id"] for k in self._kosular.values() if k.get("durum") == "calisiyor"), None)
+            if calisan:
+                raise ValueError(f"Zaten çalışan bir koşu var ({calisan}). Bitmesini bekleyin.")
             self._kosular[oturum_id] = durum_kaydi
 
         def _olay_al(kayit: Dict[str, Any]) -> None:
@@ -163,7 +168,10 @@ class ArayuzYoneticisi:
                 runs_dizini=self.runs_dizini,
                 ek_env=self.ek_env,
             )
-            ozet = ork.calistir(istek, oturum_id=oturum_id)
+            try:
+                ozet = ork.calistir(istek, oturum_id=oturum_id)
+            except Exception as exc:  # Koşu "calisiyor"da takılı kalıp yeni koşuları kilitlemesin
+                ozet = {"durum": "hata", "mesaj": f"Zincir beklenmedik hatayla durdu: {exc}"}
             with self._lock:
                 hedef = self._kosular.get(oturum_id)
                 if hedef:
@@ -1188,8 +1196,12 @@ HTML_SAYFASI = """<!DOCTYPE html>
     }
 
     function oturumSec(oid) {
+      // Koşu sürerken başka oturuma geçmek takibi durdurup butonu yeniden açıyordu (çift başlatma).
+      if (kosuAktif) {
+        ayarMesajGoster('Koşu sürerken geçmiş koşular açılamaz; zincirin bitmesini bekleyin.', false);
+        return;
+      }
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (kosuAktif) butonDurumu(false);
       aktifOturumId = oid;
       gecmisiYukle();
       durumuGuncelle();
