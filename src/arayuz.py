@@ -270,65 +270,467 @@ HTML_SAYFASI = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PrimeBee Çekirdek — Zed ACP 3 Ajanlı Orkestrasyon Paneli</title>
+  <title>PrimeBee — Çok Ajanlı Dijital Pazarlama Orkestrasyon Paneli</title>
   <style>
     :root {
-      --bg: #0f172a; --card: #1e293b; --muted: #94a3b8; --text: #f8fafc;
-      --accent: #f59e0b; --ok: #10b981; --err: #ef4444; --info: #38bdf8; --border: #334155;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --header-bg: #0f172a;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #d97706;
+      --accent-bright: #f59e0b;
+      --accent-soft: #fef3c7;
+      --ok: #059669;
+      --ok-soft: #d1fae5;
+      --err: #dc2626;
+      --err-soft: #fee2e2;
+      --info: #0284c7;
+      --info-soft: #e0f2fe;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.04);
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: var(--bg); color: var(--text); }
-    header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
-    header h1 { margin: 0; font-size: 1.2rem; color: var(--accent); }
-    header span { color: var(--muted); font-size: 0.9rem; }
-    main { max-width: 1240px; margin: 20px auto; padding: 0 20px 40px; display: grid; grid-template-columns: 380px 1fr; gap: 20px; }
-    @media (max-width: 960px) { main { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-    .card h2 { margin: 0 0 12px; font-size: 1rem; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
-    input, select, textarea { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 0.9rem; }
-    textarea { min-height: 76px; resize: vertical; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f8fafc;
+      padding: 18px 28px;
+      border-bottom: 3px solid var(--accent-bright);
+    }
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: var(--accent-bright); color: #0f172a;
+      display: grid; place-items: center; font-weight: 800; font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+    header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; color: #ffffff; }
+    header .subtitle { color: #cbd5e1; font-size: 0.86rem; margin-top: 2px; }
+    .header-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+    }
+
+    .intro-bar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+    }
+    .intro-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .intro-inner strong { color: var(--text); }
+
+    main {
+      max-width: 1320px;
+      margin: 22px auto;
+      padding: 0 24px 48px;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .num-badge {
+      display: inline-grid; place-items: center;
+      width: 24px; height: 24px; border-radius: 7px;
+      background: #0f172a; color: #f8fafc;
+      font-size: 0.78rem; font-weight: 700; flex-shrink: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 10px 0 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 0.88rem;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.18);
+      background: #ffffff;
+    }
+    textarea { min-height: 74px; resize: vertical; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    button { background: var(--accent); color: #0f172a; font-weight: 700; border: 0; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-size: 0.9rem; }
-    button:hover { filter: brightness(1.08); }
-    button.sec { background: #334155; color: var(--text); font-weight: 600; }
-    button.ok { background: var(--ok); color: #052e16; }
-    button.err { background: var(--err); color: #fff; }
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
-    .step { border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; background: #0f172a; }
-    .step.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .step.done { border-color: var(--ok); }
-    .step.red { border-color: var(--err); }
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.78rem; background: #334155; color: var(--text); }
-    .badge.ok { background: rgba(16,185,129,.2); color: #6ee7b7; }
-    .badge.err { background: rgba(239,68,68,.2); color: #fca5a5; }
-    .badge.warn { background: rgba(245,158,11,.2); color: #fcd34d; }
-    .perm-box { border: 2px solid var(--accent); background: rgba(245,158,11,.08); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
-    .perm-box pre, .log-box { background: #020617; border: 1px solid var(--border); border-radius: 8px; padding: 10px; overflow: auto; font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; }
-    .log-box { max-height: 260px; white-space: pre-wrap; word-break: break-word; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; margin-top: 8px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 7px 8px; text-align: left; }
-    th { color: var(--muted); }
-    .run-item { padding: 8px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; cursor: pointer; background: #0f172a; }
-    .run-item:hover { border-color: var(--info); }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .check-row input { width: auto; }
+
+    .tip-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--info-soft);
+      border: 1px solid #bae6fd;
+      color: #0c4a6e;
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .check-row input { width: auto; margin: 0; cursor: pointer; }
+    .check-row label { margin: 0; font-weight: 500; color: var(--text); cursor: pointer; }
+
+    button {
+      background: var(--accent-bright);
+      color: #0f172a;
+      font-weight: 700;
+      border: 0;
+      border-radius: 9px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: filter 0.15s, transform 0.05s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    button:hover:not(:disabled) { filter: brightness(0.96); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.sec {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      font-weight: 600;
+      padding: 8px 12px;
+      font-size: 0.83rem;
+    }
+    button.ok { background: var(--ok); color: #ffffff; }
+    button.err { background: var(--err); color: #ffffff; }
+    .btn-primary { width: 100%; padding: 12px 16px; font-size: 0.95rem; margin-top: 12px; }
+
+    .spinner {
+      width: 15px; height: 15px;
+      border: 2px solid rgba(15, 23, 42, 0.25);
+      border-top-color: #0f172a;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 10px; border-radius: 999px;
+      font-size: 0.76rem; font-weight: 700;
+      background: #e2e8f0; color: #334155;
+      text-transform: uppercase; letter-spacing: 0.02em;
+    }
+    .badge.ok { background: var(--ok-soft); color: #065f46; }
+    .badge.err { background: var(--err-soft); color: #991b1b; }
+    .badge.warn { background: var(--accent-soft); color: #92400e; }
+
+    .pipeline {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) {
+      .pipeline { grid-template-columns: 1fr; }
+      .pipe-arrow { display: none; }
+    }
+    .pipe-arrow { color: var(--subtle); font-weight: 700; font-size: 1.15rem; text-align: center; }
+    .step {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      background: var(--surface-soft);
+      transition: all 0.2s;
+    }
+    .step-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .step strong { font-size: 0.9rem; color: var(--text); }
+    .step-desc { font-size: 0.77rem; color: var(--muted); }
+    .step-state { font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: #e2e8f0; color: #475569; }
+    .step.active { border-color: var(--accent-bright); background: #fffbeb; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.14); }
+    .step.active .step-state { background: var(--accent-soft); color: #92400e; }
+    .step.done { border-color: var(--ok); background: #ecfdf5; }
+    .step.done .step-state { background: var(--ok-soft); color: #065f46; }
+    .step.red { border-color: var(--err); background: #fef2f2; }
+    .step.red .step-state { background: var(--err-soft); color: #991b1b; }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 700px) { .meta-strip { grid-template-columns: 1fr 1fr; } }
+    .meta-chip {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .meta-chip span { display: block; font-size: 0.72rem; color: var(--subtle); }
+    .meta-chip strong { font-size: 0.86rem; color: var(--text); word-break: break-all; }
+
+    .status-banner {
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 0.87rem;
+      color: var(--text);
+    }
+    .red-banner {
+      margin-top: 10px;
+      padding: 10px 13px;
+      border-radius: 9px;
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-size: 0.83rem;
+    }
+
+    .card-perm { border-left: 4px solid var(--border-strong); }
+    .card-perm.pending {
+      border: 2px solid var(--accent-bright);
+      background: #fffbeb;
+      box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.15);
+    }
+    .perm-empty { font-size: 0.85rem; color: var(--subtle); margin: 0; }
+    .perm-item {
+      background: #ffffff;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 8px;
+    }
+    .perm-item pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 10px;
+      overflow: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.79rem;
+      margin: 8px 0;
+      max-height: 150px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 700px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    .kpi {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi span { display: block; font-size: 0.74rem; color: var(--subtle); }
+    .kpi strong { font-size: 1.08rem; color: var(--text); }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: #ffffff; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 10px; text-align: left; }
+    th { background: var(--surface-soft); color: var(--muted); font-weight: 700; font-size: 0.77rem; text-transform: uppercase; }
+    tr:last-child td { border-bottom: 0; }
+
+    .tabs { display: flex; gap: 6px; margin-top: 16px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid transparent;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .tab-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .tab-panel { display: none; margin-top: 10px; }
+    .tab-panel.active { display: block; }
+
+    .log-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 270px;
+      overflow: auto;
+      font-family: ui-monospace, Consolas, monospace;
+      font-size: 0.79rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .event-list {
+      max-height: 290px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+    .ev-row {
+      display: grid;
+      grid-template-columns: 74px 112px 1fr;
+      gap: 8px;
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.79rem;
+      align-items: start;
+    }
+    .ev-row:last-child { border-bottom: 0; }
+    .ev-time { color: var(--subtle); font-family: ui-monospace, Consolas, monospace; font-size: 0.74rem; }
+    .ev-tag {
+      font-weight: 700; font-size: 0.72rem;
+      padding: 2px 6px; border-radius: 6px;
+      background: #e2e8f0; color: #334155;
+      text-align: center;
+    }
+    .ev-tag.tool { background: var(--info-soft); color: #075985; }
+    .ev-tag.perm { background: var(--accent-soft); color: #92400e; }
+    .ev-tag.ok { background: var(--ok-soft); color: #065f46; }
+    .ev-tag.err { background: var(--err-soft); color: #991b1b; }
+    .ev-msg { color: var(--text); word-break: break-word; }
+
+    .run-list { max-height: 320px; overflow: auto; }
+    .run-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: var(--surface-soft);
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .run-item:hover { border-color: var(--info); background: #ffffff; }
+    .run-item.selected { border-color: var(--accent); background: #fffbeb; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.15); }
+    .run-meta { font-size: 0.76rem; color: var(--subtle); margin-top: 4px; display: flex; justify-content: space-between; gap: 6px; }
+    .toast {
+      margin-top: 8px; padding: 8px 10px; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; display: none;
+    }
+    .toast.ok { display: block; background: var(--ok-soft); color: #065f46; }
+    .toast.err { display: block; background: var(--err-soft); color: #991b1b; }
   </style>
 </head>
 <body>
   <header>
-    <h1>PrimeBee Çekirdek — Zed ACP Orkestrasyon Arayüzü</h1>
-    <span>Ajan 1 → Ajan 2 → Ajan 3 · Geri Gönderme + İzin Onayı + Birleşik Oturum Kaydı</span>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">PB</div>
+        <div>
+          <h1>PrimeBee — Çok Ajanlı Dijital Pazarlama Programı</h1>
+          <div class="subtitle">Zed ACP v1 Orkestrasyon Paneli · Grup G</div>
+        </div>
+      </div>
+      <div class="header-pills">
+        <span class="pill">Ajan 1: Google Trends</span>
+        <span class="pill">Ajan 2: NLP &amp; CPA Analiz</span>
+        <span class="pill">Ajan 3: Denetim &amp; Onay</span>
+      </div>
+    </div>
   </header>
+
+  <div class="intro-bar">
+    <div class="intro-inner">
+      <div>
+        <strong>Nasıl çalışır?</strong> Soldan bir <strong>Zed ACP aracı</strong> seçip <strong>Zinciri Başlat</strong>'a <strong>1 kez</strong> basın. Ajanlar sırayla web verisi toplar, kampanya önerisi üretir ve CPA maliyet tavanını denetler; tavan aşılırsa iş otomatik geri gönderilir.
+      </div>
+      <div><em>İpucu: Önceki gerçek koşuları görmek için soldaki <strong>Geçmiş Koşular</strong> listesine tıklayın.</em></div>
+    </div>
+  </div>
+
   <main>
     <section>
       <div class="card">
-        <h2>1. İş Girişi ve Zed ACP Araç Seçimi</h2>
+        <div class="card-head">
+          <h2><span class="num-badge">1</span> İş Girişi ve Zed ACP Araç Seçimi</h2>
+        </div>
+
         <label for="arac">Zed ACP Aracı (config.json)</label>
         <div style="display:flex;gap:8px;">
           <select id="arac"></select>
           <button type="button" class="sec" onclick="ayariKaydet()">Kaydet</button>
         </div>
+        <div id="ayar_mesaj" class="toast"></div>
 
         <label for="gorev">Görev Tanımı</label>
         <textarea id="gorev">Moda kategorisi için güncel rakip/trend verilerini topla, maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle.</textarea>
@@ -370,50 +772,95 @@ HTML_SAYFASI = """<!DOCTYPE html>
           </div>
         </div>
 
-        <div class="check-row">
-          <input id="oto_onay" type="checkbox" />
-          <label for="oto_onay" style="margin:0;">İzinleri otomatik onayla (işaretsizse ekrandan sorar)</label>
+        <div class="tip-box">
+          <strong>Demo ipucu:</strong> <code>Kampanya Sayısı = 3</code> ve <code>CPA = 80 TL</code> iken Ajan 3 Google Ads'i (123.46 TL) reddedip <strong>geri gönderme döngüsünü</strong> canlı gösterir. Doğrudan onay için <code>2</code> seçin; hızlı test için <code>mock</code> aracını kullanabilirsiniz.
         </div>
 
-        <div style="margin-top:14px;display:flex;gap:8px;">
-          <button type="button" style="flex:1;" onclick="kosuBaslat()">Zinciri Başlat</button>
+        <div class="check-row">
+          <input id="oto_onay" type="checkbox" />
+          <label for="oto_onay">İzinleri otomatik onayla (işaretsizse ekrandan sorar)</label>
         </div>
+
+        <button id="baslat_btn" type="button" class="btn-primary" onclick="kosuBaslat()">Zinciri Başlat</button>
       </div>
 
       <div class="card">
-        <h2>Geçmiş Koşular (runs/) <button type="button" class="sec" onclick="gecmisiYukle()">Yenile</button></h2>
-        <div id="gecmis_liste" style="color:var(--muted);font-size:0.85rem;">Henüz koşu yok.</div>
+        <div class="card-head">
+          <h2>Geçmiş Koşular (runs/)</h2>
+          <button type="button" class="sec" onclick="gecmisiYukle()">Yenile</button>
+        </div>
+        <div id="gecmis_liste" class="run-list" style="color:var(--subtle);font-size:0.84rem;">Yükleniyor...</div>
       </div>
     </section>
 
     <section>
-      <div id="izin_alani"></div>
-
       <div class="card">
-        <h2>
-          2. Canlı İlerleme
+        <div class="card-head">
+          <h2><span class="num-badge">2</span> Canlı İlerleme</h2>
           <span id="durum_rozet" class="badge">Hazır</span>
-        </h2>
-        <div class="steps">
-          <div id="st_ajan1" class="step"><strong>Ajan 1</strong><div style="font-size:0.78rem;color:var(--muted);">Web Veri Toplama</div></div>
-          <div id="st_ajan2" class="step"><strong>Ajan 2</strong><div style="font-size:0.78rem;color:var(--muted);">Birleştirme & Analiz</div></div>
-          <div id="st_ajan3" class="step"><strong>Ajan 3</strong><div style="font-size:0.78rem;color:var(--muted);">Denetim & Çıktı</div></div>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:0.85rem;color:var(--muted);margin-bottom:10px;">
-          <span>Oturum: <strong id="oid_lbl">-</strong></span>
-          <span>Tur: <strong id="tur_lbl">0</strong></span>
-          <span>Geri Gönderme: <strong id="red_lbl">0/2</strong></span>
+
+        <div class="pipeline">
+          <div id="st_ajan1" class="step">
+            <div class="step-top"><strong>Ajan 1</strong><span id="st_lbl_ajan1" class="step-state">Bekliyor</span></div>
+            <div class="step-desc">Playwright ile Google Trends verisi toplar</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div id="st_ajan2" class="step">
+            <div class="step-top"><strong>Ajan 2</strong><span id="st_lbl_ajan2" class="step-state">Bekliyor</span></div>
+            <div class="step-desc">Sentetik veri + NLP metin &amp; CPA hesaplar</div>
+          </div>
+          <div class="pipe-arrow">→</div>
+          <div id="st_ajan3" class="step">
+            <div class="step-top"><strong>Ajan 3</strong><span id="st_lbl_ajan3" class="step-state">Bekliyor</span></div>
+            <div class="step-desc">CPA tavanını denetler, onay/red verir</div>
+          </div>
         </div>
-        <div id="mesaj_lbl" style="font-size:0.9rem;margin-bottom:10px;">Koşu bekleniyor...</div>
-        <label>Ajan Yanıt Akışı</label>
-        <div id="yanit_akisi" class="log-box" style="max-height:140px;">-</div>
+
+        <div class="meta-strip">
+          <div class="meta-chip"><span>Oturum</span><strong id="oid_lbl">-</strong></div>
+          <div class="meta-chip"><span>ACP Aracı</span><strong id="arac_lbl">-</strong></div>
+          <div class="meta-chip"><span>Adım / Tur</span><strong id="tur_lbl">0</strong></div>
+          <div class="meta-chip"><span>Geri Gönderme</span><strong id="red_lbl">0/2</strong></div>
+        </div>
+
+        <div id="mesaj_lbl" class="status-banner">Hazır — sol taraftan araç seçip <strong>Zinciri Başlat</strong>'a basın veya geçmiş bir koşuyu inceleyin.</div>
+        <div id="red_gecmis_alani"></div>
+      </div>
+
+      <div id="izin_karti" class="card card-perm">
+        <div class="card-head">
+          <h2><span class="num-badge">3</span> İzin Onay İsteği</h2>
+          <span id="izin_rozet" class="badge">Bekleyen Yok</span>
+        </div>
+        <div id="izin_alani">
+          <p class="perm-empty">Şu an bekleyen izin isteği yok. Bir ajan bilgisayar aracı (Python betiği / dosya yazma) çalıştırmak istediğinde burada <strong>Onayla / Reddet</strong> butonları otomatik açılır.</p>
+        </div>
       </div>
 
       <div class="card">
-        <h2>4. Sonuç ve Birleşik Oturum Kaydı</h2>
-        <div id="sonuc_alani" style="font-size:0.88rem;color:var(--muted);">Koşu tamamlandığında nihai kampanya raporu veya kontrollü duruş gerekçesi burada görünür.</div>
-        <label style="margin-top:14px;">Birleşik Araç & Olay İzleri (session.jsonl)</label>
-        <div id="log_alani" class="log-box">-</div>
+        <div class="card-head">
+          <h2><span class="num-badge">4</span> Sonuç ve Birleşik Oturum Kaydı</h2>
+        </div>
+        <div id="sonuc_alani" style="font-size:0.88rem;color:var(--subtle);">Koşu tamamlandığında (veya geçmiş bir koşu seçildiğinde) onaylanan kampanya tablosu ve maliyet özeti burada görünür.</div>
+
+        <div class="tabs">
+          <button id="tab_btn_ozet" type="button" class="tab-btn active" onclick="sekmeAc('ozet')">Olay Özeti (session.jsonl)</button>
+          <button id="tab_btn_yanit" type="button" class="tab-btn" onclick="sekmeAc('yanit')">Ajan Yanıt Akışı</button>
+          <button id="tab_btn_ham" type="button" class="tab-btn" onclick="sekmeAc('ham')">Ham JSONL Kaydı</button>
+        </div>
+
+        <div id="tab_ozet" class="tab-panel active">
+          <div id="olay_ozet_alani" class="event-list">
+            <div class="ev-row"><span class="ev-time">--:--:--</span><span class="ev-tag">hazır</span><span class="ev-msg">Henüz olay kaydı yok.</span></div>
+          </div>
+        </div>
+        <div id="tab_yanit" class="tab-panel">
+          <div id="yanit_akisi" class="log-box">-</div>
+        </div>
+        <div id="tab_ham" class="tab-panel">
+          <div id="log_alani" class="log-box">-</div>
+        </div>
       </div>
     </section>
   </main>
@@ -421,6 +868,30 @@ HTML_SAYFASI = """<!DOCTYPE html>
   <script>
     let aktifOturumId = null;
     let pollTimer = null;
+    let kosuAktif = false;
+
+    function sekmeAc(ad) {
+      ['ozet', 'yanit', 'ham'].forEach(k => {
+        document.getElementById('tab_' + k).classList.toggle('active', k === ad);
+        document.getElementById('tab_btn_' + k).classList.toggle('active', k === ad);
+      });
+    }
+
+    function butonDurumu(calisiyor, metin) {
+      kosuAktif = calisiyor;
+      const btn = document.getElementById('baslat_btn');
+      btn.disabled = calisiyor;
+      btn.innerHTML = calisiyor
+        ? `<span class="spinner"></span> ${escapeHtml(metin || 'Çalışıyor — lütfen bekleyin...')}`
+        : 'Zinciri Başlat';
+    }
+
+    function ayarMesajGoster(metin, ok) {
+      const el = document.getElementById('ayar_mesaj');
+      el.textContent = metin;
+      el.className = 'toast ' + (ok ? 'ok' : 'err');
+      setTimeout(() => { el.className = 'toast'; }, 3500);
+    }
 
     async function configYukle() {
       const r = await fetch('/api/config');
@@ -448,33 +919,45 @@ HTML_SAYFASI = """<!DOCTYPE html>
         body: JSON.stringify({ aktif_arac: arac, max_red_turu: maxRed })
       });
       const res = await r.json();
-      alert(res.ok ? `config.json güncellendi (aktif_arac: ${arac})` : (res.error || 'Hata'));
+      ayarMesajGoster(res.ok ? `Varsayılan araç kaydedildi: ${arac}` : (res.error || 'Kayıt hatası'), !!res.ok);
     }
 
     async function kosuBaslat() {
-      const payload = {
-        arac_adi: document.getElementById('arac').value,
-        gorev_metni: document.getElementById('gorev').value,
-        kategori: document.getElementById('kategori').value,
-        hedef_bolge: document.getElementById('bolge').value,
-        toplam_butce: Number(document.getElementById('butce').value),
-        hedef_cpa_max: Number(document.getElementById('cpa').value),
-        kampanya_sayisi: Number(document.getElementById('kampanya').value),
-        max_red_turu: Number(document.getElementById('max_red').value),
-        otomatik_onay: document.getElementById('oto_onay').checked
-      };
-      const r = await fetch('/api/run', {
-        method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload)
-      });
-      const data = await r.json();
-      if (!r.ok) { alert(data.error || 'Başlatılamadı'); return; }
-      aktifOturumId = data.oturum_id;
-      if (pollTimer) clearInterval(pollTimer);
-      await durumuGuncelle();
-      pollTimer = setInterval(durumuGuncelle, 600);
-      gecmisiYukle();
+      if (kosuAktif) return;
+      const arac = document.getElementById('arac').value;
+      butonDurumu(true, arac === 'mock' ? 'Başlatılıyor...' : `${arac} başlatılıyor (15-20 sn sürebilir)...`);
+      try {
+        const payload = {
+          arac_adi: arac,
+          gorev_metni: document.getElementById('gorev').value,
+          kategori: document.getElementById('kategori').value,
+          hedef_bolge: document.getElementById('bolge').value,
+          toplam_butce: Number(document.getElementById('butce').value),
+          hedef_cpa_max: Number(document.getElementById('cpa').value),
+          kampanya_sayisi: Number(document.getElementById('kampanya').value),
+          max_red_turu: Number(document.getElementById('max_red').value),
+          otomatik_onay: document.getElementById('oto_onay').checked
+        };
+        const r = await fetch('/api/run', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify(payload)
+        });
+        const data = await r.json();
+        if (!r.ok) {
+          butonDurumu(false);
+          ayarMesajGoster(data.error || 'Başlatılamadı', false);
+          return;
+        }
+        aktifOturumId = data.oturum_id;
+        if (pollTimer) clearInterval(pollTimer);
+        await durumuGuncelle();
+        pollTimer = setInterval(durumuGuncelle, 600);
+        gecmisiYukle();
+      } catch (err) {
+        butonDurumu(false);
+        ayarMesajGoster('Sunucuya bağlanılamadı: ' + err, false);
+      }
     }
 
     async function izinYanitla(izinId, karar) {
@@ -490,6 +973,33 @@ HTML_SAYFASI = """<!DOCTYPE html>
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
+    function olayEtiketi(ev) {
+      if (ev.includes('permission')) return { cls: 'perm', ad: 'izin' };
+      if (ev.includes('geri_gonderme') || ev.includes('hata') || ev.includes('sinir')) return { cls: 'err', ad: ev };
+      if (ev.includes('tamamlandi') || ev === 'session_completed') return { cls: 'ok', ad: ev };
+      if (ev === 'session_update' || ev === 'process_started') return { cls: 'tool', ad: ev };
+      return { cls: '', ad: ev };
+    }
+
+    function olayOzeti(o) {
+      const d = o.data || {};
+      if (o.event === 'zincir_basladi') return `Görev başladı (${d.kategori || '-'} · CPA <= ${d.hedef_cpa_max ?? '-'} TL · ${d.kampanya_sayisi ?? '-'} kampanya)`;
+      if (o.event === 'ajan_basladi') return `${d.ajan || 'ajan'} başlatıldı → ${d.hedef_dosya || ''}`;
+      if (o.event === 'process_started') return `ACP alt süreci başlatıldı: ${(d.komut || []).join(' ')}`;
+      if (o.event === 'initialize_response') return `ACP bağlantısı kuruldu (protokol v${d.protocolVersion ?? 1})`;
+      if (o.event === 'permission_requested') return `İzin istendi: ${d.tool || d.title || '-'} (${d.kind || '-'})`;
+      if (o.event === 'permission_decision') return `İzin kararı: ${d.decision === 'allow' ? 'ONAYLANDI' : 'REDDEDİLDİ'} (${d.tool || '-'})`;
+      if (o.event === 'geri_gonderme') return `Geri gönderme: ${d.gonderen || '-'} → ${d.hedef || '-'} | ${d.gerekce || ''}`;
+      if (o.event === 'zincir_tamamlandi') return `Zincir tamamlandı: durum=${d.durum || '-'} (red=${d.red_turu ?? 0})`;
+      if (o.event === 'session_update') {
+        const su = d.sessionUpdate || d.type || '';
+        if (su === 'tool_call') return `Araç çağrısı: ${d.title || d.toolCallId || 'komut'}`;
+        if (su === 'tool_call_update') return `Araç güncelleme: ${d.status || d.title || '-'}`;
+        if (su === 'agent_message_chunk') return (d.content && d.content.text) ? d.content.text.slice(0, 140) : 'Ajan yanıtı';
+      }
+      return JSON.stringify(d).slice(0, 140);
+    }
+
     async function durumuGuncelle() {
       if (!aktifOturumId) return;
       const r = await fetch(`/api/runs/${encodeURIComponent(aktifOturumId)}`);
@@ -497,33 +1007,65 @@ HTML_SAYFASI = """<!DOCTYPE html>
       const d = await r.json();
 
       document.getElementById('oid_lbl').textContent = d.oturum_id;
+      document.getElementById('arac_lbl').textContent = d.arac || '-';
       document.getElementById('tur_lbl').textContent = d.tur ?? 0;
       document.getElementById('red_lbl').textContent = `${d.red_turu ?? 0}/${d.max_red_turu ?? 2}`;
-      document.getElementById('mesaj_lbl').textContent = d.mesaj || '';
+      document.getElementById('mesaj_lbl').textContent = d.mesaj || 'İşlem sürüyor...';
 
       const rozet = document.getElementById('durum_rozet');
-      rozet.textContent = d.durum;
+      const durumMetni = { onay: 'Onaylandı', calisiyor: 'Çalışıyor', ust_sinir_asildi: 'Üst Sınır Aşıldı', izin_reddedildi: 'İzin Reddedildi', hata: 'Hata' }[d.durum] || d.durum;
+      rozet.textContent = durumMetni;
       rozet.className = 'badge ' + (d.durum === 'onay' ? 'ok' : (d.durum === 'calisiyor' ? 'warn' : 'err'));
 
       ['ajan1', 'ajan2', 'ajan3'].forEach(a => {
         const el = document.getElementById('st_' + a);
-        el.className = 'step' + (d.aktif_ajan === a && d.durum === 'calisiyor' ? ' active' : '');
+        const lbl = document.getElementById('st_lbl_' + a);
+        if (d.aktif_ajan === a && d.durum === 'calisiyor') {
+          el.className = 'step active';
+          lbl.textContent = 'Çalışıyor...';
+        } else {
+          el.className = 'step';
+          lbl.textContent = 'Bekliyor';
+        }
       });
       if (d.ozet && d.ozet.adimlar) {
         for (const ad of d.ozet.adimlar) {
           const el = document.getElementById('st_' + ad.ajan);
-          if (el) el.className = 'step ' + (ad.durum === 'onay' ? 'done' : 'red');
+          const lbl = document.getElementById('st_lbl_' + ad.ajan);
+          if (el) {
+            el.className = 'step ' + (ad.durum === 'onay' ? 'done' : 'red');
+            lbl.textContent = ad.durum === 'onay' ? 'Tamamlandı' : 'Reddedildi';
+          }
         }
       }
 
+      // Geri gönderme geçmişi
+      const redDiv = document.getElementById('red_gecmis_alani');
+      const redler = (d.ozet && d.ozet.red_gecmisi) || [];
+      if (redler.length > 0) {
+        redDiv.innerHTML = redler.map((rg, idx) => `
+          <div class="red-banner">
+            <strong>Geri Gönderme #${idx + 1} (${escapeHtml(rg.zarf?.gonderen_ajan)} → ${escapeHtml(rg.zarf?.hedef_ajan)}):</strong>
+            ${escapeHtml(rg.zarf?.gerekce || '')}
+            ${rg.haric_kanallar && rg.haric_kanallar.length ? `<br/><em>Hariç tutulan kanal: ${escapeHtml(rg.haric_kanallar.join(', '))}</em>` : ''}
+          </div>
+        `).join('');
+      } else {
+        redDiv.innerHTML = '';
+      }
+
       // 3. İzin onay ekranı
+      const izinKarti = document.getElementById('izin_karti');
+      const izinRozet = document.getElementById('izin_rozet');
       const izinDiv = document.getElementById('izin_alani');
       const bekleyen = d.bekleyen_izinler || [];
       if (bekleyen.length > 0) {
+        izinKarti.className = 'card card-perm pending';
+        izinRozet.className = 'badge warn';
+        izinRozet.textContent = `${bekleyen.length} İzin Bekliyor`;
         izinDiv.innerHTML = bekleyen.map(b => `
-          <div class="perm-box">
-            <strong>3. İzin Onay İsteği (${escapeHtml(b.istek.baglam?.aktif_ajan || 'ajan')})</strong>
-            <div style="margin:6px 0;font-size:0.86rem;">Araç: <code>${escapeHtml(b.istek.tool)}</code> (${escapeHtml(b.istek.kind || '-')})</div>
+          <div class="perm-item">
+            <div><strong>${escapeHtml((b.istek.baglam?.aktif_ajan || 'ajan').toUpperCase())}</strong> bir araç çalıştırmak istiyor: <code>${escapeHtml(b.istek.tool)}</code> (${escapeHtml(b.istek.kind || '-')})</div>
             <pre>${escapeHtml(JSON.stringify(b.istek.params || {}, null, 2))}</pre>
             <div style="display:flex;gap:10px;margin-top:8px;">
               <button type="button" class="ok" onclick="izinYanitla('${b.izin_id}', 'allow')">Onayla</button>
@@ -532,10 +1074,37 @@ HTML_SAYFASI = """<!DOCTYPE html>
           </div>
         `).join('');
       } else {
-        izinDiv.innerHTML = '';
+        izinKarti.className = 'card card-perm';
+        izinRozet.className = 'badge';
+        izinRozet.textContent = 'Bekleyen Yok';
+        izinDiv.innerHTML = '<p class="perm-empty">Şu an bekleyen izin isteği yok. Bir ajan bilgisayar aracı çalıştırmak istediğinde burada <strong>Onayla / Reddet</strong> butonları otomatik açılır.</p>';
       }
 
-      document.getElementById('yanit_akisi').textContent = d.yanit_metni || '-';
+      // Yanıt akışı ve olay izleri
+      document.getElementById('yanit_akisi').textContent = d.yanit_metni || 'Bu koşu için metin yanıtı kaydedilmedi (geçmiş koşu özetleri Olay Özeti sekmesinde görülebilir).';
+
+      const onemliOlaylar = (d.olaylar || []).filter(o => {
+        if (o.event === 'session_update') {
+          const su = (o.data || {}).sessionUpdate || (o.data || {}).type || '';
+          return su === 'tool_call' || su === 'tool_call_update';
+        }
+        return true;
+      });
+      const ozetDiv = document.getElementById('olay_ozet_alani');
+      if (onemliOlaylar.length > 0) {
+        ozetDiv.innerHTML = onemliOlaylar.map(o => {
+          const saat = String(o.timestamp || '').slice(11, 19) || '--:--:--';
+          const et = olayEtiketi(o.event || '');
+          const aj = (o.baglam && o.baglam.aktif_ajan) ? `[${o.baglam.aktif_ajan}] ` : '';
+          return `<div class="ev-row">
+            <span class="ev-time">${escapeHtml(saat)}</span>
+            <span class="ev-tag ${et.cls}">${escapeHtml(et.ad)}</span>
+            <span class="ev-msg">${escapeHtml(aj + olayOzeti(o))}</span>
+          </div>`;
+        }).join('');
+      } else {
+        ozetDiv.innerHTML = '<div class="ev-row"><span class="ev-time">--:--:--</span><span class="ev-tag">bilgi</span><span class="ev-msg">Olay bekleniyor...</span></div>';
+      }
 
       const logSatirlari = (d.olaylar || []).map(o => {
         const b = o.baglam || {};
@@ -543,37 +1112,51 @@ HTML_SAYFASI = """<!DOCTYPE html>
       });
       document.getElementById('log_alani').textContent = logSatirlari.join('\\n') || '-';
 
+      // 4. Sonuç tablosu ve KPI özeti
       const sonucDiv = document.getElementById('sonuc_alani');
       if (d.ozet && d.ozet.son_cikti) {
         const sc = d.ozet.son_cikti;
         if (sc.durum === 'onay' && sc.nihai_rapor) {
           const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
+          const topButce = kamp.reduce((a, k) => a + Number(k.planlanan_harcama_tl || 0), 0);
+          const ortCpa = kamp.length ? (kamp.reduce((a, k) => a + Number(k.simule_cpa_tl || 0), 0) / kamp.length) : 0;
           sonucDiv.innerHTML = `
-            <div class="badge ok" style="margin-bottom:8px;">ONAYLANDI (${kamp.length} kampanya · ${d.ozet.red_turu} geri gönderme)</div>
-            <table>
-              <thead><tr><th>Kod</th><th>Kanal</th><th>Başlık</th><th>Benzerlik</th><th>Simüle CPA</th><th>Tavan</th></tr></thead>
-              <tbody>
-                ${kamp.map(k => `<tr>
-                  <td>${escapeHtml(k.kampanya_kodu)}</td>
-                  <td>${escapeHtml(k.kanal)}</td>
-                  <td>${escapeHtml(k.uretilmis_baslik)}</td>
-                  <td>${escapeHtml(k.benzerlik_skoru)}</td>
-                  <td>${escapeHtml(k.simule_cpa_tl)} TL</td>
-                  <td>${escapeHtml(k.hedef_cpa_max)} TL</td>
-                </tr>`).join('')}
-              </tbody>
-            </table>`;
+            <div class="kpi-grid">
+              <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok);">ONAYLANDI</strong></div>
+              <div class="kpi"><span>Onaylanan Kampanya</span><strong>${kamp.length} adet</strong></div>
+              <div class="kpi"><span>Geri Gönderme Turu</span><strong>${d.ozet.red_turu ?? 0} / ${d.ozet.max_red_turu ?? 2}</strong></div>
+              <div class="kpi"><span>Ortalama Simüle CPA</span><strong>${ortCpa.toFixed(2)} TL</strong></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Kod</th><th>Kanal</th><th>Üretilen Reklam Başlığı</th><th>Benzerlik</th><th>Planlanan Bütçe</th><th>Simüle CPA</th><th>Tavan</th></tr></thead>
+                <tbody>
+                  ${kamp.map(k => `<tr>
+                    <td><strong>${escapeHtml(k.kampanya_kodu)}</strong></td>
+                    <td>${escapeHtml(k.kanal)}</td>
+                    <td>${escapeHtml(k.uretilmis_baslik)}</td>
+                    <td>${escapeHtml(k.benzerlik_skoru)}</td>
+                    <td>${Number(k.planlanan_harcama_tl || 0).toFixed(2)} TL</td>
+                    <td><strong style="color:var(--ok);">${escapeHtml(k.simule_cpa_tl)} TL</strong></td>
+                    <td>${escapeHtml(k.hedef_cpa_max)} TL</td>
+                  </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Toplam planlanan harcama: <strong>${topButce.toFixed(2)} TL</strong> · Tüm kampanyalar CPA tavanının altında onaylandı.</div>`;
         } else {
           sonucDiv.innerHTML = `
-            <div class="badge err" style="margin-bottom:8px;">${escapeHtml(d.durum)}</div>
-            <p>${escapeHtml(d.mesaj)}</p>
+            <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
+            <p style="margin:6px 0 10px;">${escapeHtml(d.mesaj)}</p>
             <pre class="log-box">${escapeHtml(JSON.stringify(sc, null, 2))}</pre>`;
         }
+      } else if (d.durum === 'calisiyor') {
+        sonucDiv.innerHTML = '<div style="color:var(--muted);">Ajan zinciri çalışıyor; tamamlandığında kampanya raporu burada görüntülenecek...</div>';
       }
 
-      if (d.durum !== 'calisiyor' && pollTimer) {
-        clearInterval(pollTimer);
-        pollTimer = null;
+      if (d.durum !== 'calisiyor') {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        if (kosuAktif) butonDurumu(false);
         gecmisiYukle();
       }
     }
@@ -584,20 +1167,24 @@ HTML_SAYFASI = """<!DOCTYPE html>
       const div = document.getElementById('gecmis_liste');
       if (!liste.length) { div.textContent = 'Henüz kayıtlı koşu yok.'; return; }
       div.innerHTML = liste.map(item => `
-        <div class="run-item" onclick="oturumSec('${item.oturum_id}')">
-          <div style="display:flex;justify-content:space-between;">
-            <strong>${escapeHtml(item.oturum_id)}</strong>
-            <span class="badge ${item.durum === 'onay' ? 'ok' : 'err'}">${escapeHtml(item.durum)}</span>
+        <div class="run-item ${item.oturum_id === aktifOturumId ? 'selected' : ''}" onclick="oturumSec('${item.oturum_id}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong style="font-size:0.83rem;">${escapeHtml(item.oturum_id)}</strong>
+            <span class="badge ${item.durum === 'onay' ? 'ok' : (item.durum === 'calisiyor' ? 'warn' : 'err')}">${escapeHtml(item.durum || '-')}</span>
           </div>
-          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">
-            Araç: ${escapeHtml(item.arac)} · Red: ${item.red_turu ?? 0}
+          <div class="run-meta">
+            <span>Araç: <strong>${escapeHtml(item.arac || '-')}</strong></span>
+            <span>Red turu: <strong>${item.red_turu ?? 0}</strong></span>
           </div>
         </div>
       `).join('');
     }
 
     function oturumSec(oid) {
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (kosuAktif) butonDurumu(false);
       aktifOturumId = oid;
+      gecmisiYukle();
       durumuGuncelle();
     }
 
