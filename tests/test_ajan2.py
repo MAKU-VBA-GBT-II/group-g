@@ -96,7 +96,28 @@ class Ajan2Testleri(unittest.TestCase):
             yuklenen = json.loads(cikti_yolu.read_text(encoding="utf-8"))
             self.assertEqual(yuklenen["durum"], "onay")
             self.assertFalse(red_yolu.exists())
+    def test_turkce_karakter_ve_aksan_ayni_kelime_sayilir(self):
+        self.assertEqual(isleme.kelimeler("Elazığspor"), isleme.kelimeler("Elazigspor"))
+        self.assertEqual(isleme.kelimeler("Real Madrid Alavés"), isleme.kelimeler("real madrid alaves"))
+        self.assertGreater(isleme.benzerlik_skoru("Elazığspor kampanya", ["Elazigspor kampanya"]), 0.9)
 
+    def test_kanal_gecmisi_kategoriye_gore_cpa_hesaplar(self):
+        import pandas as pd
+
+        df = pd.DataFrame({
+            "kanal": ["A", "A", "B"],
+            "kategori": ["Moda", "Spor", "Spor"],
+            "harcama_tl": [100.0, 1000.0, 200.0],
+            "donusum": [10, 10, 10],
+        })
+        sonuc = isleme.kanal_gecmisi(df, "Moda")
+        a = sonuc[sonuc["kanal"] == "A"].iloc[0]
+        b = sonuc[sonuc["kanal"] == "B"].iloc[0]
+        self.assertEqual((a["cpa"], a["gecmis"]), (10.0, "kategori"))
+        self.assertEqual((b["cpa"], b["gecmis"]), (20.0, "kanal_geneli"))
+        self.assertEqual(list(sonuc["kanal"]), ["A", "B"])
+        yok = isleme.kanal_gecmisi(df, "Olmayan Kategori")
+        self.assertEqual(set(yok["gecmis"]), {"kanal_geneli"})
 
 if __name__ == "__main__":
     unittest.main()

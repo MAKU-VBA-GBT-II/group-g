@@ -7,6 +7,7 @@ Ajan 1'in trend kelimeleri). Benzerlik KELİME (sözcüksel) benzerliğidir, anl
 import json
 import math
 import re
+import unicodedata
 from collections import Counter
 
 import pandas as pd
@@ -31,15 +32,22 @@ METIN_SABLONLARI = {
     "E-posta": "Sizin için seçtik: {konu} ürünlerinde PrimeBee {firsat_k} fırsatı. Bu avantajı kaçırmamak için bağlantıya tıklayın.",
     "SEO": "{konu} seçeneklerini karşılaştırın ve PrimeBee ile {firsat_k} fırsatlarını detaylı rehberimizde inceleyin.",
 }
-DURAK_KELIMELER = {"ve", "ile", "bir", "için", "de", "da", "bu", "mi", "mı", "mu", "mü", "en", "çok"}
+DURAK_KELIMELER = {"ve", "ile", "bir", "icin", "de", "da", "bu", "mi", "mu", "en", "cok"}
+TR_ASCII = str.maketrans("çğıöşü", "cgiosu")
 
 
 def tr_kucuk(metin):
     return metin.replace("İ", "i").replace("I", "ı").lower()
 
 
+def ascii_katla(metin):
+    """Türkçe harfleri ve aksanları (é, â ...) ASCII karşılığına indirger: Elazığspor ile Elazigspor aynı kelime olur."""
+    metin = tr_kucuk(metin).translate(TR_ASCII)
+    return "".join(c for c in unicodedata.normalize("NFKD", metin) if not unicodedata.combining(c))
+
+
 def kelimeler(metin):
-    return [k for k in re.findall(r"[a-zçğıöşü0-9]+", tr_kucuk(metin)) if k not in DURAK_KELIMELER]
+    return [k for k in re.findall(r"[a-z0-9]+", ascii_katla(metin)) if k not in DURAK_KELIMELER]
 
 
 def tfidf_vektorleri(belgeler):
@@ -78,12 +86,20 @@ def sirket_verisi_oku(yol):
 
 
 def kanal_gecmisi(df, kategori):
-    """Kanal bazlı geçmiş: CPA = Σ harcama / Σ dönüşüm. Kategorinin kendi kanalı 'kategori', diğerleri 'kanal_geneli'."""
-    ozet = df.groupby("kanal").agg(harcama=("harcama_tl", "sum"), donusum=("donusum", "sum")).reset_index()
-    ozet["cpa"] = ozet["harcama"] / ozet["donusum"]
-    kendi = set(df.loc[df["kategori"] == kategori, "kanal"])
-    ozet["gecmis"] = ozet["kanal"].map(lambda k: "kategori" if k in kendi else "kanal_geneli")
-    return ozet.sort_values("cpa").reset_index(drop=True)
+    """Kanal bazlı geçmiş: CPA = Σ harcama / Σ dönüşüm.
+    Kanalın seçilen kategoride satırı varsa CPA yalnızca o satırlardan hesaplanır ('kategori');
+    yoksa kanalın tüm geçmişinden ('kanal_geneli'). Sıralama bu CPA'ya göre yapılır."""
+    def cpa_tablosu(alt):
+        t = alt.groupby("kanal").agg(harcama=("harcama_tl", "sum"), donusum=("donusum", "sum")).reset_index()
+        t["cpa"] = t["harcama"] / t["donusum"]
+        return t
+
+    kendi = cpa_tablosu(df[df["kategori"] == kategori])
+    kendi["gecmis"] = "kategori"
+    genel = cpa_tablosu(df[~df["kanal"].isin(kendi["kanal"])])
+    genel["gecmis"] = "kanal_geneli"
+    parcalar = [t for t in (kendi, genel) if not t.empty]
+    return pd.concat(parcalar, ignore_index=True).sort_values("cpa").reset_index(drop=True)
 
 
 def en_iyi_firsat_kelimesi(df, kategori):
