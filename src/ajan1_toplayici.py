@@ -6,10 +6,12 @@ Playwright tarayıcı otomasyonu ile canlı piyasa/trend verisi toplar, kişisel
 (Ajan 1 -> Ajan 2) sözleşmesine uygun JSON zarfı üretir.
 
 Birincil canlı kaynak (JS ile render edilen, robots.txt izinli):
-- Google Trends (`https://trends.google.com/trending?geo=TR` ve `category=18`)
+- Google Trends (`https://trends.google.com/trending?geo=TR`, `category=2` Güzellik ve Moda, `category=16` Alışveriş)
+- Perakende modu (#118, varsayılan): robots.txt izinli yerli marka kategori sayfaları (flo.com.tr, koton.com)
 
 Kullanım:
-    python src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4
+    <PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3
+    <PY> src/ajan1_toplayici.py --mod genel --kategori Moda --hedef_bolge TR-Marmara --limit 4  # eski genel trend modu
 """
 
 from __future__ import annotations
@@ -27,7 +29,10 @@ import urllib.robotparser
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, urlparse
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ajan1_perakende as perakende  # noqa: E402
 
 
 KOK = Path(__file__).resolve().parent.parent
@@ -44,11 +49,13 @@ KATEGORI_SORGULARI: dict[str, str] = {
     "Spor": "kosu ayakkabisi",
 }
 
+# Google Trends kategori numaraları canlı sayfa etiketiyle doğrulandı (18.12.2026):
+# 2 = Güzellik ve Moda, 16 = Alışveriş, 17 = Spor, 18 = Teknoloji. (Eskiden 18 yanlışlıkla "Alışveriş" sanılıyordu.)
 KATEGORI_TRENDS_URL: dict[str, tuple[str, str]] = {
-    "Moda": ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
-    "Elektronik": ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
-    "Kozmetik": ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
-    "Ev-Yasam": ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
+    "Moda": ("https://trends.google.com/trending?geo=TR&category=2", "GuzellikModa"),
+    "Elektronik": ("https://trends.google.com/trending?geo=TR&category=18", "Teknoloji"),
+    "Kozmetik": ("https://trends.google.com/trending?geo=TR&category=2", "GuzellikModa"),
+    "Ev-Yasam": ("https://trends.google.com/trending?geo=TR&category=16", "Alisveris"),
     "Spor": ("https://trends.google.com/trending?geo=TR&category=17", "Spor"),
 }
 
@@ -84,7 +91,7 @@ KATEGORI_ANAHTAR_KELIMELERI: dict[str, tuple[str, ...]] = {
 }
 
 GECERLI_FORMATLAR = {"Metin", "Gorsel", "Video"}
-GECERLI_KAYNAKLAR = {"Meta Ad Library", "Google Trends"}
+GECERLI_KAYNAKLAR = {"Meta Ad Library", "Google Trends", "Marka Sitesi"}
 CTA_SATIRLARI = {
     "Shop Now",
     "Learn More",
@@ -896,6 +903,146 @@ def _zarf_yaz(zarf: dict[str, Any], cikti_yolu: Path) -> Path:
     return cozulen
 
 
+def perakende_verisi_topla(
+    sayfa: Any,
+    urun_sayisi: int,
+    fiyat_min_tl: float,
+    fiyat_max_tl: float,
+    bekleme_sn: float = 2.0,
+    zaman_asimi_ms: int = 45_000,
+    deneme_sayisi: int = 2,
+) -> dict[str, Any]:
+    """#118 — giyim–ayakkabı trendleri + yerli marka ürün/fiyatlarını robots.txt uyumlu toplar."""
+    hatalar: list[str] = []
+    trendler: list[dict[str, Any]] = []
+    for etiket, (kat_no, _ad) in perakende.TRENDS_KATEGORILERI.items():
+        url = "https://trends.google.com/trending?geo=TR" + (f"&category={kat_no}" if kat_no else "")
+        try:
+            trendler.extend(
+                google_trends_cek(
+                    sayfa, url=url, max_kayit=15, alt_etiket=etiket, zaman_asimi_ms=zaman_asimi_ms,
+                    deneme_sayisi=1 if kat_no else deneme_sayisi, bekleme_sn=bekleme_sn,
+                )
+            )
+        except PermissionError:
+            raise
+        except Exception as exc:  # boş kategori tablosu olağan bir durumdur
+            hatalar.append(f"Google Trends {etiket}: {str(exc).splitlines()[0][:160]}")
+        time.sleep(max(bekleme_sn, 1.5))
+
+    uygun, elenen_trendler = perakende.trendleri_suz(trendler)
+    adaylar = perakende.urun_tiplerini_sec(uygun, adet=urun_sayisi + 4)
+    tarih = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+
+    robots_onbellek: dict[str, bool] = {}
+    kayitlar: list[dict[str, Any]] = []
+    elenen_urun_tipleri: list[dict[str, Any]] = []
+    for aday in adaylar:
+        if len(kayitlar) >= urun_sayisi:
+            break
+        tip = aday["urun_tipi"]
+        secildi = False
+        son_ozet: dict[str, Any] | None = None
+        for url in perakende.URUN_TIPLERI[tip]["kaynaklar"]:
+            parca = urlparse(url)
+            kok = f"{parca.scheme}://{parca.netloc}"
+            if url not in robots_onbellek:
+                izin, notu = robots_kontrol_et(f"{kok}/robots.txt", url, deneme_sayisi=1)
+                robots_onbellek[url] = izin
+                if not izin:
+                    hatalar.append(f"{url} robots.txt izin vermiyor/okunamadı: {notu}")
+            if not robots_onbellek[url]:
+                continue
+            try:
+                sayfa.goto(url, wait_until="domcontentloaded", timeout=zaman_asimi_ms)
+                sayfa.wait_for_timeout(5000)
+                govde = sayfa.inner_text("body")
+                baslik = sayfa.title()
+            except Exception as exc:
+                hatalar.append(f"{url}: {str(exc).splitlines()[0][:160]}")
+                continue
+            finally:
+                time.sleep(max(bekleme_sn, 1.5))
+            if perakende.erisim_engeli_mi(baslik, govde):
+                hatalar.append(f"{url}: erişim engeli/bot koruması ({baslik[:60]}); atlandı, aşılmadı")
+                continue
+            urunler = perakende.urunleri_ayristir(govde, tip, url)
+            degerlendirme = perakende.bant_icin_degerlendir(urunler, fiyat_min_tl, fiyat_max_tl)
+            son_ozet = {"url": url, **degerlendirme["ozet"]}
+            if degerlendirme["secim"]:
+                kayitlar.append(
+                    {
+                        **degerlendirme["secim"],
+                        "urun_tipi": tip,
+                        "urun_kaynak_url": url,
+                        "fiyat_kaynagi": parca.netloc,
+                        "trend_kanit": aday["trend_kanit"],
+                        "trend": aday["trend"],
+                        "trend_gerekcesi": perakende.trend_gerekcesi_yaz(aday, tarih),
+                        "uretim_zamani": utc_simdi_iso(),
+                    }
+                )
+                secildi = True
+                break
+        if not secildi:
+            neden = "fiyat_bandi_disi" if son_ozet and son_ozet.get("yerli") else "fiyat_verisi_yok"
+            elenen_urun_tipleri.append({"urun_tipi": tip, "neden": neden, "ozet": son_ozet})
+
+    return {
+        "kayitlar": kayitlar,
+        "elenen_trendler": elenen_trendler,
+        "elenen_urun_tipleri": elenen_urun_tipleri,
+        "hatalar": hatalar,
+    }
+
+
+def perakende_kayitlari_isle(
+    ham: list[dict[str, Any]],
+    hedef_bolge: str,
+    hedef_perakendeci: str,
+    referans_cpa: float,
+) -> list[dict[str, Any]]:
+    """Perakende kayıtlarını Ajan 1 -> Ajan 2 sözleşmesine (zorunlu alanlar + #118 alanları) çevirir."""
+    ay_damgasi = datetime.now(timezone.utc).strftime("%Y%m")
+    islenmis: list[dict[str, Any]] = []
+    for idx, k in enumerate(ham, start=1):
+        trend = k.get("trend") or {}
+        canli = k["trend_kanit"] == "canli_trend"
+        ornek = k["ornek_urunler"][0]
+        islenmis.append(
+            {
+                "reklam_id": f"RAD-{ay_damgasi}-{idx:03d}",
+                "kaynak": "Google Trends" if canli else "Marka Sitesi",
+                "uretim_zamani": k["uretim_zamani"],
+                "kategori": "Moda",
+                "hedef_bolge": hedef_bolge,
+                "reklam_baslik": pii_temizle(f"{k['yerli_marka']} {k['urun_tipi']} — {hedef_perakendeci} aktüel ürün adayı"),
+                "reklam_metni": pii_temizle(
+                    f"{k['yerli_marka']} {k['urun_tipi']} ürünleri {k['fiyat_kaynagi']} üzerinde "
+                    f"{k['aktuel_fiyat_bandi_tl']} aralığında listeleniyor (örnek: {ornek['ad']}, "
+                    f"{ornek['fiyat_tl']:.2f} TL). {k['trend_gerekcesi']}"
+                ),
+                "reklam_formati": "Gorsel",
+                "trend_kelime": trend.get("trend_kelime") or perakende.ascii_slug(k["urun_tipi"]),
+                "trend_puani": int(trend.get("trend_puani", 0)) if canli else 40,
+                "tahmini_rakip_cpa_tl": round(referans_cpa, 2),
+                # #118 ortak alanları (PR #123 sözleşmesi)
+                "hedef_perakendeci": hedef_perakendeci,
+                "yerli_marka": k["yerli_marka"],
+                "urun_tipi": k["urun_tipi"],
+                "aktuel_fiyat_min_tl": k["aktuel_fiyat_min_tl"],
+                "aktuel_fiyat_max_tl": k["aktuel_fiyat_max_tl"],
+                "aktuel_fiyat_bandi_tl": k["aktuel_fiyat_bandi_tl"],
+                "trend_gerekcesi": k["trend_gerekcesi"],
+                "trend_kanit": k["trend_kanit"],
+                "ornek_urunler": [{"ad": pii_temizle(u["ad"]), "fiyat_tl": u["fiyat_tl"]} for u in k["ornek_urunler"]],
+                "urun_kaynak_url": k["urun_kaynak_url"],
+                "bant_ici_urun_sayisi": k["bant_ici_urun_sayisi"],
+            }
+        )
+    return islenmis
+
+
 def calistir(
     kategori: str = "Moda",
     sorgu: str | None = None,
@@ -909,6 +1056,11 @@ def calistir(
     red_gerekce: str | None = None,
     deneme_sayisi: int = 2,
     zaman_asimi_ms: int = 45_000,
+    mod: str = "perakende",
+    hedef_perakendeci: str = "A101",
+    fiyat_min_tl: float = perakende.VARSAYILAN_FIYAT_MIN_TL,
+    fiyat_max_tl: float = perakende.VARSAYILAN_FIYAT_MAX_TL,
+    urun_sayisi: int = 3,
 ) -> dict[str, Any]:
     """Ajan 1 uçtan uca akışını (alma -> işleme -> teslim) ACP ve hata dayanıklılığıyla çalıştırır."""
     bilinen_kategoriler, bilinen_bolgeler = sirket_referanslari_oku()
@@ -996,6 +1148,7 @@ def calistir(
             meta_etkin = False
 
     kurulum_hatasi: str | None = None
+    perakende_sonuc: dict[str, Any] | None = None
     try:
         with sync_playwright() as p:
             tarayici = _tarayici_baslat(p, gorunur=gorunur)
@@ -1003,84 +1156,97 @@ def calistir(
                 baglam = tarayici.new_context(locale="tr-TR")
                 sayfa = baglam.new_page()
 
-                # 1) İstenen kategoriye uygun Google Trends sayfası ve gerekirse Spor/Genel havuzu çekilir
-                hedef_url, hedef_etiket = KATEGORI_TRENDS_URL.get(
-                    aktif_kategori,
-                    ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
-                )
-                birincil_trendler: list[dict[str, Any]] = []
-                try:
-                    birincil_trendler = google_trends_cek(
+                if mod == "perakende":
+                    perakende_sonuc = perakende_verisi_topla(
                         sayfa,
-                        url=hedef_url,
-                        max_kayit=max(aktif_limit, 6),
-                        alt_etiket=hedef_etiket,
+                        urun_sayisi=max(1, urun_sayisi),
+                        fiyat_min_tl=fiyat_min_tl,
+                        fiyat_max_tl=fiyat_max_tl,
+                        bekleme_sn=aktif_bekleme,
                         zaman_asimi_ms=zaman_asimi_ms,
                         deneme_sayisi=aktif_deneme,
-                        bekleme_sn=aktif_bekleme,
                     )
-                except Exception as exc:
-                    kaynak_hatalari.append(f"{hedef_etiket} trendleri alınamadı: {exc}")
-                    _guvenli_yazdir(f"[Ajan 1 Uyarı] {hedef_etiket} kategorisi atlandı: {exc}")
+                    kaynak_hatalari.extend(perakende_sonuc["hatalar"])
+                else:
 
-                yedek_havuz: dict[str, list[dict[str, Any]]] = {}
-                if len(birincil_trendler) < aktif_limit or aktif_kategori != "Spor":
-                    time.sleep(max(aktif_bekleme, 1.5))
-                    if aktif_kategori != "Spor":
-                        try:
-                            spor_trendleri = google_trends_cek(
-                                sayfa,
-                                url="https://trends.google.com/trending?geo=TR&category=17",
-                                max_kayit=max(aktif_limit, 5),
-                                alt_etiket="Spor",
-                                zaman_asimi_ms=zaman_asimi_ms,
-                                deneme_sayisi=aktif_deneme,
-                                bekleme_sn=aktif_bekleme,
-                            )
-                            yedek_havuz["Spor"] = spor_trendleri
-                        except Exception as exc:
-                            kaynak_hatalari.append(f"Spor trendleri alınamadı: {exc}")
-
+                    # 1) İstenen kategoriye uygun Google Trends sayfası ve gerekirse Spor/Genel havuzu çekilir
+                    hedef_url, hedef_etiket = KATEGORI_TRENDS_URL.get(
+                        aktif_kategori,
+                        ("https://trends.google.com/trending?geo=TR&category=18", "Alisveris"),
+                    )
+                    birincil_trendler: list[dict[str, Any]] = []
                     try:
-                        genel_trendler = google_trends_cek(
+                        birincil_trendler = google_trends_cek(
                             sayfa,
-                            url="https://trends.google.com/trending?geo=TR",
-                            max_kayit=max(aktif_limit * 2, 10),
-                            alt_etiket="Genel",
+                            url=hedef_url,
+                            max_kayit=max(aktif_limit, 6),
+                            alt_etiket=hedef_etiket,
                             zaman_asimi_ms=zaman_asimi_ms,
                             deneme_sayisi=aktif_deneme,
                             bekleme_sn=aktif_bekleme,
                         )
-                        birincil_trendler.extend(genel_trendler)
                     except Exception as exc:
-                        kaynak_hatalari.append(f"Genel TR trendleri alınamadı: {exc}")
-                        _guvenli_yazdir(f"[Ajan 1 Uyarı] Genel TR trendleri alınamadı: {exc}")
+                        kaynak_hatalari.append(f"{hedef_etiket} trendleri alınamadı: {exc}")
+                        _guvenli_yazdir(f"[Ajan 1 Uyarı] {hedef_etiket} kategorisi atlandı: {exc}")
 
-                secilen_kategori, trendler = kategori_icin_trendleri_sec(
-                    aktif_kategori=aktif_kategori,
-                    birincil_trendler=birincil_trendler,
-                    yedek_havuz=yedek_havuz,
-                    limit=aktif_limit,
-                )
-                if secilen_kategori != aktif_kategori:
-                    _guvenli_yazdir(
-                        f"[Ajan 1 Bilgi] '{aktif_kategori}' kategorisinde canlı trend bulunamadığı için "
-                        f"kategori terimlerle uyumlu '{secilen_kategori}' olarak güncellendi."
+                    yedek_havuz: dict[str, list[dict[str, Any]]] = {}
+                    if len(birincil_trendler) < aktif_limit or aktif_kategori != "Spor":
+                        time.sleep(max(aktif_bekleme, 1.5))
+                        if aktif_kategori != "Spor":
+                            try:
+                                spor_trendleri = google_trends_cek(
+                                    sayfa,
+                                    url="https://trends.google.com/trending?geo=TR&category=17",
+                                    max_kayit=max(aktif_limit, 5),
+                                    alt_etiket="Spor",
+                                    zaman_asimi_ms=zaman_asimi_ms,
+                                    deneme_sayisi=aktif_deneme,
+                                    bekleme_sn=aktif_bekleme,
+                                )
+                                yedek_havuz["Spor"] = spor_trendleri
+                            except Exception as exc:
+                                kaynak_hatalari.append(f"Spor trendleri alınamadı: {exc}")
+
+                        try:
+                            genel_trendler = google_trends_cek(
+                                sayfa,
+                                url="https://trends.google.com/trending?geo=TR",
+                                max_kayit=max(aktif_limit * 2, 10),
+                                alt_etiket="Genel",
+                                zaman_asimi_ms=zaman_asimi_ms,
+                                deneme_sayisi=aktif_deneme,
+                                bekleme_sn=aktif_bekleme,
+                            )
+                            birincil_trendler.extend(genel_trendler)
+                        except Exception as exc:
+                            kaynak_hatalari.append(f"Genel TR trendleri alınamadı: {exc}")
+                            _guvenli_yazdir(f"[Ajan 1 Uyarı] Genel TR trendleri alınamadı: {exc}")
+
+                    secilen_kategori, trendler = kategori_icin_trendleri_sec(
+                        aktif_kategori=aktif_kategori,
+                        birincil_trendler=birincil_trendler,
+                        yedek_havuz=yedek_havuz,
+                        limit=aktif_limit,
                     )
-                    aktif_kategori = secilen_kategori
-
-                if meta_etkin:
-                    time.sleep(max(aktif_bekleme, 1.5))
-                    try:
-                        reklamlar = meta_ad_library_cek(
-                            sayfa,
-                            sorgu=secilen_sorgu,
-                            max_kayit=aktif_limit,
-                            bekleme_sn=aktif_bekleme,
+                    if secilen_kategori != aktif_kategori:
+                        _guvenli_yazdir(
+                            f"[Ajan 1 Bilgi] '{aktif_kategori}' kategorisinde canlı trend bulunamadığı için "
+                            f"kategori terimlerle uyumlu '{secilen_kategori}' olarak güncellendi."
                         )
-                    except Exception as exc:
-                        kaynak_hatalari.append(f"Meta Ad Library alınamadı: {exc}")
-                        _guvenli_yazdir(f"[Ajan 1 Uyarı] Meta Ad Library atlandı: {exc}")
+                        aktif_kategori = secilen_kategori
+
+                    if meta_etkin:
+                        time.sleep(max(aktif_bekleme, 1.5))
+                        try:
+                            reklamlar = meta_ad_library_cek(
+                                sayfa,
+                                sorgu=secilen_sorgu,
+                                max_kayit=aktif_limit,
+                                bekleme_sn=aktif_bekleme,
+                            )
+                        except Exception as exc:
+                            kaynak_hatalari.append(f"Meta Ad Library alınamadı: {exc}")
+                            _guvenli_yazdir(f"[Ajan 1 Uyarı] Meta Ad Library atlandı: {exc}")
             finally:
                 tarayici.close()
     except TarayiciKurulumHatasi as exc:
@@ -1088,6 +1254,12 @@ def calistir(
         kaynak_hatalari.append(kurulum_hatasi)
     except Exception as exc:
         kaynak_hatalari.append(f"Tarayıcı çalıştırma hatası: {exc}")
+
+    if mod == "perakende" and perakende_sonuc is not None:
+        return _perakende_zarfi_yaz(
+            perakende_sonuc, aktif_bolge, hedef_perakendeci, fiyat_min_tl, fiyat_max_tl,
+            round(referans_cpa_hesapla("Moda") * plan["cpa_indirimi"], 2), cikti_yolu,
+        )
 
     if not trendler and not reklamlar:
         detay = " | ".join(kaynak_hatalari) if kaynak_hatalari else "Hedef kaynaklardan kayıt dönmedi."
@@ -1127,6 +1299,53 @@ def calistir(
     return zarf
 
 
+def _perakende_zarfi_yaz(
+    sonuc: dict[str, Any],
+    hedef_bolge: str,
+    hedef_perakendeci: str,
+    fiyat_min_tl: float,
+    fiyat_max_tl: float,
+    referans_cpa: float,
+    cikti_yolu: Path,
+) -> dict[str, Any]:
+    """Perakende sonucunu zarfa koyar; kayıt yoksa nedenini (segment/ağ/boş veri) red zarfıyla bildirir."""
+    ek = {
+        "mod": "perakende",
+        "hedef_perakendeci": hedef_perakendeci,
+        "aktuel_fiyat_min_tl": fiyat_min_tl,
+        "aktuel_fiyat_max_tl": fiyat_max_tl,
+        "elenen_trendler": sonuc["elenen_trendler"],
+        "elenen_urun_tipleri": sonuc["elenen_urun_tipleri"],
+    }
+    if sonuc["kayitlar"]:
+        veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge, hedef_perakendeci, referans_cpa)
+        zarf = {**zarf_olustur_ve_dogrula(kategori="Moda", veriler=veriler), **ek}
+        _zarf_yaz(zarf, cikti_yolu)
+        return zarf
+
+    detay = " | ".join(sonuc["hatalar"]) or "Kaynaklardan ürün dönmedi."
+    if any(e["neden"] == "fiyat_bandi_disi" for e in sonuc["elenen_urun_tipleri"]):
+        hata_turu = "segment_uyumsuzlugu"
+        gerekce = (
+            f"{hedef_perakendeci} için {fiyat_min_tl:.0f}–{fiyat_max_tl:.0f} TL aktüel bandında yerli marka "
+            "giyim–ayakkabı ürünü bulunamadı (bulunan ürünler bant dışı)."
+        )
+    elif ag_hatasi_mi(detay):
+        hata_turu, gerekce = "ag_hatasi", f"Ağ/erişim hatası: {detay}"
+    else:
+        hata_turu, gerekce = "bos_veri", f"Giyim–ayakkabı ürün verisi toplanamadı: {detay}"
+    zarf = {
+        **_red_zarfi_olustur(
+            gerekce=gerekce,
+            sorunlu_alanlar=[{"kayit_id": "GENEL", "alan": "veriler", "hata_turu": hata_turu, "mesaj": detay[:500]}],
+        ),
+        **ek,
+    }
+    _guvenli_yazdir(f"[Ajan 1 Hata] {hata_turu}: {gerekce}", file=sys.stderr)
+    _zarf_yaz(zarf, cikti_yolu)
+    return zarf
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="PrimeBee Ajan 1 — Playwright ile robots.txt uyumlu canlı web veri toplayıcı"
@@ -1160,6 +1379,15 @@ def main() -> None:
         help="robots.txt izin veriyorsa Meta Ad Library aramasını da dahil eder",
     )
     parser.add_argument("--gorunur", action="store_true", help="Tarayıcıyı görünür modda açar")
+    parser.add_argument("--mod", choices=["perakende", "genel"], default="perakende",
+                        help="perakende: yerli perakendeci aktüel giyim–ayakkabı (#118, varsayılan); genel: eski trend modu")
+    parser.add_argument("--hedef-perakendeci", "--hedef_perakendeci", dest="hedef_perakendeci", default="A101",
+                        choices=list(perakende.PERAKENDECILER), help="Hedef yerli perakendeci")
+    parser.add_argument("--fiyat-min", "--aktuel_fiyat_min_tl", dest="fiyat_min", type=float,
+                        default=perakende.VARSAYILAN_FIYAT_MIN_TL, help="Aktüel fiyat bandı alt sınırı (TL)")
+    parser.add_argument("--fiyat-max", "--aktuel_fiyat_max_tl", dest="fiyat_max", type=float,
+                        default=perakende.VARSAYILAN_FIYAT_MAX_TL, help="Aktüel fiyat bandı üst sınırı (TL)")
+    parser.add_argument("--urun-sayisi", dest="urun_sayisi", type=int, default=3, help="Önerilecek ürün tipi sayısı")
     args = parser.parse_args()
 
     sonuc = calistir(
@@ -1175,6 +1403,11 @@ def main() -> None:
         red_gerekce=args.red_gerekce,
         deneme_sayisi=args.deneme,
         zaman_asimi_ms=args.zaman_asimi,
+        mod=args.mod,
+        hedef_perakendeci=args.hedef_perakendeci,
+        fiyat_min_tl=args.fiyat_min,
+        fiyat_max_tl=args.fiyat_max,
+        urun_sayisi=args.urun_sayisi,
     )
     _guvenli_yazdir(
         f"Ajan 1 tamamlandı: durum={sonuc['durum']}, "

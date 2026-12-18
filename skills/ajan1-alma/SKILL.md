@@ -10,11 +10,16 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 
 ## Ne İşe Yarar?
 - Toplama öncesinde hedef alan adının `robots.txt` dosyasını yeniden denemeli olarak kontrol eder (`robots_kontrol_et`).
-- `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=18` yollarını) headless tarayıcıyla açar; önce `.venv` ile kurulan Playwright Chromium, o açılamazsa sistem Chrome/Edge denenir (`_tarayici_baslat`).
+- `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=2` yollarını) headless tarayıcıyla açar; önce `.venv` ile kurulan Playwright Chromium, o açılamazsa sistem Chrome/Edge denenir (`_tarayici_baslat`).
 - Sayfa gecikmesi, zaman aşımı (`--zaman-asimi`) ve boş tablo durumlarına karşı `--deneme` (varsayılan `2`) parametresiyle otomatik yeniden deneme yapar; kaynaklardan biri zaman aşımına uğrasa dahi diğer kaynaktan veri almaya devam eder.
 - Ajan 2 veya Ajan 3'ten gelen red zarfını (`--red-girdi` veya `--red-gerekce`) okuyarak `bayat_veri`, `eksik_alan`, `bilinmeyen_kategori`, `bilinmeyen_bolge` ve `esik_asimi` gerekçelerine göre toplama parametrelerini günceller.
 - İstekler arasında `--bekleme` süresi (varsayılan `2.0 sn`) bırakarak rate-limit kuralına uyar.
 - Her kayıt için kaynak adı (`Google Trends`) ve UTC zaman damgası (`uretim_zamani`) bilgisini yakalar.
+
+## Perakende Modu (#118, varsayılan)
+- Google Trends'te `category=2` (Güzellik ve Moda), `category=16` (Alışveriş) ve genel listeyi okur. Kategori numaraları canlı sayfa etiketiyle doğrulanmıştır; `category=18` Teknoloji'dir, Alışveriş değildir.
+- Trendleri `src/ajan1_perakende.py` → `trendleri_suz` ile süzer: giyim–ayakkabı ürün tipine eşleşmeyenler (`kapsam_disi`), maç/spor gündemi (`spor_gundem`) ve lüks marka içerenler (`luks_marka`, ör. 'hermes çanta fiyatları') elenir.
+- Yerli marka fiyatlarını yalnız robots.txt izinli ve elle doğrulanmış kategori sayfalarından okur: `flo.com.tr` (`/bot`, `/polar`, `/yelek`, `/esofman`, `/sneaker`) ve `koton.com`. lcw.com ve a101.com.tr bot koruması gösterdiği için `erisim_engeli` olarak atlanır (koruma **aşılmaz**); defacto.com.tr ve penti.com robots.txt'i okunamadığı için taranmaz.
 
 ## Güvenlik, robots.txt ve KVKK Kuralları
 1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez. Örneğin `facebook.com/robots.txt` üzerinde `User-agent: *` için `Disallow: /` bulunduğu için Meta Ad Library varsayılan canlı akışta taranmaz (`--meta-etkin` verilse dahi `robots.txt` engeliyle atlanır).
@@ -40,6 +45,9 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
 
 ## Nasıl Çalıştırılır?
+> Perakende modu (varsayılan, #118):
+> `<PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
+> Eski genel trend modu: `--mod genel` ekleyin.
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
 > Red sonrası yeniden toplama:
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`

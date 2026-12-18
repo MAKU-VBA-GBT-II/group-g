@@ -2,35 +2,215 @@
   "durum": "onay",
   "gonderen_ajan": "ajan1",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-12-08T07:56:52Z",
-  "kategori": "Spor",
-  "toplam_kayit": 2,
+  "zaman_damgasi": "2026-12-18T15:48:05Z",
+  "kategori": "Moda",
+  "toplam_kayit": 1,
   "veriler": [
     {
       "reklam_id": "RAD-202612-001",
-      "kaynak": "Google Trends",
-      "uretim_zamani": "2026-12-08T07:56:52Z",
-      "kategori": "Spor",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-18T15:47:31Z",
+      "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
-      "reklam_baslik": "Google Trends TR (Genel): kasımpaşa sk - göztepe puan durumları",
-      "reklam_metni": "Türkiye genelinde son 24 saatte 100 B+ arama hacmi ve %1.000 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: kasımpaşa - göztepe, kasımpaşa, göztepe.",
-      "reklam_formati": "Metin",
-      "trend_kelime": "kasimpasa-sk-goztepe-puan-durumlari",
-      "trend_puani": 85,
-      "tahmini_rakip_cpa_tl": 71.89
+      "reklam_baslik": "Koton Çorap — A101 aktüel ürün adayı",
+      "reklam_metni": "Koton Çorap ürünleri www.koton.com üzerinde 200–580 TL aralığında listeleniyor (örnek: Kadın Mat Görünümlü 40 Den Külotlu Çorap, 199.99 TL). Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 18.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "corap",
+      "trend_puani": 40,
+      "tahmini_rakip_cpa_tl": 74.31,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Koton",
+      "urun_tipi": "Çorap",
+      "aktuel_fiyat_min_tl": 199.99,
+      "aktuel_fiyat_max_tl": 579.99,
+      "aktuel_fiyat_bandi_tl": "200–580 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 18.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Kadın Mat Görünümlü 40 Den Külotlu Çorap",
+          "fiyat_tl": 199.99
+        },
+        {
+          "ad": "Kadın 15 Den Mat Dokulu Kaçmaz Külotlu Çorap",
+          "fiyat_tl": 249.99
+        },
+        {
+          "ad": "Kadın 15 Den Parlak Külotlu Çorap",
+          "fiyat_tl": 249.99
+        }
+      ],
+      "urun_kaynak_url": "https://www.koton.com/kadin-corap/",
+      "bant_ici_urun_sayisi": 17
+    }
+  ],
+  "mod": "perakende",
+  "hedef_perakendeci": "A101",
+  "aktuel_fiyat_min_tl": 150.0,
+  "aktuel_fiyat_max_tl": 750.0,
+  "elenen_trendler": [
+    {
+      "trend": "çanta",
+      "neden": "luks_marka",
+      "detay": "Hedef fiyat bandı dışı lüks marka: hermes"
     },
     {
-      "reklam_id": "RAD-202612-002",
-      "kaynak": "Google Trends",
-      "uretim_zamani": "2026-12-08T07:56:52Z",
-      "kategori": "Spor",
-      "hedef_bolge": "TR-Marmara",
-      "reklam_baslik": "Google Trends TR (Genel): aek",
-      "reklam_metni": "Türkiye genelinde son 24 saatte 50 B+ arama hacmi ve %500 artış oranıyla öne çıkan canlı trend terimi. İlişkili aramalar: aek galatasaray, galatasaray aek.",
-      "reklam_formati": "Metin",
-      "trend_kelime": "aek",
-      "trend_puani": 75,
-      "tahmini_rakip_cpa_tl": 71.89
+      "trend": "17 aralık a101 aktüel",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "apple",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "atalanta bc",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "real ávila - real madrid",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "vali",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "matviy ponomarenko",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "jandarma pertem",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "karakuyu dizisi nerede çekiliyor",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "zuhal topal",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "rüzgâr",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "infaz",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "toki",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "zehra güneş",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "elektrik tüketimi",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "güneşli günler",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "melis civelek",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "marco asensio",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "doğukan güngör",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    }
+  ],
+  "elenen_urun_tipleri": [
+    {
+      "urun_tipi": "Kışlık Bot",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.flo.com.tr/bot",
+        "toplam": 24,
+        "yerli": 13,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 1799.99
+      }
+    },
+    {
+      "urun_tipi": "Polar Üst",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.flo.com.tr/polar",
+        "toplam": 12,
+        "yerli": 11,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 899.99
+      }
+    },
+    {
+      "urun_tipi": "Pijama Takımı",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.koton.com/kadin-pijama-takim/",
+        "toplam": 24,
+        "yerli": 24,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 799.99
+      }
+    },
+    {
+      "urun_tipi": "Kazak / Süveter",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.koton.com/erkek-kazak-suveter/",
+        "toplam": 15,
+        "yerli": 15,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 999.99
+      }
+    },
+    {
+      "urun_tipi": "Şişme Yelek",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.koton.com/kadin-yelek/",
+        "toplam": 19,
+        "yerli": 19,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 999.99
+      }
+    },
+    {
+      "urun_tipi": "Eşofman Takımı",
+      "neden": "fiyat_bandi_disi",
+      "ozet": {
+        "url": "https://www.flo.com.tr/esofman",
+        "toplam": 2,
+        "yerli": 2,
+        "bant_ici": 0,
+        "en_dusuk_fiyat": 769.99
+      }
     }
   ]
 }

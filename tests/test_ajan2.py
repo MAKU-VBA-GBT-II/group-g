@@ -30,7 +30,8 @@ class Ajan2Testleri(unittest.TestCase):
         self.assertEqual(cikti["durum"], "onay")
         self.assertEqual(cikti["gonderen_ajan"], "ajan2")
         self.assertEqual(cikti["hedef_ajan"], "ajan3")
-        self.assertIn("Google Trends", cikti["kaynak"])
+        # #118: canlı trend eşleşmesi yoksa Ajan 1 kaynağı "Marka Sitesi" olur
+        self.assertTrue(any(k in cikti["kaynak"] for k in ("Google Trends", "Marka Sitesi", "Meta Ad Library")))
         self.assertEqual(cikti["uretim_zamani"], dogrulama.zaman_yaz(simdi))
         self.assertEqual(len(cikti["onerilen_kampanyalar"]), 3)
 
