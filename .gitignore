@@ -19,4 +19,5 @@ debug.log
 venv/
 .env
 .env.*
+config.json
 node_modules/

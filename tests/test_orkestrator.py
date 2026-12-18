@@ -4,12 +4,14 @@ Depo kökünden çalıştırma:
     python -m unittest tests/test_orkestrator.py -v
 """
 
+import http.client
 import json
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -26,9 +28,14 @@ from orkestrator import (  # noqa: E402
 )
 
 
+def _ayar_yolu() -> Path:
+    aday = KOK / "config.json"
+    return aday if aday.exists() else (KOK / "config.example.json")
+
+
 class TestZincirOrkestrator(unittest.TestCase):
     def setUp(self) -> None:
-        self.config_path = KOK / "config.json"
+        self.config_path = _ayar_yolu()
 
     def test_basarili_uctan_uca_uc_ajan_zinciri(self) -> None:
         with tempfile.TemporaryDirectory() as gecici_dizin:
@@ -338,7 +345,7 @@ class TestArayuzSunucusu(unittest.TestCase):
     def test_web_arayuzu_dort_bilesen_ve_canli_izin_onayi(self) -> None:
         with tempfile.TemporaryDirectory() as gecici_dizin:
             sunucu = sunucu_olustur(
-                config_path=KOK / "config.json",
+                config_path=_ayar_yolu(),
                 host="127.0.0.1",
                 port=0,
                 runs_dizini=Path(gecici_dizin),
@@ -348,14 +355,20 @@ class TestArayuzSunucusu(unittest.TestCase):
             t.start()
             base = f"http://127.0.0.1:{port}"
             try:
-                # 1. Ana sayfa ve 4 bileşen başlıkları
+                # 1. Ana sayfa, 4 bileşen, yeni perakendeci/fiyat bandı ve CSRF belirteci
                 with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
                     html = resp.read().decode("utf-8")
+                    csrf_token = resp.headers.get("X-CSRF-Token", "")
                     self.assertEqual(resp.status, 200)
+                    self.assertTrue(csrf_token)
+                    self.assertIn(csrf_token, html)
                     self.assertIn("İş Girişi ve Zed ACP Araç Seçimi", html)
                     self.assertIn("Canlı İlerleme", html)
                     self.assertIn("İzin Onay İsteği", html)
                     self.assertIn("Sonuç ve Birleşik Oturum Kaydı", html)
+                    self.assertIn("Hedef Perakendeci", html)
+                    self.assertIn("Aktüel Fiyat", html)
+                    self.assertIn("Durdur", html)
 
                 # 2. Config uç noktası
                 with urllib.request.urlopen(f"{base}/api/config", timeout=5) as resp:
@@ -368,6 +381,9 @@ class TestArayuzSunucusu(unittest.TestCase):
                     f"{base}/api/run",
                     data=json.dumps({
                         "arac_adi": "mock",
+                        "hedef_perakendeci": "A101",
+                        "aktuel_fiyat_min_tl": 150,
+                        "aktuel_fiyat_max_tl": 750,
                         "kategori": "Moda",
                         "hedef_bolge": "TR-Marmara",
                         "toplam_butce": 6000,
@@ -375,7 +391,7 @@ class TestArayuzSunucusu(unittest.TestCase):
                         "kampanya_sayisi": 2,
                         "otomatik_onay": False,
                     }).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
+                    headers={"Content-Type": "application/json", "X-CSRF-Token": csrf_token},
                     method="POST",
                 )
                 with urllib.request.urlopen(req, timeout=5) as resp:
@@ -391,7 +407,7 @@ class TestArayuzSunucusu(unittest.TestCase):
                         izin_req = urllib.request.Request(
                             f"{base}/api/permission",
                             data=json.dumps({"izin_id": bekleyen["izin_id"], "karar": "allow"}).encode("utf-8"),
-                            headers={"Content-Type": "application/json"},
+                            headers={"Content-Type": "application/json", "X-CSRF-Token": csrf_token},
                             method="POST",
                         )
                         with urllib.request.urlopen(izin_req, timeout=5) as iresp:
@@ -408,6 +424,132 @@ class TestArayuzSunucusu(unittest.TestCase):
                 with urllib.request.urlopen(f"{base}/api/runs", timeout=5) as resp:
                     gecmis = json.loads(resp.read().decode("utf-8"))
                     self.assertTrue(any(x["oturum_id"] == oid for x in gecmis))
+            finally:
+                sunucu.shutdown()
+                sunucu.server_close()
+
+    def test_arayuz_guvenlik_csrf_host_ve_path_traversal_korumasi(self) -> None:
+        """Issue #120: Eksik CSRF, yabancı Host/Origin ve path traversal istekleri reddedilmelidir."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            sunucu = sunucu_olustur(
+                config_path=_ayar_yolu(),
+                host="127.0.0.1",
+                port=0,
+                runs_dizini=Path(gecici_dizin),
+            )
+            port = sunucu.server_address[1]
+            t = threading.Thread(target=sunucu.serve_forever, daemon=True)
+            t.start()
+            base = f"http://127.0.0.1:{port}"
+            try:
+                with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
+                    csrf_token = resp.headers.get("X-CSRF-Token", "")
+
+                # 1. CSRF olmadan POST /api/run, /api/permission, /api/config -> 403
+                for uc, veri in (
+                    ("/api/run", {"arac_adi": "mock"}),
+                    ("/api/permission", {"izin_id": "x", "karar": "allow"}),
+                    ("/api/config", {"aktif_arac": "mock"}),
+                ):
+                    req = urllib.request.Request(
+                        f"{base}{uc}",
+                        data=json.dumps(veri).encode("utf-8"),
+                        headers={"Content-Type": "application/json"},
+                        method="POST",
+                    )
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        urllib.request.urlopen(req, timeout=5)
+                    self.assertEqual(ctx.exception.code, 403, f"{uc} CSRF olmadan reddedilmeli")
+
+                # 2. Yabancı Origin başlığı -> 403
+                bad_origin = urllib.request.Request(
+                    f"{base}/api/run",
+                    data=json.dumps({"arac_adi": "mock"}).encode("utf-8"),
+                    headers={
+                        "Content-Type": "application/json",
+                        "X-CSRF-Token": csrf_token,
+                        "Origin": "https://evil.example.com",
+                    },
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_origin, timeout=5)
+                self.assertEqual(ctx.exception.code, 403)
+
+                # 3. Yabancı Host başlığı -> 403
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                conn.putrequest("GET", "/api/config", skip_host=True)
+                conn.putheader("Host", "evil.example.com")
+                conn.endheaders()
+                host_resp = conn.getresponse()
+                self.assertEqual(host_resp.status, 403)
+                conn.close()
+
+                # 4. Path traversal -> 400 (HTTP) ve None (yönetici)
+                self.assertIsNone(sunucu.yonetici.kosu_durumu("../config.example.json"))
+                self.assertIsNone(sunucu.yonetici.kosu_durumu("..\\config.example.json"))
+                for kotu_yol in ("/api/runs/..%2F..%2Fconfig.example.json", "/api/runs/..%5Cconfig.example.json"):
+                    with self.assertRaises(urllib.error.HTTPError) as ctx:
+                        urllib.request.urlopen(f"{base}{kotu_yol}", timeout=5)
+                    self.assertEqual(ctx.exception.code, 400)
+            finally:
+                sunucu.shutdown()
+                sunucu.server_close()
+
+    def test_arayuz_kosu_iptal_butonu_calisan_kosuyu_durdurur(self) -> None:
+        """Issue #120: POST /api/runs/<oid>/cancel çalışan koşuyu güvenle durdurmalıdır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            sunucu = sunucu_olustur(
+                config_path=_ayar_yolu(),
+                host="127.0.0.1",
+                port=0,
+                runs_dizini=Path(gecici_dizin),
+            )
+            port = sunucu.server_address[1]
+            t = threading.Thread(target=sunucu.serve_forever, daemon=True)
+            t.start()
+            base = f"http://127.0.0.1:{port}"
+            try:
+                with urllib.request.urlopen(f"{base}/", timeout=5) as resp:
+                    csrf_token = resp.headers.get("X-CSRF-Token", "")
+
+                # İzin beklerken koşuyu iptal et
+                req = urllib.request.Request(
+                    f"{base}/api/run",
+                    data=json.dumps({"arac_adi": "mock", "otomatik_onay": False}).encode("utf-8"),
+                    headers={"Content-Type": "application/json", "X-CSRF-Token": csrf_token},
+                    method="POST",
+                )
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    oid = json.loads(resp.read().decode("utf-8"))["oturum_id"]
+
+                # İlk izin isteğinin oluşmasını bekle
+                for _ in range(100):
+                    with urllib.request.urlopen(f"{base}/api/runs/{oid}", timeout=5) as resp:
+                        durum = json.loads(resp.read().decode("utf-8"))
+                    if durum.get("bekleyen_izinler") or durum["durum"] != "calisiyor":
+                        break
+                    time.sleep(0.05)
+
+                cancel_req = urllib.request.Request(
+                    f"{base}/api/runs/{oid}/cancel",
+                    data=b"{}",
+                    headers={"Content-Type": "application/json", "X-CSRF-Token": csrf_token},
+                    method="POST",
+                )
+                with urllib.request.urlopen(cancel_req, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+
+                son_durum = None
+                for _ in range(150):
+                    with urllib.request.urlopen(f"{base}/api/runs/{oid}", timeout=5) as resp:
+                        son_durum = json.loads(resp.read().decode("utf-8"))
+                    if son_durum["durum"] != "calisiyor":
+                        break
+                    time.sleep(0.05)
+
+                self.assertIsNotNone(son_durum)
+                self.assertIn(son_durum["durum"], ("iptal_edildi", "izin_reddedildi"))
             finally:
                 sunucu.shutdown()
                 sunucu.server_close()
