@@ -69,5 +69,6 @@
   "log_dizini": "logs",
   "oturum_log_dosyasi": "logs/session.jsonl",
   "runs_dizini": "runs",
-  "max_red_turu": 2
+  "max_red_turu": 2,
+  "yanit_zaman_asimi_sn": 300
 }

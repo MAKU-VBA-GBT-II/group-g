@@ -54,3 +54,41 @@ Simülasyon betiği (`src/simulasyon.py`), Duyuru 10 gereksinimleri uyarınca d�
 | `--hedef_cpa_max` | `float` | Sınırsız | Örn: `--hedef_cpa_max 90.00` | Ajan 3 için kabul edilebilir üst CPA eşiği (TL). |
 | `--baslangic_tarihi` | `str` | `2025-10-06` | `YYYY-MM-DD` (Pazartesi) | Simülasyon başlangıç haftası tarihi. |
 | `--cikti` | `Path` | `data/kampanya-simulasyon-g3.csv` | `.csv` dosya yolu | Çıktı dosyasının kaydedileceği konum. |
+
+---
+
+## 4. Google Trends Veri Kaynağı ve Yorumlama Sınırları (#119)
+
+Ajan 1 (`src/ajan1_toplayici.py`), birincil canlı web kaynağı olarak `https://trends.google.com/trending?geo=TR` (ve kategori filtreli sürümlerini) kullanır. Bir veri bilimi projesinde bu kaynaktan gelen ham verinin **neyi ölçtüğü ve neyi ölçmediği** net biçimde bilinmelidir.
+
+### 4.1. Google Trends Nedir ve Neyi Ölçer?
+
+- **Göreli ilgi ve ani artış (trending) sinyalidir:** Google Trends; kesin satış adedi, ciro, stok talebi veya tam arama sayacı **değildir**. Belirli bir coğrafya (`geo=TR`) ve yakın zaman penceresi içinde hangi konuların **normal düzeyine göre ani biçimde daha sık arandığını** gösterir.
+- **Örnekleme ve normalizasyon içerir:** Google, tüm aramaların anonimleştirilmiş bir örneklemi üzerinden normalize edilmiş göreli ilgi puanları üretir; dolayısıyla farklı günlerde veya farklı kategorilerde görülen değerler doğrudan "X bin ürün satıldı" şeklinde yorumlanamaz.
+
+### 4.2. Çekilen Alanların Gerçek Anlamı
+
+| Sayfa / Çıktı Alanı | Örnek Değer | Gerçek Anlamı |
+|---|---|---|
+| `arama_hacmi` | `500+`, `50 B+`, `100 B+` | Kesin arama adedi değil, Google Trends'in kaba **alt sınır eşiğidir** (`50 B+` = seçilen pencerede en az 50 bin civarı arama). Aradaki gerçek sayı 51 bin de olabilir, 95 bin de. |
+| `artis_orani` | `%100+`, `%1.000` | İlgili terimin önceki referans dönemine kıyasla arama sıklığındaki **göreli sıçrama** oranıdır. Küçük tabanlı bir terim (ör. 100 → 1.100 arama) `%1.000` artış gösterebilir; bu yüzden tek başına yüksek talep kanıtı değildir. |
+| `category=18` (Alışveriş) vs. `category=17` (Spor) / Genel | `Alisveris` / `Spor` | `category=18` alışveriş/ürün bağlamına daha yakın aramaları süzer; genel akış veya `category=17` ise maç skoru, transfer, gündem ve haber başlıklarını içerir. |
+| `iliskili_aramalar` | `["kışlık bot", "indirim"]` | Trend satırıyla birlikte en sık aranan bağlam ifadeleridir; terimin **ticari ürün arayışı mı yoksa haber/gündem gürültüsü mü** olduğunu ayırt etmede kullanılır. |
+
+### 4.3. Trend Olmak ≠ Ticari Satın Alma Talebi (Yorumlama Sınırları)
+
+Bir anahtar kelimenin Google Trends'te yükselmesi **her zaman satın alma niyeti** anlamına gelmez:
+
+- **Haber, kriz ve gündem gürültüsü:** Bir marka veya ürün adı; zam haberi, boykot, geri çağırma, magazin olayı veya lüks bir moda eviyle ilgili viral bir haber yüzünden trend olabilir (ör. indirim marketi **A101** hedef kitlesi için lüks moda evi **Hermès** önerilmesi gerçekçi bir perakende kararı değildir).
+- **Kategori dışı düşüş (silent fallback) riski:** Alışveriş/Moda sekmesinde o an yeterli eşleşme bulunamadığında genel/spor trendlerine düşmek, Moda kampanyası isteyen bir kullanıcıya *futbol maçı* (`Kocaelispor Gençlerbirliği` vb.) temalı anlamsız reklam metni üretilmesine yol açar. Bu nedenle alakasız trendler ve hedef fiyat bandı dışındaki lüks markalar açık kapsam/segment filtresiyle elenmelidir.
+- **Mevsimsellik ve kısa ömür:** Trending Now (ani yükseliş) listesi saatlik/günlük dalgalanır; aktüel ürün planlaması gibi tedarik gerektiren kararlarda tek başına değil, ürün tipi + perakendeci fiyat bandı + geçmiş kampanya performansıyla birlikte yorumlanmalıdır.
+
+### 4.4. `hacim_puana_cevir()` (`trend_puani`) ile Google Trends 0–100 İndeksi Arasındaki Fark
+
+Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştırılmamalıdır:
+
+| Özellik | Google Trends'in Kendi 0–100 İndeksi | PrimeBee `hacim_puana_cevir()` (`trend_puani`) |
+|---|---|---|
+| **Kaynak** | Google Trends zaman serisi grafiği ("Zaman içindeki ilgi") | `src/ajan1_toplayici.py` içinde kaba `arama_hacmi` metninden **bizim türettiğimiz** sıralama puanı |
+| **Hesaplama mantığı** | Seçilen dönem ve bölgedeki en yüksek arama payı `100` kabul edilir; diğer noktalar buna oranlanır. | Kaba hacim basamağına sabit taban puan atanır (`<500`: 50, `500+`: 58, `5 B+`: 64, `10 B+`: 72, `50 B+`: 80, `100 B+`: 88, `500 B+`: 95) ve liste sırasına göre `min(sira_indeksi, 5)` düşülür. |
+| **Yorum** | Zaman içinde göreli zirve karşılaştırması | Ajan 1 → Ajan 2 sözleşmesinde (`0–100` tam sayı) kaba hacim eşiklerini sayısal olarak karşılaştırmaya yarayan **türetilmiş öncelik skoru** |

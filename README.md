@@ -42,7 +42,9 @@ python3 baslat.py       # macOS / Linux
 | `--yeniden-kur` | Kurulum güncel olsa bile `.venv` bağımlılıklarını yeniden kurar |
 | `--port 8765` / `--tarayici-acma` | Arayüz portu / tarayıcıyı otomatik açmama |
 
-Arayüzde: (1) iş tanımı + ACP aracı seçimi, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç ve birleşik oturum kaydı.
+Arayüzde: (1) iş tanımı + hedef perakendeci / aktüel fiyat bandı + ACP aracı seçimi ve durdurma kontrolü, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç tablosu ve birleşik oturum kaydı.
+
+![PrimeBee Web GUI — 4 Bileşenli Orkestrasyon Paneli](visuals/web-arayuz.png)
 
 Komut satırından aynı zincir: `.venv` içindeki Python ile `src/orkestrator.py --arac claude` (yerel test için `--arac mock --otomatik-onay`).
 
