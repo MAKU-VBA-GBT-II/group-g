@@ -5,7 +5,7 @@ from pathlib import Path
 
 ONDALIK_ALANLAR = {
     "benzerlik_skoru", "planlanan_harcama_tl", "simule_cpa_tl",
-    "hedef_cpa_max", "mevcut_deger", "beklenen_ust_sinir",
+    "hedef_cpa_max", "mevcut_deger", "beklenen_ust_sinir", "yeniden_hesaplanan",
 }
 
 
