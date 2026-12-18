@@ -30,6 +30,10 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 - Dosya UTF-8, `ensure_ascii=False`, `indent=2` ile yazılır.
 - `toplam_kayit` değeri `len(veriler)` ile birebir eşleşmelidir.
 
+## Perakende Modu Teslim (#118)
+- Zarf, `docs/mesaj-bicimi.md` §2.1 zorunlu alanlarına ek olarak §2.3'teki alanları taşır (`hedef_perakendeci`, `aktuel_fiyat_min_tl/max_tl`, `elenen_trendler`, `elenen_urun_tipleri`).
+- Bant içinde yerli marka ürünü yoksa `segment_uyumsuzlugu` gerekçeli red zarfı yazılır.
+
 ## Reddetme Durumları
 1. **Boş Veri Listesi:** `veriler` boşsa `durum: "red"`, `hata_turu: "bos_veri"` döner.
 2. **Eksik Zorunlu Alan:** 11 zorunlu alandan biri `None` veya boş metinse `hata_turu: "eksik_alan"` ile reddedilir.
@@ -47,6 +51,9 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 - Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
 
 ## Nasıl Çalıştırılır?
+> Perakende modu (varsayılan, #118):
+> `<PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
+> Eski genel trend modu: `--mod genel` ekleyin.
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Çekirdek orkestratörü uyumlu göreceli çıktı yoluyla:
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti runs/ornek/tur1-ajan1-cikti.json`
