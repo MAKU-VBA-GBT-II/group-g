@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ajan3_bagimsiz as bagimsiz
 import ajan3_dogrula as alma
 import ajan3_isle as isleme
 import ajan3_teslim as teslim
@@ -30,11 +31,31 @@ def main():
     parser.add_argument("--cikti", type=Path, default=KOK / "data" / "ajan3-onay.json")
     parser.add_argument("--red-cikti", "--red_cikti", dest="red_cikti", type=Path, default=KOK / "data" / "ajan3-red.json")
     parser.add_argument("--simdi", default=None, help="Test için sabit UTC zaman (YYYY-MM-DDTHH:MM:SSZ)")
+    parser.add_argument("--ajan1", type=Path, default=None,
+                        help="Ajan 1 çıktısı: benzerlik, kategori/bölge ve marka-ürün eşleşmesi ham veriden yeniden hesaplanır")
+    parser.add_argument("--sirket", type=Path, default=None,
+                        help="Şirket CSV'si (ör. data/kampanya-simulasyon-g3.csv): beklenen_donusum kanal geçmişinden yeniden hesaplanır")
     args = parser.parse_args()
 
     args.girdi = args.girdi if args.girdi.is_absolute() else KOK / args.girdi
     args.cikti = args.cikti if args.cikti.is_absolute() else KOK / args.cikti
     args.red_cikti = args.red_cikti if args.red_cikti.is_absolute() else KOK / args.red_cikti
+
+    ajan1 = sirket = None
+    if args.ajan1 is not None:
+        yol = args.ajan1 if args.ajan1.is_absolute() else KOK / args.ajan1
+        try:
+            ajan1 = json.loads(yol.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError) as hata:
+            sys.exit(f"HATA: Ajan 1 çıktısı okunamadı ({yol}): {hata}")
+        if not isinstance(ajan1, dict) or not isinstance(ajan1.get("veriler"), list):
+            sys.exit(f"HATA: Ajan 1 çıktısı 'veriler' listesi içeren bir zarf olmalı: {yol}")
+    if args.sirket is not None:
+        yol = args.sirket if args.sirket.is_absolute() else KOK / args.sirket
+        try:
+            sirket = bagimsiz.sirket_csv_oku(yol)
+        except (OSError, ValueError, KeyError) as hata:
+            sys.exit(f"HATA: Şirket CSV'si okunamadı ({yol}): {hata}")
 
     if not args.girdi.exists():
         sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")
@@ -57,7 +78,7 @@ def main():
         guvenli_yazdir(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
         return
 
-    sonuc = isleme.denetle(mesaj, simdi)
+    sonuc = isleme.denetle(mesaj, simdi, ajan1=ajan1, sirket=sirket)
     hedef = args.red_cikti if sonuc["durum"] == "red" else args.cikti
     hedef.parent.mkdir(parents=True, exist_ok=True)
     teslim.json_yaz(sonuc, hedef)
