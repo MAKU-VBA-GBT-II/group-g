@@ -50,7 +50,7 @@ Komut satırından aynı zincir: `.venv` içindeki Python ile `src/orkestrator.p
 
 ### Ayar dosyası (`config.example.json`)
 
-Anahtarsızdır; `config.json` yoksa `baslat.py` onu bu dosyadan oluşturur. Üç demo aracı resmî Zed ACP komutlarıyla hazır tanımlıdır, kod/JSON düzenlemeden arayüzden seçilir:
+Anahtarsızdır; `config.json` `.gitignore` ile takip dışı bırakılır ve ilk çalıştırmada `baslat.py` onu bu şablondan otomatik oluşturur (`src/orkestrator.py` doğrudan çalıştırılacaksa önce `config.example.json` dosyası `config.json` olarak kopyalanır: Windows `copy config.example.json config.json`, macOS/Linux `cp config.example.json config.json`). Üç demo aracı resmî Zed ACP komutlarıyla hazır tanımlıdır, kod/JSON düzenlemeden arayüzden seçilir:
 
 | Anahtar | Araç | Komut |
 |---|---|---|
