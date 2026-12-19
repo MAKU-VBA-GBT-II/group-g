@@ -197,7 +197,11 @@ def red_kanallarini_cikar(
     red_zarfi: Dict[str, Any],
     son_ajan2_zarfi: Optional[Dict[str, Any]],
 ) -> List[str]:
-    """Ajan 3 red zarfındaki kampanya kodlarından eşiği aşan kanalları çıkarır."""
+    """Ajan 3 red zarfındaki yalnızca CPA eşik aşımı (esik_asimi) kampanya kanallarını çıkarır.
+
+    Segment uyumu (segment_uyumsuzlugu), ham veri tutarlılığı (ham_veri_uyumsuzlugu) veya eksik
+    alan (eksik_alan) redleri kanal kaynaklı olmadığı için pazarlama kanallarını hariç tutmaz.
+    """
     if not son_ajan2_zarfi:
         return []
     kampanyalar = son_ajan2_zarfi.get("onerilen_kampanyalar", [])
@@ -209,6 +213,11 @@ def red_kanallarini_cikar(
     kanallar: List[str] = []
     for sorun in red_zarfi.get("sorunlu_alanlar", []):
         if not isinstance(sorun, dict):
+            continue
+        hata_turu = sorun.get("hata_turu")
+        alan = sorun.get("alan")
+        cpa_esik_hatasi = (hata_turu == "esik_asimi") or (not hata_turu and alan == "simule_cpa_tl")
+        if not cpa_esik_hatasi:
             continue
         kod = sorun.get("kampanya_kodu") or sorun.get("kayit_id")
         kanal = kod_kanal.get(kod)
@@ -321,6 +330,21 @@ class ZincirOrkestrator:
             "--cikti",
             cikti_yol,
         ]
+        if istek.kategori == "Moda":
+            komut_parcalari.extend([
+                "--mod",
+                "perakende",
+                "--hedef-perakendeci",
+                istek.hedef_perakendeci,
+                "--fiyat-min",
+                f"{istek.aktuel_fiyat_min_tl:g}",
+                "--fiyat-max",
+                f"{istek.aktuel_fiyat_max_tl:g}",
+                "--urun-sayisi",
+                str(max(1, istek.kampanya_sayisi)),
+            ])
+        else:
+            komut_parcalari.extend(["--mod", "genel"])
         if istek.sorgu:
             komut_parcalari.extend(["--sorgu", istek.sorgu])
         komut = _komut_bicimle(komut_parcalari)
@@ -1068,6 +1092,9 @@ def main() -> int:
     parser.add_argument("--gorev", type=str, default=GorevIstegi.gorev_metni, help="Kullanıcı iş tanımı")
     parser.add_argument("--kategori", type=str, default="Moda", help="Hedef sektör/kategori")
     parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
+    parser.add_argument("--hedef-perakendeci", type=str, default="A101", help="Hedef yerli perakendeci (A101/BİM/Şok/Migros)")
+    parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
+    parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
     parser.add_argument("--toplam-butce", type=float, default=10000.0, help="Toplam kampanya bütçesi (TL)")
     parser.add_argument("--hedef-cpa-max", type=float, default=80.0, help="Hedef tavan CPA eşiği (TL)")
     parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
@@ -1086,6 +1113,9 @@ def main() -> int:
         gorev_metni=args.gorev,
         kategori=args.kategori,
         hedef_bolge=args.hedef_bolge,
+        hedef_perakendeci=args.hedef_perakendeci,
+        aktuel_fiyat_min_tl=args.fiyat_min,
+        aktuel_fiyat_max_tl=args.fiyat_max,
         toplam_butce=args.toplam_butce,
         hedef_cpa_max=args.hedef_cpa_max,
         kampanya_sayisi=args.kampanya_sayisi,

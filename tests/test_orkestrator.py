@@ -191,6 +191,59 @@ class TestZincirOrkestrator(unittest.TestCase):
         }
         self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
 
+    def test_red_kanallarini_cikar_yalnizca_cpa_esik_asiminda_kanal_eler(self) -> None:
+        """PR #125 / #118: segment veya ham-veri reddi kanal hatası değildir; kanalı hariç tutmamalıdır."""
+        red = {
+            "sorunlu_alanlar": [
+                {"kampanya_kodu": "CMP-OPT-01", "alan": "uretilmis_baslik", "hata_turu": "segment_uyumsuzlugu"},
+                {"kampanya_kodu": "CMP-OPT-02", "alan": "benzerlik_skoru", "hata_turu": "ham_veri_uyumsuzlugu"},
+                {"kampanya_kodu": "CMP-OPT-02", "alan": "yerli_marka", "hata_turu": "eksik_alan"},
+                {"kampanya_kodu": "CMP-OPT-03", "alan": "simule_cpa_tl", "hata_turu": "esik_asimi"},
+            ]
+        }
+        ajan2 = {
+            "onerilen_kampanyalar": [
+                {"kampanya_kodu": "CMP-OPT-01", "kanal": "E-posta"},
+                {"kampanya_kodu": "CMP-OPT-02", "kanal": "SEO"},
+                {"kampanya_kodu": "CMP-OPT-03", "kanal": "Google Ads"},
+            ]
+        }
+        self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
+
+    def test_ajan1_promptu_perakende_ve_genel_bayraklarini_esler(self) -> None:
+        """PR #124 entegrasyonu: Moda için perakende bayrakları, diğer kategoriler için --mod genel eklenir."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                runs_dizini=Path(gecici_dizin),
+            )
+            moda_prompt = ork._ajan1_prompt_hazirla(
+                GorevIstegi(
+                    kategori="Moda",
+                    hedef_perakendeci="Migros",
+                    aktuel_fiyat_min_tl=150.0,
+                    aktuel_fiyat_max_tl=1500.0,
+                    kampanya_sayisi=3,
+                ),
+                "runs/test/tur1-ajan1-cikti.json",
+                None,
+            )
+            self.assertIn("--mod perakende", moda_prompt)
+            self.assertIn("--hedef-perakendeci Migros", moda_prompt)
+            self.assertIn("--fiyat-min 150", moda_prompt)
+            self.assertIn("--fiyat-max 1500", moda_prompt)
+            self.assertIn("--urun-sayisi 3", moda_prompt)
+
+            genel_prompt = ork._ajan1_prompt_hazirla(
+                GorevIstegi(kategori="Elektronik"),
+                "runs/test/tur1-ajan1-cikti.json",
+                None,
+            )
+            self.assertIn("--mod genel", genel_prompt)
+            self.assertNotIn("--hedef-perakendeci", genel_prompt)
+
     def test_zarf_dogrula_bozuk_yon_kimlik_ve_zaman_reddeder(self) -> None:
         """PR #89 incelemesi: gonderen_ajan, hedef_ajan ve zaman_damgasi sözleşmeye aykırıysa reddedilmeli."""
         bozuk_red = {
