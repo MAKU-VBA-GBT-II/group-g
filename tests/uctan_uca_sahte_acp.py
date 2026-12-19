@@ -56,7 +56,10 @@ SENARYOLAR = [
 
 def senaryo_calistir(senaryo: dict, gecici: Path) -> list:
     hatalar = []
-    config = json.loads((KOK / "config.json").read_text(encoding="utf-8"))
+    ayar_dosyasi = KOK / "config.json"
+    if not ayar_dosyasi.exists():
+        ayar_dosyasi = KOK / "config.example.json"
+    config = json.loads(ayar_dosyasi.read_text(encoding="utf-8"))
     runs = gecici / senaryo["ad"]
     config["runs_dizini"] = str(runs)
     config["log_dizini"] = str(gecici / "logs")

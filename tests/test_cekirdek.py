@@ -5,8 +5,11 @@ Depo kökünden çalıştırma:
 """
 
 import json
+import os
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -14,13 +17,24 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "src"))
 
-from cekirdek import ACP_PROTOCOL_VERSION, CekirdekACP, _secenek_sec  # noqa: E402
+from cekirdek import (  # noqa: E402
+    ACP_PROTOCOL_VERSION,
+    CekirdekACP,
+    IptalEdildiHatasi,
+    TEMIZLENECEK_API_ANAHTARLARI,
+    _secenek_sec,
+)
+
+
+def _ayar_yolu() -> Path:
+    aday = KOK / "config.json"
+    return aday if aday.exists() else (KOK / "config.example.json")
 
 
 class TestCekirdekACP(unittest.TestCase):
     def setUp(self) -> None:
-        self.config_path = KOK / "config.json"
-        self.assertTrue(self.config_path.exists(), "config.json dosyası mevcut olmalıdır.")
+        self.config_path = _ayar_yolu()
+        self.assertTrue(self.config_path.exists(), "config.example.json dosyası mevcut olmalıdır.")
 
     def test_config_yukleme_ve_alanlar(self) -> None:
         cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
@@ -258,6 +272,96 @@ class TestCekirdekACP(unittest.TestCase):
         if len(kok_posix) >= 3 and kok_posix[1:3] == ":/" and kok_posix[0].isalpha():
             msys_kok = f"/{kok_posix[0].lower()}{kok_posix[2:]}"
             self.assertEqual(yollari_anonimize_et(f"cd {msys_kok} && pwd", KOK), "cd <REPO> && pwd")
+
+    def test_alt_surec_ortami_api_anahtarlarini_temizler(self) -> None:
+        """Issue #120: Sağlayıcı API anahtarları ACP alt sürecine sızdırılmamalıdır."""
+        sahte_env = {
+            "OPENAI_API_KEY": "sk-test-openai",
+            "CODEX_API_KEY": "sk-test-codex",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "ANTHROPIC_AUTH_TOKEN": "tok-ant-test",
+            "MISTRAL_API_KEY": "mistral-test",
+            "GEMINI_API_KEY": "AIzaSyTestKey",
+            "GOOGLE_API_KEY": "AIzaSyGoogleKey",
+            "PRIMEBEE_NORMAL_VAR": "korunmali",
+        }
+        with mock.patch.dict(os.environ, sahte_env, clear=False):
+            cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
+            ortam = cekirdek.alt_surec_ortami()
+            for anahtar in (
+                "OPENAI_API_KEY",
+                "CODEX_API_KEY",
+                "ANTHROPIC_API_KEY",
+                "ANTHROPIC_AUTH_TOKEN",
+                "MISTRAL_API_KEY",
+                "GEMINI_API_KEY",
+                "GOOGLE_API_KEY",
+            ):
+                self.assertIn(anahtar, TEMIZLENECEK_API_ANAHTARLARI)
+                self.assertNotIn(anahtar, ortam, f"{anahtar} alt süreç ortamından temizlenmeliydi")
+            self.assertEqual(ortam.get("PRIMEBEE_NORMAL_VAR"), "korunmali")
+
+    def test_yanit_bekle_zaman_asimi_alt_sureci_sonlandirir(self) -> None:
+        """Issue #120: Yanıt vermeyen ACP alt süreci zaman aşımında temizce sonlandırılmalıdır."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "timeout-session.jsonl"
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=log_yolu,
+                yanit_zaman_asimi_sn=0.35,
+            )
+            proc = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(30)"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            )
+            cekirdek.proc = proc
+            try:
+                with self.assertRaises(TimeoutError):
+                    cekirdek._yanit_bekle(1)
+                self.assertIsNotNone(proc.poll(), "Zaman aşımı sonrası alt süreç sonlandırılmış olmalı")
+                log_metni = log_yolu.read_text(encoding="utf-8")
+                self.assertIn("rpc_timeout", log_metni)
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=3)
+
+    def test_iptal_olayi_alt_sureci_durdurur(self) -> None:
+        """Issue #120: iptal_event tetiklendiğinde okuma döngüsü alt süreci sonlandırıp IptalEdildiHatasi döner."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            log_yolu = Path(gecici_dizin) / "cancel-session.jsonl"
+            iptal = threading.Event()
+            cekirdek = CekirdekACP(
+                config_path=self.config_path,
+                arac_adi="mock",
+                log_dosyasi=log_yolu,
+                yanit_zaman_asimi_sn=10.0,
+                iptal_event=iptal,
+            )
+            proc = subprocess.Popen(
+                [sys.executable, "-c", "import time; time.sleep(30)"],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+            )
+            cekirdek.proc = proc
+            threading.Timer(0.2, iptal.set).start()
+            try:
+                with self.assertRaises(IptalEdildiHatasi):
+                    cekirdek._yanit_bekle(1)
+                self.assertIsNotNone(proc.poll(), "İptal sonrası alt süreç sonlandırılmış olmalı")
+                self.assertIn("process_cancelled", log_yolu.read_text(encoding="utf-8"))
+            finally:
+                if proc.poll() is None:
+                    proc.kill()
+                    proc.wait(timeout=3)
 
 
 if __name__ == "__main__":

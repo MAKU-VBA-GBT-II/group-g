@@ -18,16 +18,42 @@ Bu modül, Duyuru 10 ve 11 standartlarına ve resmi Zed ACP spesifikasyonuna
 import argparse
 import json
 import os
+import queue
 import re
 import shutil
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
 ACP_PROTOCOL_VERSION = 1
+VARSAYILAN_YANIT_ZAMAN_ASIMI_SN = 300.0
+
+# ACP alt sürecine yerel makineden sızabilecek LLM/sağlayıcı API anahtarları (#120)
+TEMIZLENECEK_API_ANAHTARLARI = frozenset({
+    "OPENAI_API_KEY",
+    "CODEX_API_KEY",
+    "ANTHROPIC_API_KEY",
+    "ANTHROPIC_AUTH_TOKEN",
+    "MISTRAL_API_KEY",
+    "GEMINI_API_KEY",
+    "GOOGLE_API_KEY",
+    "GOOGLE_GENERATIVE_AI_API_KEY",
+    "AZURE_OPENAI_API_KEY",
+    "OPENROUTER_API_KEY",
+    "GROQ_API_KEY",
+    "COHERE_API_KEY",
+    "TOGETHER_API_KEY",
+    "DEEPSEEK_API_KEY",
+    "XAI_API_KEY",
+})
+
+
+class IptalEdildiHatasi(RuntimeError):
+    """ACP koşusu kullanıcı tarafından durdurulduğunda/iptal edildiğinde fırlatılır."""
 
 _MUTLAK_KULLANICI_DIZINI_DESENLERI = (
     # Windows file:/// URL veya mutlak kullanıcı profili yolları (mevcut repo dışındaki hesaplar dahil)
@@ -162,6 +188,8 @@ class CekirdekACP:
         olay_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
         oturum_baglami: Optional[Dict[str, Any]] = None,
         ek_env: Optional[Dict[str, str]] = None,
+        yanit_zaman_asimi_sn: Optional[float] = None,
+        iptal_event: Optional[threading.Event] = None,
     ):
         self.config_path = Path(config_path)
         self.calisma_dizini = self.config_path.resolve().parent
@@ -173,6 +201,15 @@ class CekirdekACP:
         self.oturum_baglami: Dict[str, Any] = dict(oturum_baglami or {})
         self.ek_env: Dict[str, str] = dict(ek_env or {})
         self.req_id_counter = 0
+
+        if yanit_zaman_asimi_sn is None:
+            cfg_timeout = self.config.get("yanit_zaman_asimi_sn", VARSAYILAN_YANIT_ZAMAN_ASIMI_SN)
+            self.yanit_zaman_asimi_sn: Optional[float] = float(cfg_timeout) if cfg_timeout is not None else None
+        else:
+            self.yanit_zaman_asimi_sn = float(yanit_zaman_asimi_sn)
+        if self.yanit_zaman_asimi_sn is not None and self.yanit_zaman_asimi_sn <= 0:
+            self.yanit_zaman_asimi_sn = None
+        self.iptal_event = iptal_event
 
         if log_dosyasi is not None:
             self.log_dosyasi = Path(log_dosyasi)
@@ -191,6 +228,9 @@ class CekirdekACP:
         self.init_result: Dict[str, Any] = {}
         self.stderr_satirlari: List[str] = []
         self._stderr_thread: Optional[threading.Thread] = None
+        self._stdout_kuyruk: Optional[queue.Queue[Optional[str]]] = None
+        self._stdout_thread: Optional[threading.Thread] = None
+        self._stdout_kaynak: Any = None
         self._mesaj_tamponu: List[str] = []
         self._mesaj_tampon_bicimi: str = "content"
 
@@ -276,14 +316,69 @@ class CekirdekACP:
         self.proc.stdin.write(satir + "\n")
         self.proc.stdin.flush()
 
-    def _mesaj_oku(self) -> Optional[Dict[str, Any]]:
-        """Ajanın stdout kanalından geçerli bir JSON-RPC mesajı okur."""
+    def _stdout_dinle(self, akis: Any, kuyruk: "queue.Queue[Optional[str]]") -> None:
+        """Alt sürecin stdout satırlarını zaman aşımı/iptal destekli kuyruğa aktarır."""
+        try:
+            while True:
+                satir = akis.readline()
+                if not satir:
+                    break
+                kuyruk.put(satir)
+        except (StopIteration, OSError, ValueError):
+            pass
+        finally:
+            kuyruk.put(None)
+
+    def _stdout_okuyucu_hazirla(self) -> "queue.Queue[Optional[str]]":
+        """Aktif alt süreç stdout akışı için arka plan okuyucu iş parçacığını hazırlar."""
+        if not self.proc or not self.proc.stdout:
+            raise RuntimeError("Ajan alt süreci çalışmıyor!")
+        if self._stdout_kuyruk is None or self._stdout_kaynak is not self.proc.stdout:
+            kuyruk: "queue.Queue[Optional[str]]" = queue.Queue()
+            self._stdout_kuyruk = kuyruk
+            self._stdout_kaynak = self.proc.stdout
+            self._stdout_thread = threading.Thread(
+                target=self._stdout_dinle,
+                args=(self.proc.stdout, kuyruk),
+                daemon=True,
+            )
+            self._stdout_thread.start()
+        return self._stdout_kuyruk
+
+    def _mesaj_oku(
+        self,
+        bitis_zamani: Optional[float] = None,
+        zaman_asimi_sn: Optional[float] = None,
+    ) -> Optional[Dict[str, Any]]:
+        """Ajanın stdout kanalından zaman aşımı ve iptal destekli JSON-RPC mesajı okur."""
         if not self.proc or not self.proc.stdout:
             raise RuntimeError("Ajan alt süreci çalışmıyor!")
 
+        kuyruk = self._stdout_okuyucu_hazirla()
         while True:
-            satir = self.proc.stdout.readline()
-            if not satir:
+            if self.iptal_event is not None and self.iptal_event.is_set():
+                self.log_yaz("process_cancelled", {"mesaj": "Koşu kullanıcı tarafından durduruldu."})
+                self.kapat(zorla=True)
+                raise IptalEdildiHatasi("Koşu kullanıcı tarafından durduruldu.")
+
+            bekleme = 0.2
+            if bitis_zamani is not None:
+                kalan = bitis_zamani - time.monotonic()
+                if kalan <= 0:
+                    sure = zaman_asimi_sn if zaman_asimi_sn is not None else (self.yanit_zaman_asimi_sn or 0.0)
+                    self.log_yaz("rpc_timeout", {"zaman_asimi_sn": sure})
+                    self.kapat(zorla=True)
+                    raise TimeoutError(
+                        f"ACP alt süreci zaman aşımına uğradı ({sure:.1f} sn); alt süreç temizce sonlandırıldı."
+                    )
+                bekleme = min(0.2, kalan)
+
+            try:
+                satir = kuyruk.get(timeout=bekleme)
+            except queue.Empty:
+                continue
+
+            if satir is None:
                 return None
             temiz = satir.strip()
             if not temiz:
@@ -324,8 +419,12 @@ class CekirdekACP:
         return dizinler
 
     def alt_surec_ortami(self) -> Dict[str, str]:
-        """ACP alt sürecinin ortamı: .venv PATH'in başında, UTF-8 zorunlu (Duyuru 14 §2.3)."""
-        alt_env = dict(os.environ)
+        """ACP alt sürecinin ortamı: sağlayıcı API anahtarları temiz, .venv PATH başında, UTF-8 zorunlu."""
+        alt_env = {
+            k: v
+            for k, v in os.environ.items()
+            if k.upper() not in TEMIZLENECEK_API_ANAHTARLARI
+        }
         venv_dizinleri = self._venv_bin_dizinleri()
         if venv_dizinleri:
             mevcut = alt_env.get("PATH", "")
@@ -407,6 +506,7 @@ class CekirdekACP:
 
         self._stderr_thread = threading.Thread(target=self._stderr_dinle, daemon=True)
         self._stderr_thread.start()
+        self._stdout_okuyucu_hazirla()
 
         self.log_yaz("process_started", {
             "arac_adi": self.arac_adi,
@@ -414,10 +514,18 @@ class CekirdekACP:
             "pid": self.proc.pid,
         })
 
-    def _yanit_bekle(self, beklenen_id: int) -> Dict[str, Any]:
-        """Belirli bir JSON-RPC istek ID'sine karşılık gelen yanıtı bekler."""
+    def _bitis_zamani_hesapla(self, zaman_asimi_sn: Optional[float] = None) -> tuple[Optional[float], Optional[float]]:
+        """Aktif zaman aşımı süresi ve tekdüze saat bitiş eşiğini döner."""
+        sure = self.yanit_zaman_asimi_sn if zaman_asimi_sn is None else float(zaman_asimi_sn)
+        if sure is None or sure <= 0:
+            return None, None
+        return sure, time.monotonic() + sure
+
+    def _yanit_bekle(self, beklenen_id: int, zaman_asimi_sn: Optional[float] = None) -> Dict[str, Any]:
+        """Belirli bir JSON-RPC istek ID'sine karşılık gelen yanıtı zaman aşımıyla bekler."""
+        sure, bitis_zamani = self._bitis_zamani_hesapla(zaman_asimi_sn)
         while True:
-            mesaj = self._mesaj_oku()
+            mesaj = self._mesaj_oku(bitis_zamani=bitis_zamani, zaman_asimi_sn=sure)
             if mesaj is None:
                 stderr_ozet = " | ".join(self.stderr_satirlari[-5:])
                 raise RuntimeError(
@@ -431,7 +539,16 @@ class CekirdekACP:
                     raise RuntimeError(f"ACP RPC Hatası: {hata}")
                 return mesaj
             if mesaj.get("method"):
+                bas = time.monotonic()
                 self._gelen_bildirim_veya_istek_isle(mesaj)
+                # İzin/dosya onayında kullanıcının bekleme süresi zaman aşımından düşülmez
+                if bitis_zamani is not None and mesaj.get("method") in (
+                    "session/request_permission",
+                    "session/requestPermission",
+                    "fs/read_text_file",
+                    "fs/write_text_file",
+                ):
+                    bitis_zamani += time.monotonic() - bas
 
     def acp_el_sikisma(self) -> Dict[str, Any]:
         """Zed ACP v1 'initialize' çağrısını yürütür."""
@@ -757,8 +874,8 @@ class CekirdekACP:
                 "error": {"code": -32601, "message": f"Desteklenmeyen istemci metodu: {metot}"},
             })
 
-    def gorev_calistir(self, gorev_metni: str) -> Dict[str, Any]:
-        """Ajana session/prompt ile görev verir, izin ve canlı akışı yönetir."""
+    def gorev_calistir(self, gorev_metni: str, zaman_asimi_sn: Optional[float] = None) -> Dict[str, Any]:
+        """Ajana session/prompt ile görev verir, izin, zaman aşımı ve canlı akışı yönetir."""
         prompt_id = self._sonraki_id()
         prompt_req = {
             "jsonrpc": "2.0",
@@ -775,9 +892,10 @@ class CekirdekACP:
         self._mesaj_gonder(prompt_req)
 
         metin_parcalari: List[str] = []
+        sure, bitis_zamani = self._bitis_zamani_hesapla(zaman_asimi_sn)
 
         while True:
-            mesaj = self._mesaj_oku()
+            mesaj = self._mesaj_oku(bitis_zamani=bitis_zamani, zaman_asimi_sn=sure)
             if mesaj is None:
                 stderr_ozet = " | ".join(self.stderr_satirlari[-5:])
                 raise RuntimeError(f"Ajan görev tamamlanmadan kapandı. Stderr: {stderr_ozet}")
@@ -805,39 +923,58 @@ class CekirdekACP:
                     _guvenli_yazdir(f"  Çalıştırılan Komut: {sonuc.get('command_executed')}")
                 return sonuc
 
+            bas = time.monotonic()
             self._gelen_bildirim_veya_istek_isle(mesaj, metin_parcalari=metin_parcalari)
+            if bitis_zamani is not None and mesaj.get("method") in (
+                "session/request_permission",
+                "session/requestPermission",
+                "fs/read_text_file",
+                "fs/write_text_file",
+            ):
+                bitis_zamani += time.monotonic() - bas
 
-    def kapat(self) -> None:
+    def kapat(self, zorla: bool = False) -> None:
         """Alt süreci ve açık boruları düzgünce sonlandırır."""
         self._mesaj_tamponunu_bosalt()
-        if not self.proc:
+        proc = self.proc
+        self.proc = None
+        self._stdout_kuyruk = None
+        self._stdout_kaynak = None
+        if not proc:
             return
         try:
-            if self.proc.stdin:
-                self.proc.stdin.close()
+            if proc.stdin:
+                proc.stdin.close()
         except Exception:
             pass
         try:
-            if self.proc.poll() is None:
-                try:
-                    self.proc.wait(timeout=2)
-                except subprocess.TimeoutExpired:
-                    self.proc.terminate()
-                    self.proc.wait(timeout=5)
+            if proc.poll() is None:
+                if zorla:
+                    proc.terminate()
+                    try:
+                        proc.wait(timeout=3)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait(timeout=3)
+                else:
+                    try:
+                        proc.wait(timeout=2)
+                    except subprocess.TimeoutExpired:
+                        proc.terminate()
+                        proc.wait(timeout=5)
         except Exception:
             try:
-                self.proc.kill()
-                self.proc.wait(timeout=3)
+                proc.kill()
+                proc.wait(timeout=3)
             except Exception:
                 pass
-        for kanal in (self.proc.stdout, self.proc.stderr):
+        for kanal in (proc.stdout, proc.stderr):
             try:
                 if kanal:
                     kanal.close()
             except Exception:
                 pass
-        self.log_yaz("process_terminated", {"returncode": self.proc.returncode})
-        self.proc = None
+        self.log_yaz("process_terminated", {"returncode": proc.returncode})
 
 
 def main() -> int:
