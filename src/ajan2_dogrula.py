@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 ZORUNLU_ALANLAR = ["reklam_id", "kaynak", "uretim_zamani", "kategori", "hedef_bolge", "reklam_baslik",
                    "reklam_metni", "reklam_formati", "trend_kelime", "trend_puani", "tahmini_rakip_cpa_tl"]
-GECERLI_KAYNAKLAR = {"Meta Ad Library", "Google Trends"}
+GECERLI_KAYNAKLAR = {"Meta Ad Library", "Google Trends", "Marka Sitesi"}  # Marka Sitesi: #118 perakende modu
 GECERLI_FORMATLAR = {"Metin", "Gorsel", "Video"}
 BAYATLIK_SAAT = 48
 BOS = (None, "")

@@ -84,6 +84,33 @@ Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library)
 
 ---
 
+### 2.3. Perakende Modu Ek Alanları (#118 — yerli perakendeci aktüel giyim–ayakkabı)
+
+Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu alanlar **aynen korunur** (Ajan 2 geriye uyumludur); her kayda ve zarfa aşağıdaki alanlar eklenir. Alan adları PR #123'teki ortak sözleşmeyle aynıdır.
+
+| Alan Adı | Düzey | Tip | Açıklama |
+|---|---|---|---|
+| `kaynak` | Kayıt | String | Canlı Google Trends yükselişiyle desteklenen üründe `Google Trends`; trend kanıtı olmayan, fiyatı marka sitesinden alınan üründe `Marka Sitesi` (yeni geçerli değer) |
+| `kategori` | Kayıt | String | Perakende modunda daima `Moda`; Spor'a sessizce düşülmez |
+| `hedef_perakendeci` | Zarf + Kayıt | String | `A101`, `BİM`, `Şok` veya `Migros` |
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Zarf | Float | İstenen aktüel fiyat bandı (varsayılan 150–750 TL) |
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Kayıt | Float | Seçilen markanın bant içindeki ürünlerinin gözlenen en düşük / en yüksek fiyatı |
+| `yerli_marka` | Kayıt | String | Ör. `Koton`, `Kinetix`, `Lumberjack`, `Polaris`, `FLO` |
+| `urun_tipi` | Kayıt | String | Ör. `Kışlık Bot`, `Polar Üst`, `Pijama Takımı`, `Çorap` |
+| `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir bant, ör. `200–580 TL` |
+| `ornek_urunler` | Kayıt | List | En fazla 3 `{ad, fiyat_tl}`: marka sitesinde görülen gerçek ürün adı ve güncel (indirimli) fiyat |
+| `bant_ici_urun_sayisi` | Kayıt | Integer | Bant içinde kalan ürün sayısı |
+| `urun_kaynak_url` | Kayıt | String | Fiyatların okunduğu robots.txt izinli kategori sayfası |
+| `trend_kanit` | Kayıt | String | `canli_trend` (Google Trends'te o gün yükselen eşleşme var) veya `mevsimsel` (yok; mevsime göre seçildi, trend kanıtı değildir) |
+| `trend_gerekcesi` | Kayıt | String | Trend bağlantısının kısa, dürüst açıklaması |
+| `trend_puani` | Kayıt | Integer | `canli_trend`'de `hacim_puana_cevir()` sonucu; `mevsimsel`'de sabit `40` (öncelik puanı, Google indeksi değil) |
+| `elenen_trendler` | Zarf | List | `{trend, neden, detay}`; `neden`: `luks_marka` (ör. Hermès), `spor_gundem`, `kapsam_disi` |
+| `elenen_urun_tipleri` | Zarf | List | `{urun_tipi, neden, ozet}`; `neden`: `fiyat_bandi_disi`, `fiyat_verisi_yok` |
+
+Bant içinde hiç yerli marka ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
+
+---
+
 ## 3. Ajan 2 ➔ Ajan 3 Mesaj Formatı (Zenginleştirilmiş Analiz ve Kampanya Önerisi)
 
 Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin sentetik geçmiş performans verisi (`data/kampanya-simulasyon-g3.csv`) ile birleştirir; Python/NLP ile yeni metin türetir ve TF-IDF Cosine Similarity ile benzerlik skorunu hesaplayarak Ajan 3'e teslim eder:
