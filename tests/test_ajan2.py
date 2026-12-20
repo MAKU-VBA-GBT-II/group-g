@@ -120,5 +120,87 @@ class Ajan2Testleri(unittest.TestCase):
         yok = isleme.kanal_gecmisi(df, "Olmayan Kategori")
         self.assertEqual(set(yok["gecmis"]), {"kanal_geneli"})
 
+    def test_perakende_kaydinda_marka_urun_ve_bant_metinde_gecer(self):
+        mesaj = json.loads((self.kok / "data" / "ajan1-cikti.json").read_text(encoding="utf-8"))
+        kayit = mesaj["veriler"][0]
+        simdi = dogrulama.zaman_oku(mesaj["zaman_damgasi"])
+        cikti = isleme.uret(mesaj, self.df, simdi, toplam_butce=10000.0, hedef_cpa_max=80.0, kampanya_sayisi=3)
+        ilk_ornek = kayit["ornek_urunler"][0]
+        beklenen_sira = [
+            "kampanya_kodu", "kanal", "kategori", "hedef_bolge",
+            "uretilmis_baslik", "uretilmis_metin", "benzerlik_skoru",
+            "planlanan_harcama_tl", "beklenen_donusum", "simule_cpa_tl", "hedef_cpa_max",
+            "yerli_marka", "urun_tipi", "aktuel_fiyat_bandi_tl", "trend_gerekcesi",
+        ]
+        for k in cikti["onerilen_kampanyalar"]:
+            self.assertEqual([a for a in k if not a.startswith("_")], beklenen_sira)
+            self.assertEqual(k["yerli_marka"], kayit["yerli_marka"])
+            self.assertEqual(k["urun_tipi"], kayit["urun_tipi"])
+            self.assertEqual(k["aktuel_fiyat_bandi_tl"], kayit["aktuel_fiyat_bandi_tl"])
+            self.assertEqual(k["trend_gerekcesi"], kayit["trend_gerekcesi"])
+            for parca in (
+                kayit["yerli_marka"],
+                kayit["urun_tipi"],
+                kayit["aktuel_fiyat_bandi_tl"],
+                kayit["hedef_perakendeci"],
+                ilk_ornek["ad"],
+                f"{ilk_ornek['fiyat_tl']:.2f} TL",
+            ):
+                self.assertIn(parca, k["uretilmis_metin"])
+
+    def test_mevsimsel_kayitta_yukseliste_gecmez(self):
+        mesaj = json.loads((self.kok / "data" / "ajan1-cikti.json").read_text(encoding="utf-8"))
+        self.assertEqual(mesaj["veriler"][0]["trend_kanit"], "mevsimsel")
+        simdi = dogrulama.zaman_oku(mesaj["zaman_damgasi"])
+        cikti = isleme.uret(mesaj, self.df, simdi, kampanya_sayisi=3)
+        for k in cikti["onerilen_kampanyalar"]:
+            birlesik = isleme.tr_kucuk(f"{k['uretilmis_baslik']} {k['uretilmis_metin']}")
+            self.assertNotIn("yükselişte", birlesik)
+            self.assertNotIn("yükseliş", birlesik)
+            self.assertNotIn("trend", birlesik)
+            self.assertIn("Mevsime uygun bir seçim.", k["uretilmis_metin"])
+
+        canli = json.loads(json.dumps(mesaj))
+        canli["veriler"][0]["trend_kanit"] = "canli_trend"
+        cikti_canli = isleme.uret(canli, self.df, simdi, kampanya_sayisi=1)
+        self.assertIn("Arama ilgisi şu an yükselişte.", cikti_canli["onerilen_kampanyalar"][0]["uretilmis_metin"])
+
+    def test_perakende_olmayan_eski_cikti_degismez(self):
+        simdi = datetime(2026, 12, 18, 16, 0, 0, tzinfo=timezone.utc)
+        mesaj = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan2",
+            "zaman_damgasi": dogrulama.zaman_yaz(simdi),
+            "kategori": "Moda",
+            "toplam_kayit": 1,
+            "veriler": [{
+                "reklam_id": "RAD-202612-099",
+                "kaynak": "Google Trends",
+                "uretim_zamani": "2026-12-18T15:30:00Z",
+                "kategori": "Moda",
+                "hedef_bolge": "TR-Marmara",
+                "reklam_baslik": "Kışlık Bot Kampanyası",
+                "reklam_metni": "Sıcak tutan kışlık botlarda indirim fırsatı.",
+                "reklam_formati": "Gorsel",
+                "trend_kelime": "kislik-bot",
+                "trend_puani": 80,
+                "tahmini_rakip_cpa_tl": 65.0,
+            }],
+        }
+        self.assertEqual(dogrulama.dogrula(mesaj, simdi, self.kategoriler, self.bolgeler), [])
+        cikti = isleme.uret(mesaj, self.df, simdi, toplam_butce=10000.0, hedef_cpa_max=80.0, kampanya_sayisi=3)
+        firsat = isleme.baslik_yap(isleme.en_iyi_firsat_kelimesi(self.df, "Moda"), isleme.FIRSAT_SOZLUGU)
+        eski_sira = [
+            "kampanya_kodu", "kanal", "kategori", "hedef_bolge",
+            "uretilmis_baslik", "uretilmis_metin", "benzerlik_skoru",
+            "planlanan_harcama_tl", "beklenen_donusum", "simule_cpa_tl", "hedef_cpa_max",
+        ]
+        for k in cikti["onerilen_kampanyalar"]:
+            self.assertEqual([a for a in k if not a.startswith("_")], eski_sira)
+            beklenen_b, beklenen_m = isleme.metin_uret(k["kanal"], "Kışlık Bot", firsat)
+            self.assertEqual(k["uretilmis_baslik"], beklenen_b)
+            self.assertEqual(k["uretilmis_metin"], beklenen_m)
+
 if __name__ == "__main__":
     unittest.main()

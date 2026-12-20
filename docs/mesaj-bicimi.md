@@ -133,6 +133,11 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 | `simule_cpa_tl` | Float | Evet | Kampanyanın simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$) |
 | `hedef_cpa_max` | Float | Evet | Şirketin kabul ettiği tavan CPA eşiği |
 
+| `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
+| `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
+| `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
+| `trend_gerekcesi` | String | Koşullu | Ajan 1'in trend gerekçesi; `mevsimsel` kayıtta "şu an trend" iddiası taşımaz |
+> **Koşullu alanlar:** Dört alan yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) çıktıya eklenir ve mevcut alanların sonuna gelir. Perakende olmayan kayıtlarda çıktı eskisi gibidir.
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 
 ```json
