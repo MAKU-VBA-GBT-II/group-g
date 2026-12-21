@@ -220,9 +220,18 @@ def uret(mesaj, df, simdi, toplam_butce=10000.0, hedef_cpa_max=80.0, kampanya_sa
         satir["_gecmis"] = aday.gecmis  # sadece ekran özeti için; çıktıdan atılır
         kampanyalar.append(satir)
     kaynaklar = sorted({k["kaynak"] for k in kayitlar})
-    return {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3", "zaman_damgasi": zaman_yaz(simdi),
+    zarf = {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3", "zaman_damgasi": zaman_yaz(simdi),
             "oneri_id": f"PROP-{simdi:%Y%m}-01", "kaynak": "PrimeBee Sentetik + " + " + ".join(kaynaklar) + " NLP",
             "uretim_zamani": zaman_yaz(simdi), "onerilen_kampanyalar": kampanyalar}
+    perakende_kayitlari = [k for k in kayitlar if perakende_mi(k)]
+    if perakende_kayitlari:  # #118: Ajan 3 tek başına çalışınca da perakende modunu görsün
+        ilk = perakende_kayitlari[0]
+        zarf["hedef_perakendeci"] = mesaj.get("hedef_perakendeci") or ilk["hedef_perakendeci"]
+        for alan in ("aktuel_fiyat_min_tl", "aktuel_fiyat_max_tl"):
+            deger = mesaj.get(alan, ilk.get(alan))
+            if deger is not None:
+                zarf[alan] = deger
+    return zarf
 
 
 def json_yaz(nesne, yol):

@@ -202,5 +202,47 @@ class Ajan2Testleri(unittest.TestCase):
             self.assertEqual(k["uretilmis_baslik"], beklenen_b)
             self.assertEqual(k["uretilmis_metin"], beklenen_m)
 
+    def test_perakende_ust_zarfinda_hedef_perakendeci_bulunur(self):
+        mesaj = json.loads((self.kok / "data" / "ajan1-cikti.json").read_text(encoding="utf-8"))
+        simdi = dogrulama.zaman_oku(mesaj["zaman_damgasi"])
+        cikti = isleme.uret(mesaj, self.df, simdi, kampanya_sayisi=3)
+        self.assertEqual(cikti["hedef_perakendeci"], mesaj["veriler"][0]["hedef_perakendeci"])
+        for alan in ("aktuel_fiyat_min_tl", "aktuel_fiyat_max_tl"):
+            if alan in mesaj:
+                self.assertEqual(cikti[alan], mesaj[alan])
+            else:
+                self.assertNotIn(alan, cikti)
+
+    def test_perakende_olmayan_ust_zarfta_perakende_alani_yoktur(self):
+        simdi = datetime(2026, 12, 18, 16, 0, 0, tzinfo=timezone.utc)
+        mesaj = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan2",
+            "zaman_damgasi": dogrulama.zaman_yaz(simdi),
+            "kategori": "Moda",
+            "toplam_kayit": 1,
+            "veriler": [{
+                "reklam_id": "RAD-202612-099",
+                "kaynak": "Google Trends",
+                "uretim_zamani": "2026-12-18T15:30:00Z",
+                "kategori": "Moda",
+                "hedef_bolge": "TR-Marmara",
+                "reklam_baslik": "Kışlık Bot Kampanyası",
+                "reklam_metni": "Sıcak tutan kışlık botlarda indirim fırsatı.",
+                "reklam_formati": "Gorsel",
+                "trend_kelime": "kislik-bot",
+                "trend_puani": 80,
+                "tahmini_rakip_cpa_tl": 65.0,
+            }],
+        }
+        cikti = isleme.uret(mesaj, self.df, simdi, kampanya_sayisi=3)
+        for alan in ("hedef_perakendeci", "aktuel_fiyat_min_tl", "aktuel_fiyat_max_tl"):
+            self.assertNotIn(alan, cikti)
+        self.assertEqual(
+            list(cikti),
+            ["durum", "gonderen_ajan", "hedef_ajan", "zaman_damgasi", "oneri_id", "kaynak",
+             "uretim_zamani", "onerilen_kampanyalar"],
+        )
 if __name__ == "__main__":
     unittest.main()

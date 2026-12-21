@@ -132,12 +132,13 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 | `beklenen_donusum`| Integer | Evet | Tahmini satın alma / dönüşüm adedi ($> 0$) |
 | `simule_cpa_tl` | Float | Evet | Kampanyanın simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$) |
 | `hedef_cpa_max` | Float | Evet | Şirketin kabul ettiği tavan CPA eşiği |
-
 | `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
 | `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
 | `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
 | `trend_gerekcesi` | String | Koşullu | Ajan 1'in trend gerekçesi; `mevsimsel` kayıtta "şu an trend" iddiası taşımaz |
-> **Koşullu alanlar:** Dört alan yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) çıktıya eklenir ve mevcut alanların sonuna gelir. Perakende olmayan kayıtlarda çıktı eskisi gibidir.
+
+> **Koşullu alanlar:** Dört kampanya alanı (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) kampanya satırına eklenir ve mevcut alanların sonuna gelir. Aynı durumda Ajan 2 üst zarfının sonuna `hedef_perakendeci` eklenir; Ajan 1 zarfında varsa `aktuel_fiyat_min_tl` ve `aktuel_fiyat_max_tl` de taşınır (Ajan 3 bağımsız denetimi için). Perakende olmayan kayıtlarda çıktı eskisi gibidir.
+
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 
 ```json
