@@ -26,6 +26,7 @@ description: Doğrulanmış Ajan 1 verisini şirketin geçmiş kampanya verisiyl
 5. **Benzerlik:** Üretilen başlık+metin ile her rakip reklam (başlık+metin) arasında TF-IDF kosinüs benzerliği; en yükseği `benzerlik_skoru` (0–1, 2 basamak). Bu skor **kelime benzerliğidir**, anlamsal benzerlik değildir.
 6. **Bütçe:** `toplam_butce` (varsayılan 10.000 TL) kampanyalara eşit bölünür. `beklenen_donusum = max(1, ⌊planlanan_harcama / kanal CPA⌋)`, `simule_cpa_tl = planlanan_harcama / beklenen_donusum`.
 
+7. **Perakende modu (#118):** Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) her kampanya için sıradaki kayıt kullanılır (`kayıtlar[(i-1) % len]`). Başlık ve metin perakende şablonlarıyla üretilir; çıktının sonuna `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` eklenir. `trend_kanit` `mevsimsel` ise metin "Mevsime uygun bir seçim." der, trend iddiası taşımaz; `canli_trend` ise "Arama ilgisi şu an yükselişte." denir. Perakende olmayan kayıtta davranış eskisi gibidir.
 ## Parametreler (hepsi isteğe bağlı)
 `--toplam_butce 10000` · `--hedef_cpa_max 80` · `--kampanya_sayisi 3` · `--haric_kanallar "Google Ads"` (Ajan 3 reddinden sonra elenecek kanallar)
 
@@ -45,7 +46,7 @@ Google Ads önerisinin CPA'sı tavanı aşıyor; Ajan 3'ün bunu reddetmesi bekl
 - `kanal_geneli` CPA'ları başka kategorilerin geçmişinden gelir; Moda'nın E-posta ve SEO geçmişi şirket verisinde yoktur.
 - Bütçe artışının CPA'yı değiştirmediği varsayılır.
 - Şablon metinler sınırlı çeşitlilikte; metin kalitesini Ajan 3 denetler.
-
+- Perakende modunda `trend_kanit` şu an `mevsimsel`'dir (canlı trend verisi yok, `trend_puani` sabit 40); bu yüzden metinler trend iddiası taşımaz.
 ## Reddetme / durma durumları
 - Şirket verisinde gerekli sütunlardan biri yoksa durur ve hata verir.
 - `--haric_kanallar` sonrası önerilecek kanal kalmazsa durur.

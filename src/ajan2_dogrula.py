@@ -11,6 +11,7 @@ GECERLI_FORMATLAR = {"Metin", "Gorsel", "Video"}
 BAYATLIK_SAAT = 48
 BOS = (None, "")
 
+PERAKENDE_ALANLARI = ["hedef_perakendeci", "yerli_marka", "urun_tipi", "aktuel_fiyat_bandi_tl", "trend_gerekcesi"]
 
 def zaman_oku(metin):
     """'2026-11-27T10:14:22Z' -> UTC datetime. Biçim bozuksa ValueError."""
@@ -31,6 +32,10 @@ def _kayit_kontrol(kayit, simdi, bilinen_kategoriler, bilinen_bolgeler):
     for alan in ZORUNLU_ALANLAR:
         if kayit.get(alan) in BOS:
             sorunlar.append(_sorun(kid, alan, "eksik_alan", f"{alan} alanı boş veya null bırakılamaz."))
+    if any(kayit.get(a) not in BOS for a in PERAKENDE_ALANLARI):  # perakende kaydıysa (#118) tüm perakende alanları dolu olmalı
+        for alan in PERAKENDE_ALANLARI:
+            if kayit.get(alan) in BOS:
+                sorunlar.append(_sorun(kid, alan, "eksik_alan", f"{alan} alanı perakende kaydında boş veya null bırakılamaz."))
     if sorunlar:  # eksik varsa diğer kontroller anlamsız olur
         return sorunlar
     if kayit["kaynak"] not in GECERLI_KAYNAKLAR:
