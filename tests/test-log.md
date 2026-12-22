@@ -7,6 +7,24 @@
 
 ---
 
+## Issue #121 — Yerli Perakendeci Akışı, Bağımsız Denetim ve Final Yeniden Testi — 2026-12-23
+
+**Sorumlu:** Dilara Başer (Çekirdek & PM)  
+**İlgili Issue'lar:** [#118](https://github.com/MAKU-VBA-GBT-II/group-g/issues/118), [#119](https://github.com/MAKU-VBA-GBT-II/group-g/issues/119), [#120](https://github.com/MAKU-VBA-GBT-II/group-g/issues/120), [#121](https://github.com/MAKU-VBA-GBT-II/group-g/issues/121)  
+**Dal:** `feat/cekirdek-ajan3-hamveri-ve-final-test` (PR #123, #124, #125, #126, #127, #128 birleşimleri + Ajan 3 `--ajan1` / `--sirket` orkestratör bağlantısı)
+
+| Kontrol | Beklenen Sonuç | Gerçekleşen Sonuç | Durum |
+|---|---|---|---|
+| Sıfırdan temiz klon & kurulum | Boş klasörde `python baslat.py --sadece-kur` `config.json`, `.venv/`, bağımlılıklar ve Playwright Chromium'u hatasız kurmalı. | Windows 11 · Python 3.13.7 ortamında sıfırdan boş klasöre klonlandı; `config.json` otomatik oluştu, `.venv`, `pandas 3.1.2`, `matplotlib 3.11.2`, `playwright 1.66.1` ve Chromium (v1260) hatasız kuruldu. | **Geçti** |
+| Temiz klon birim testleri | Tüm birim testleri (Ajan 1 perakende, Ajan 2, Ajan 3 bağımsız denetim, Çekirdek/Arayüz güvenliği ve orkestratör) geçmeli. | `.venv\Scripts\python.exe -m unittest discover -s tests -p "test_*.py"` → **132/132 test OK** (`29.68 sn`). | **Geçti** |
+| Temiz klon sahte ACP zinciri | Perakende modunda Ajan 1 → Ajan 2 → Ajan 3 (4/4 bağımsız denetim + geri gönderme + üst sınır) 4/4 geçmeli. | `.venv\Scripts\python.exe tests/uctan_uca_sahte_acp.py` → **4/4 senaryo OK** (`basarili_zincir`, `ajan3_red_ajan2_yeniden`, `ajan2_red_ajan1_yeniden`, `ust_sinir_kontrollu_durus`). | **Geçti** |
+| Canlı 3 ajanlı Zed ACP (perakende akışı) | `Claude Code` (`claude-agent-acp`) ile `A101`, `150–1500 TL`, `hedef_cpa_max=80`, `kampanya_sayisi=3` gerçek akışı tamamlanmalı; Ajan 3 `--ajan1` + `--sirket` bağımsız denetimi çalışmalı. | `runs/run-20261222-211533-362c7e/` (`Claude Agent v0.119.2`, protokol `v1`, 205 JSONL olayı): Ajan 1 canlı FLO/Koton verisinden 3 yerli marka ürünü topladı (18 alakasız/spor/lüks trend elendi); Ajan 3 Tur 3'te `Google Ads` (`123.46 > 80.00 TL`) reddi verdi; Tur 4–5'te **Polaris Kışlık Bot** (`E-posta`, `11.01 TL`, benzerlik `0.68`) ve **Kinetix Polar Üst** (`SEO`, `29.76 TL`, benzerlik `0.66`) **4/4 bağımsız denetimle** (`cpa_tavani`, `segment_uyumu`, `ham_veri_sirket_csv`, `ham_veri_ajan1` = `gecti`) `onay` aldı. | **Geçti** |
+| Oturum kaydı hijyen denetimi | `runs/run-20261222-211533-362c7e/` içinde BOM, API anahtarı veya kullanıcı/makine yolu bulunmamalı. | 8 dosyanın tamamında 0 BOM, 0 anahtar, 0 sabit kullanıcı yolu doğrulandı. | **Geçti** |
+
+**Not:** Canlı oturumda Google Trends Türkiye'de o gün giyim/ayakkabı yükselişi bulunmadığından Ajan 1 kayıtları dürüstçe `trend_kanit: "mevsimsel"` olarak işaretlendi; Ajan 2 ve Ajan 3 de özetlerinde bu sınırlandırmayı açıkça raporladı.
+
+---
+
 ## İnşa Haftası 3 — Ajan 3 Çapraz-OS Uyumluluğu — 2026-12-12
 
 **Sorumlu:** Nuri Enes Seyhan
