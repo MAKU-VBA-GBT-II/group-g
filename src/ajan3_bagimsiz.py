@@ -189,10 +189,13 @@ def segment_denetle(mesaj: Dict[str, Any], ajan1: Optional[Dict[str, Any]] = Non
 
 # ---------------------------------------------------------------- 2. ham veri denetimi (#121)
 
+# Ajan 2'nin (PR #126) belirteçleme kuralıyla aynı: Türkçe harf ve aksanlar ASCII'ye katlanır
+# (Elazığspor == Elazigspor), durak kelimeler ASCII yazılır. Kural farklı olursa ±0.05 tolerans aşılabilir.
+DURAK_KELIMELER = {"ve", "ile", "bir", "icin", "de", "da", "bu", "mi", "mu", "en", "cok"}
+
+
 def _kelimeler(metin: str) -> List[str]:
-    durak = {"ve", "ile", "bir", "için", "de", "da", "bu", "mi", "mı", "mu", "mü", "en", "çok"}
-    kucuk = metin.replace("İ", "i").replace("I", "ı").lower()
-    return [k for k in re.findall(r"[a-zçğıöşü0-9]+", kucuk) if k not in durak]
+    return [k for k in re.findall(r"[a-z0-9]+", sade(metin)) if k not in DURAK_KELIMELER]
 
 
 def tfidf_benzerlik(uretilen: str, rakip_metinler: List[str]) -> float:

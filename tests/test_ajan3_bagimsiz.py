@@ -79,6 +79,22 @@ class MetinYardimcilariTestleri(unittest.TestCase):
         self.assertEqual(bagimsiz.fiyat_bandi({"aktuel_fiyat_min_tl": 580, "aktuel_fiyat_max_tl": 200}), (200.0, 580.0))
         self.assertIsNone(bagimsiz.fiyat_bandi({"aktuel_fiyat_bandi_tl": "uygun fiyat"}))
 
+    def test_tfidf_turkce_ve_aksanli_yazimi_ayni_kelime_sayar(self):
+        # Elazığspor == Elazigspor, Hermès == Hermes: ASCII katlama olmasa benzerlik 0.00 çıkardı.
+        self.assertEqual(bagimsiz._kelimeler("Elazığspor İÇİN Çok Şık Hermès"), ["elazigspor", "sik", "hermes"])
+        self.assertEqual(bagimsiz.tfidf_benzerlik("Elazığspor Hermès", ["Elazigspor Hermes"]), 1.0)
+
+    def test_tfidf_ajan2_ile_ayni_skoru_verir(self):
+        # PR #126 ile hizalama: iki bağımsız kopya aynı skoru (tolerans içinde) üretmeli.
+        uretilen = "Koton Çorap: Kışa Sıcak Adım, A101'de Şık ve Uygun"
+        rakipler = ["Kışın sıcak çoraplar Koton'da", "Elazığspor maç bileti", "Hermès çanta fiyatları"]
+        self.assertEqual(bagimsiz._kelimeler(uretilen), ajan2_isle.kelimeler(uretilen))
+        ajan2_skor = max(
+            sum(a * b.get(t, 0.0) for t, a in ajan2_isle.tfidf_vektorleri([uretilen] + rakipler)[0].items())
+            for b in ajan2_isle.tfidf_vektorleri([uretilen] + rakipler)[1:]
+        )
+        self.assertAlmostEqual(bagimsiz.tfidf_benzerlik(uretilen, rakipler), ajan2_skor, delta=0.01)
+
 
 class SegmentDenetimiTestleri(unittest.TestCase):
     def test_uyumlu_perakende_onerisi_gecer(self):
@@ -215,7 +231,11 @@ class GerekceVeCliTestleri(unittest.TestCase):
             self.assertFalse(onay.exists())
             zarf = _json(red)
             self.assertEqual((zarf["gonderen_ajan"], zarf["hedef_ajan"]), ("ajan3", "ajan2"))
-            self.assertEqual({s["hata_turu"] for s in zarf["sorunlu_alanlar"]}, {"segment_uyumsuzlugu"})
+            # 13 Aralık skorları PR #126 öncesi (ASCII katlamasız) belirteçleyiciyle üretildi: Elazığspor/Elazigspor
+            # ayrı kelime sayılıp benzerlik yapay düşük çıktı (0.16 / 0.00). Yeniden hesap 0.22 / 0.06 bulur.
+            self.assertEqual({s["hata_turu"] for s in zarf["sorunlu_alanlar"]}, {"segment_uyumsuzlugu", "ham_veri_uyumsuzlugu"})
+            benzerlik = {s["kampanya_kodu"]: s["yeniden_hesaplanan"] for s in zarf["sorunlu_alanlar"] if s["alan"] == "benzerlik_skoru"}
+            self.assertEqual(benzerlik, {"CMP-OPT-01": 0.22, "CMP-OPT-02": 0.06})
 
     def test_cli_okunamayan_ajan1_dosyasinda_acik_hata_verir(self):
         with tempfile.TemporaryDirectory() as d:
