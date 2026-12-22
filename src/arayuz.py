@@ -1453,12 +1453,19 @@ def sunucu_olustur(
                 return False
             return True
 
-        def _govde_oku(self) -> Dict[str, Any]:
-            uzunluk = int(self.headers.get("Content-Length", "0"))
-            if uzunluk <= 0:
-                return {}
-            ham = self.rfile.read(uzunluk).decode("utf-8")
-            return json.loads(ham) if ham.strip() else {}
+        def _govde_ham_oku(self) -> bytes:
+            """İstek gövdesini her durumda soketten okur. Okunmadan 403 ile kapatılan bağlantıda
+            Windows RST gönderir ve istemci 403 yerine ConnectionAbortedError (WinError 10053) görür."""
+            try:
+                uzunluk = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                return b""
+            return self.rfile.read(uzunluk) if uzunluk > 0 else b""
+
+        @staticmethod
+        def _govde_coz(ham: bytes) -> Dict[str, Any]:
+            metin = ham.decode("utf-8")
+            return json.loads(metin) if metin.strip() else {}
 
         def do_GET(self) -> None:
             if not self._host_dogrula():
@@ -1496,14 +1503,15 @@ def sunucu_olustur(
             self._json_gonder(HTTPStatus.NOT_FOUND, {"error": "Bilinmeyen uç nokta."})
 
         def do_POST(self) -> None:
+            ham_govde = self._govde_ham_oku()  # reddetmeden önce oku (bkz. _govde_ham_oku)
             if not self._host_dogrula():
                 return
             if not self._csrf_ve_origin_dogrula():
                 return
             yol = urlparse(self.path).path
             try:
-                veri = self._govde_oku()
-            except json.JSONDecodeError as exc:
+                veri = self._govde_coz(ham_govde)
+            except (json.JSONDecodeError, UnicodeDecodeError) as exc:
                 self._json_gonder(HTTPStatus.BAD_REQUEST, {"error": f"Geçersiz JSON: {exc}"})
                 return
 
