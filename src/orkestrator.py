@@ -432,8 +432,10 @@ class ZincirOrkestrator:
         girdi_yol: str,
         onay_yol: str,
         red_yol: str,
+        ajan1_yol: Optional[str] = None,
+        sirket_yol: str = "data/kampanya-simulasyon-g3.csv",
     ) -> str:
-        komut = _komut_bicimle([
+        komut_parcalari = [
             sys.executable,
             str(Path("src") / "ajan3_calistir.py"),
             "--girdi",
@@ -442,13 +444,21 @@ class ZincirOrkestrator:
             onay_yol,
             "--red-cikti",
             red_yol,
-        ])
+        ]
+        if ajan1_yol:
+            komut_parcalari.extend(["--ajan1", ajan1_yol])
+        if sirket_yol:
+            komut_parcalari.extend(["--sirket", sirket_yol])
+        komut = _komut_bicimle(komut_parcalari)
+        ham_veri_bilgi = ""
+        if ajan1_yol:
+            ham_veri_bilgi = f" Ajan 1 ham çıktısı ({ajan1_yol}) ve şirket verisi ({sirket_yol}) ile bağımsız denetim yap."
         return (
             "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
             f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan3-alma/SKILL.md, skills/ajan3-isleme/SKILL.md, skills/ajan3-teslim/SKILL.md.\n"
-            f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:\n"
+            f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:{ham_veri_bilgi}\n"
             f"KOMUT: {komut}\n"
             f"Onay çıktı dosyası: {onay_yol} | Red çıktı dosyası: {red_yol}\n"
             "Çalıştırma tamamlandığında onay/red kararını kısaca Türkçe özetle."
@@ -854,12 +864,15 @@ class ZincirOrkestrator:
                         break
 
                     girdi_rel = _goreceli_yol(son_ajan2_yol, self.calisma_dizini)
+                    ajan1_rel = _goreceli_yol(son_ajan1_yol, self.calisma_dizini) if son_ajan1_yol else None
                     onay_yol = run_dir / f"tur{tur}-ajan3-onay.json"
                     red_yol = run_dir / f"tur{tur}-ajan3-red.json"
                     onay_rel = _goreceli_yol(onay_yol, self.calisma_dizini)
                     red_rel = _goreceli_yol(red_yol, self.calisma_dizini)
 
-                    prompt = self._ajan3_prompt_hazirla(istek, girdi_rel, onay_rel, red_rel)
+                    prompt = self._ajan3_prompt_hazirla(
+                        istek, girdi_rel, onay_rel, red_rel, ajan1_yol=ajan1_rel
+                    )
                     self._olay_yaz(
                         log_dosyasi,
                         oid,
@@ -867,6 +880,8 @@ class ZincirOrkestrator:
                         {
                             "ajan": "ajan3",
                             "girdi_dosya": girdi_rel,
+                            "ajan1_dosya": ajan1_rel,
+                            "sirket_dosya": "data/kampanya-simulasyon-g3.csv",
                             "onay_dosya": onay_rel,
                             "red_dosya": red_rel,
                         },

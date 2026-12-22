@@ -92,6 +92,16 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     cikti_yol = Path(_cikti_yolunu_cikar(komut))
     kategori = _arg_degeri(komut, "--kategori", "Moda")
     bolge = _arg_degeri(komut, "--hedef_bolge", "TR-Marmara")
+    mod = _arg_degeri(komut, "--mod", "genel")
+    perakendeci = _arg_degeri(komut, "--hedef-perakendeci", "A101")
+    try:
+        fiyat_min = float(_arg_degeri(komut, "--fiyat-min", "150"))
+    except ValueError:
+        fiyat_min = 150.0
+    try:
+        fiyat_max = float(_arg_degeri(komut, "--fiyat-max", "750"))
+    except ValueError:
+        fiyat_max = 750.0
     simdi = utc_iso_sec()
 
     bozuk_uret = (
@@ -122,6 +132,73 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "trend_puani": None,
                     "tahmini_rakip_cpa_tl": 65.00,
                 }
+            ],
+        }
+    elif mod == "perakende":
+        alt1 = round(min(fiyat_max, max(fiyat_min, fiyat_min + (fiyat_max - fiyat_min) * 0.15)), 2)
+        ust1 = round(min(fiyat_max, max(alt1, fiyat_min + (fiyat_max - fiyat_min) * 0.70)), 2)
+        alt2 = round(min(fiyat_max, max(fiyat_min, fiyat_min + (fiyat_max - fiyat_min) * 0.25)), 2)
+        ust2 = round(min(fiyat_max, max(alt2, fiyat_min + (fiyat_max - fiyat_min) * 0.85)), 2)
+        bant1 = f"{int(round(alt1))}–{int(round(ust1))} TL"
+        bant2 = f"{int(round(alt2))}–{int(round(ust2))} TL"
+        zarf = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan1",
+            "hedef_ajan": "ajan2",
+            "zaman_damgasi": simdi,
+            "kategori": "Moda",
+            "toplam_kayit": 2,
+            "mod": "perakende",
+            "hedef_perakendeci": perakendeci,
+            "aktuel_fiyat_min_tl": fiyat_min,
+            "aktuel_fiyat_max_tl": fiyat_max,
+            "veriler": [
+                {
+                    "reklam_id": "RAD-TEST-001",
+                    "kaynak": "Marka Sitesi",
+                    "uretim_zamani": simdi,
+                    "kategori": "Moda",
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": f"Koton Çorap — {perakendeci} aktüel ürün adayı",
+                    "reklam_metni": f"Koton Çorap ürünleri {bant1} aralığında listeleniyor (mevsimsel seçim).",
+                    "reklam_formati": "Gorsel",
+                    "trend_kelime": "corap",
+                    "trend_puani": 40,
+                    "tahmini_rakip_cpa_tl": 74.31,
+                    "hedef_perakendeci": perakendeci,
+                    "yerli_marka": "Koton",
+                    "urun_tipi": "Çorap",
+                    "aktuel_fiyat_min_tl": alt1,
+                    "aktuel_fiyat_max_tl": ust1,
+                    "aktuel_fiyat_bandi_tl": bant1,
+                    "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+                    "trend_kanit": "mevsimsel",
+                    "ornek_urunler": [{"ad": "Kadın Mat Görünümlü 40 Den Külotlu Çorap", "fiyat_tl": alt1}],
+                    "bant_ici_urun_sayisi": 12,
+                },
+                {
+                    "reklam_id": "RAD-TEST-002",
+                    "kaynak": "Marka Sitesi",
+                    "uretim_zamani": simdi,
+                    "kategori": "Moda",
+                    "hedef_bolge": bolge,
+                    "reklam_baslik": f"Penti Termal Çorap — {perakendeci} aktüel ürün adayı",
+                    "reklam_metni": f"Penti Termal Çorap ürünleri {bant2} aralığında listeleniyor (mevsimsel seçim).",
+                    "reklam_formati": "Gorsel",
+                    "trend_kelime": "termal-corap",
+                    "trend_puani": 40,
+                    "tahmini_rakip_cpa_tl": 68.50,
+                    "hedef_perakendeci": perakendeci,
+                    "yerli_marka": "Penti",
+                    "urun_tipi": "Termal Çorap",
+                    "aktuel_fiyat_min_tl": alt2,
+                    "aktuel_fiyat_max_tl": ust2,
+                    "aktuel_fiyat_bandi_tl": bant2,
+                    "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+                    "trend_kanit": "mevsimsel",
+                    "ornek_urunler": [{"ad": "Kadın Termal Kışlık Çorap", "fiyat_tl": alt2}],
+                    "bant_ici_urun_sayisi": 8,
+                },
             ],
         }
     else:

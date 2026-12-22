@@ -1,0 +1,210 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan1",
+  "hedef_ajan": "ajan2",
+  "zaman_damgasi": "2026-12-22T21:18:46Z",
+  "kategori": "Moda",
+  "toplam_kayit": 3,
+  "veriler": [
+    {
+      "reklam_id": "RAD-202612-001",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-22T21:18:28Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Polaris Kışlık Bot — A101 aktüel ürün adayı",
+      "reklam_metni": "Polaris Kışlık Bot ürünleri www.flo.com.tr üzerinde 1.260–1.260 TL aralığında listeleniyor (örnek: PolarisDEO.Z Siyah Kadın Bot, 1259.99 TL). Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "kislik-bot",
+      "trend_puani": 40,
+      "tahmini_rakip_cpa_tl": 74.31,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Polaris",
+      "urun_tipi": "Kışlık Bot",
+      "aktuel_fiyat_min_tl": 1259.99,
+      "aktuel_fiyat_max_tl": 1259.99,
+      "aktuel_fiyat_bandi_tl": "1.260–1.260 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "PolarisDEO.Z Siyah Kadın Bot",
+          "fiyat_tl": 1259.99
+        }
+      ],
+      "urun_kaynak_url": "https://www.flo.com.tr/bot",
+      "bant_ici_urun_sayisi": 1
+    },
+    {
+      "reklam_id": "RAD-202612-002",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-22T21:18:36Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Kinetix Polar Üst — A101 aktüel ürün adayı",
+      "reklam_metni": "Kinetix Polar Üst ürünleri www.flo.com.tr üzerinde 900–900 TL aralığında listeleniyor (örnek: KinetixPolar Kadın Lila WB POLAR 7SN160, 899.99 TL). Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "polar-ust",
+      "trend_puani": 40,
+      "tahmini_rakip_cpa_tl": 74.31,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Kinetix",
+      "urun_tipi": "Polar Üst",
+      "aktuel_fiyat_min_tl": 899.99,
+      "aktuel_fiyat_max_tl": 899.99,
+      "aktuel_fiyat_bandi_tl": "900–900 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "KinetixPolar Kadın Lila WB POLAR 7SN160",
+          "fiyat_tl": 899.99
+        },
+        {
+          "ad": "KinetixPolar Erkek Siyah MB 7BASIC MAN POLAR",
+          "fiyat_tl": 899.99
+        },
+        {
+          "ad": "KinetixPolar Kadın Yeşil WB POLAR 7SN160",
+          "fiyat_tl": 899.99
+        }
+      ],
+      "urun_kaynak_url": "https://www.flo.com.tr/polar",
+      "bant_ici_urun_sayisi": 10
+    },
+    {
+      "reklam_id": "RAD-202612-003",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-22T21:18:45Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Koton Pijama Takımı — A101 aktüel ürün adayı",
+      "reklam_metni": "Koton Pijama Takımı ürünleri www.koton.com üzerinde 880–1.500 TL aralığında listeleniyor (örnek: Modal Kumaş Rahat Kalıp Askılı Şortlu Pijama Takımı, 879.99 TL). Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "pijama-takimi",
+      "trend_puani": 40,
+      "tahmini_rakip_cpa_tl": 74.31,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Koton",
+      "urun_tipi": "Pijama Takımı",
+      "aktuel_fiyat_min_tl": 879.99,
+      "aktuel_fiyat_max_tl": 1499.99,
+      "aktuel_fiyat_bandi_tl": "880–1.500 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Modal Kumaş Rahat Kalıp Askılı Şortlu Pijama Takımı",
+          "fiyat_tl": 879.99
+        },
+        {
+          "ad": "Pamuklu Rahat Kalıp Bisiklet Yaka Uzun Kollu Yılbaşı Temalı Pijama Takımı",
+          "fiyat_tl": 899.99
+        },
+        {
+          "ad": "Puantiyeli Rahat Kalıp Kısa Kollu Bisiklet Yaka Şortlu Pijama Takımı",
+          "fiyat_tl": 899.99
+        }
+      ],
+      "urun_kaynak_url": "https://www.koton.com/kadin-pijama-takim/",
+      "bant_ici_urun_sayisi": 22
+    }
+  ],
+  "mod": "perakende",
+  "hedef_perakendeci": "A101",
+  "aktuel_fiyat_min_tl": 150.0,
+  "aktuel_fiyat_max_tl": 1500.0,
+  "elenen_trendler": [
+    {
+      "trend": "24 aralık a101 kataloğu 2026",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "playstation store",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "29 aralık bim aktüel",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "fenerbahçe - 24 erzincanspor",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "asgari ücret",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "adana 01 - amed",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "2026 2027 1 dönem 2 yazılı tarihleri",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "okul",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "cengiz bozkurt",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "beşiktaş - fenerbahçe",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "inter - lazio",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "eşref tek 2 bölüm",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "kanal d canlı",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "kanal d canlı yayın",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "memur zammı 2027",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "eray temiz",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "emekli maaşı ne kadar",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "mert hakan yandaş",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    }
+  ],
+  "elenen_urun_tipleri": []
+}

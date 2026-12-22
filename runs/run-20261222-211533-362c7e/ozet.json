@@ -1,0 +1,141 @@
+{
+  "oturum_id": "run-20261222-211533-362c7e",
+  "durum": "onay",
+  "mesaj": "Zincir başarıyla tamamlandı: 2 kampanya onaylandı.",
+  "arac": "claude",
+  "baslangic_zamani": "2026-12-22T21:15:33.783081+00:00",
+  "bitis_zamani": "2026-12-22T21:21:13.134405+00:00",
+  "toplam_adim": 5,
+  "red_turu": 1,
+  "max_red_turu": 2,
+  "haric_kanallar": [
+    "Google Ads"
+  ],
+  "istek": {
+    "gorev_metni": "Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle.",
+    "kategori": "Moda",
+    "hedef_bolge": "TR-Marmara",
+    "hedef_perakendeci": "A101",
+    "aktuel_fiyat_min_tl": 150.0,
+    "aktuel_fiyat_max_tl": 1500.0,
+    "toplam_butce": 10000.0,
+    "hedef_cpa_max": 80.0,
+    "kampanya_sayisi": 3,
+    "limit": 3
+  },
+  "log_dosyasi": "runs/run-20261222-211533-362c7e/session.jsonl",
+  "adimlar": [
+    {
+      "tur": 1,
+      "ajan": "ajan1",
+      "durum": "onay",
+      "dosya": "runs/run-20261222-211533-362c7e/tur1-ajan1-cikti.json",
+      "acp_ozet": "Ajan 1 çalıştı ve onay zarfını üretti: 3 kayıt `runs/run-20261222-211533-362c7e/tur1-ajan1-cikti.json` dosyasına yazıldı.\n\n**Önemli not:** Google Trends'te bugün giyim veya ayakkabıyla ilgili canlı bir yükseliş yok. Bu yüzden 3 ürün tipi de mevsime göre seçildi; çıktıda da `trend_kanit: \"mevsimsel\"` olarak işaretli. Yani bunlar trend kanıtı değil, mevsimsel varsayım.\n\n| # | Yerli marka | Ürün tipi | Fiyat (TL) | Banttaki ürün sayısı | Kaynak |\n|---|---|---|---|---|---|\n| 1 | Polaris | Kışlık bot | 1.259,99 | 1 | flo.com.tr/bot |\n| 2 | Kinetix | Polar üst | 899,99 | 10 | flo.com.tr/polar |\n| 3 | Koton | Pijama takımı | 879,99 – 1.499,99 | 22 | koton.com |\n\n- **Fiyat bandı:** Bütün ürünler A101 için istenen 150–1500 TL aralığında.\n- **CPA:** Tahmini rakip CPA her kayıtta 74,31 TL, yani 80 TL sınırının altında. Bu sınırla kesin denetimi Ajan 3 yapacak.\n- **Elenen trendler:** 18 trend elendi; çoğu katalog, maç, maaş ve dizi aramaları. Spor ve lüks marka trendi kalmadı.\n\n**Dikkat edilecekler:**\n- Polaris botunun bantta yalnızca 1 ürünü var, bu yüzden fiyat aralığı tek bir fiyattan ibaret ve zayıf bir öneri.\n- Elenen trendlerin gerekçelerinde iki etiket hatası var. \"kanal d canlı\" spor olarak etiketlenmiş, \"adana 01 - amed\" maçı ise kapsam dışı sayılmış. Sonucu değiştirmiyor ama sınıflandırma kuralına bakmakta fayda var."
+    },
+    {
+      "tur": 2,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261222-211533-362c7e/tur2-ajan2-cikti.json",
+      "acp_ozet": "**Ajan 2 tamamlandı, ancak önerilerden biri CPA tavanını aşıyor.** Komut hatasız bitti (çıkış kodu 0) ve `ONAY` zarfı üretti. Red dosyası oluşmadı.\n\n| Kod | Kanal | Ürün | Fiyat bandı | Bütçe | Beklenen dönüşüm | CPA | 80 TL tavanı |\n|---|---|---|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | Polaris Kışlık Bot | 1.260 TL | 3.333,33 TL | 302 | 11,04 TL | Uygun |\n| CMP-OPT-02 | SEO | Kinetix Polar Üst | 900 TL | 3.333,33 TL | 112 | 29,76 TL | Uygun |\n| CMP-OPT-03 | Google Ads | Koton Pijama Takımı | 880–1.500 TL | 3.333,33 TL | 27 | **123,46 TL** | **Aşıyor** |\n\n**Ajan 3 için notlar:**\n- **CPA aşımı:** Zarftaki `onay`, CPA denetiminden geçildiği anlamına gelmiyor. CMP-OPT-03 tavanı 43,46 TL aşıyor, bu yüzden Ajan 3'ün bu kampanyayı reddetmesi beklenir.\n- **Trend kanıtı yok:** Üç ürün de canlı Google Trends yükselişine değil, mevsimsel varsayıma göre seçildi. Çıktı bunu açıkça belirtiyor, yani \"güncel trend\" isteği bu turda tam karşılanmadı.\n- **CPA tahminleri simülasyon ürünü:** İlk iki kampanyanın CPA değeri kategoriye özel geçmişe değil, kanal genelindeki sentetik geçmişe dayanıyor. Yalnızca CMP-OPT-03 kategori geçmişini kullanıyor.\n- **Mevsim uyumsuzluğu:** CMP-OPT-03 \"mevsime uygun\" diye sunuluyor, ama örnek ürünü askılı ve şortlu bir pijama takımı.\n\nFiyatların tümü 150–1500 TL bandında, benzerlik skorları 0,66–0,72 arasında.\n\n**Çıktı:** `runs/run-20261222-211533-362c7e/tur2-ajan2-cikti.json`"
+    },
+    {
+      "tur": 3,
+      "ajan": "ajan3",
+      "durum": "red",
+      "dosya": "runs/run-20261222-211533-362c7e/tur3-ajan3-red.json",
+      "acp_ozet": "**Karar: RED.** Zarf Ajan 2'ye geri dönüyor, onay dosyası oluşmadı.\n\n| Kampanya | Kanal | Ürün | CPA | Tavan | Sonuç |\n|---|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | Polaris Kışlık Bot | 11,04 TL | 80 TL | Sorun yok |\n| CMP-OPT-02 | SEO | Kinetix Polar Üst | 29,76 TL | 80 TL | Sorun yok |\n| **CMP-OPT-03** | Google Ads | Koton Pijama Takımı | **123,46 TL** | 80 TL | **`esik_asimi`** |\n\n- **Red gerekçesi:** CMP-OPT-03'te 3.333,33 TL harcamaya karşılık 27 dönüşüm bekleniyor. Bu, CPA tavanını 43,46 TL aşıyor.\n- **Diğer denetimler:** Segment uyumu ile Ajan 1 ve şirket verisinden yapılan bağımsız hesaplamada ihlal bulunmadı. Tek sorun CPA.\n- **Ajan 2'nin yapması gereken:** CMP-OPT-03'ü daha düşük CPA'lı bir kanala taşımalı veya listeden çıkarmalı. Yalnızca `beklenen_donusum` değerini yükseltmek, şirket verisiyle uyuşmazsa yeniden red alır.\n\n**Trend kanıtı yok:** Görev güncel trendleri istiyor, ancak üç önerinin de `trend_gerekcesi` alanında canlı Google Trends yükselişi olmadığı ve ürünlerin mevsimsel varsayımla seçildiği yazıyor. Bu bir red nedeni değil, ama nihai raporda belirtilmeli.\n\nRed zarfı: `runs/run-20261222-211533-362c7e/tur3-ajan3-red.json`"
+    },
+    {
+      "tur": 4,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261222-211533-362c7e/tur4-ajan2-cikti.json",
+      "acp_ozet": "**Sonuç: ONAY.** CPA eşik ihlali giderildi. Google Ads hariç tutularak üretilen iki kampanya da 80 TL tavanının altında. Bunlar Ajan 2'nin sonuçları, Ajan 3 denetimi henüz yapılmadı.\n\n| Kampanya | Kanal | Ürün | Fiyat | Harcama | Beklenen dönüşüm | CPA | Benzerlik |\n|---|---|---|---|---|---|---|---|\n| CMP-OPT-01 | E-posta | Polaris Kışlık Bot | 1.259,99 TL | 5.000 TL | 454 | **11,01 TL** | 0,68 |\n| CMP-OPT-02 | SEO | Kinetix Polar Üst | 899,99 TL | 5.000 TL | 168 | **29,76 TL** | 0,66 |\n\n- **Red nedeni:** Önceki turda CPA'sı 123,46 TL olan CMP-OPT-03 yeni öneride yok.\n- **Bütçe ve fiyat:** 10.000 TL'lik bütçenin tamamı dağıtıldı. İki ürün de 150–1500 TL bandında.\n\n**Dikkat edilmesi gerekenler:**\n- **Trend kanıtı yok:** İki ürün tipi için de Google Trends'te canlı yükseliş bulunamadı. Ürünler mevsime uygunluk varsayımıyla seçildi, yani görevdeki \"güncel trend\" beklentisi tam karşılanmıyor.\n- **CPA tahmini genel:** Değerler ürün veya segment geçmişine değil, sentetik verideki kanal geneli ortalamasına dayanıyor.\n\n**Teslim dosyası:** `runs/run-20261222-211533-362c7e/tur4-ajan2-cikti.json` Ajan 3 denetimine hazır. Red dosyası oluşmadı."
+    },
+    {
+      "tur": 5,
+      "ajan": "ajan3",
+      "durum": "onay",
+      "dosya": "runs/run-20261222-211533-362c7e/tur5-ajan3-onay.json",
+      "acp_ozet": "**Karar: ONAY.** Ajan 2'nin 4. turda gönderdiği iki kampanya da denetimden geçti, reddedilen yok.\n\n| Kampanya | Ürün | Kanal | Fiyat | CPA (tavan 80 TL) | Benzerlik skoru |\n|---|---|---|---|---|---|\n| CMP-OPT-01 | Polaris Kışlık Bot | E-posta | 1.259,99 TL | 11,01 TL | 0,68 |\n| CMP-OPT-02 | Kinetix Polar Üst | SEO | 899,99 TL | 29,76 TL | 0,66 |\n\n- **Denetimler:** CPA tavanı, segment uyumu, şirket CSV'si ve Ajan 1 ham verisiyle karşılaştırma kontrollerinin dördü de \"geçti\".\n- **Fiyat bandı:** İki ürün de 150-1500 TL aralığında.\n\n**Dikkat edilmesi gerekenler:**\n- **Trend kanıtı yok:** Rapora göre iki ürün tipi için de Google Trends'te canlı yükseliş bulunmuyor. Ürünler mevsime uygunluk varsayımıyla seçilmiş, bu yüzden \"güncel trend\" olarak sunulmamalı.\n- **CPA simülasyon sonucu:** Değerler sentetik şirket verisine dayanıyor, gerçek kampanya performansı değil.\n- **Metin düzeltmesi gerekiyor:** Fiyatlar \"1.260–1.260 TL\" ve \"900–900 TL\" gibi tek değerli aralık olarak yazılmış. Ürün adlarında da \"PolarisDEO.Z\" ve \"KinetixPolar\" gibi bitişik yazımlar var. Yayından önce düzeltilmeli.\n\nOnay raporu `runs/run-20261222-211533-362c7e/tur5-ajan3-onay.json` dosyasına yazıldı. Bu turda red dosyası oluşmadı."
+    }
+  ],
+  "red_gecmisi": [
+    {
+      "tur": 3,
+      "red_turu": 1,
+      "zarf": {
+        "durum": "red",
+        "gonderen_ajan": "ajan3",
+        "hedef_ajan": "ajan2",
+        "zaman_damgasi": "2026-12-22T21:19:45Z",
+        "gerekce": "Kampanya simülasyonu kabul edilebilir maliyet eşiğini (CPA Tavanı) aşıyor.",
+        "sorunlu_alanlar": [
+          {
+            "kampanya_kodu": "CMP-OPT-03",
+            "alan": "simule_cpa_tl",
+            "hata_turu": "esik_asimi",
+            "mevcut_deger": 123.46,
+            "beklenen_ust_sinir": 80.0,
+            "mesaj": "Hesaplanan simule_cpa_tl (123.46 TL) hedef tavan eşik olan 80.00 TL değerini aşıyor."
+          }
+        ]
+      }
+    }
+  ],
+  "son_cikti": {
+    "durum": "onay",
+    "gonderen_ajan": "ajan3",
+    "hedef_ajan": "kullanici",
+    "zaman_damgasi": "2026-12-22T21:21:04Z",
+    "oneri_id": "PROP-202612-01",
+    "kaynak": "PrimeBee Sentetik + Marka Sitesi NLP",
+    "nihai_rapor": {
+      "toplam_kampanya": 2,
+      "onaylanan_kampanyalar": [
+        {
+          "kampanya_kodu": "CMP-OPT-01",
+          "kanal": "E-posta",
+          "kategori": "Moda",
+          "hedef_bolge": "TR-Marmara",
+          "uretilmis_baslik": "A101 Aktüel Önerisi: Polaris Kışlık Bot (1.260–1.260 TL)",
+          "uretilmis_metin": "Öne çıkan aktüel adayı: Polaris Kışlık Bot (A101, 1.260–1.260 TL). Mevsime uygun bir seçim. Örnek: PolarisDEO.Z Siyah Kadın Bot (1259.99 TL).",
+          "benzerlik_skoru": 0.68,
+          "planlanan_harcama_tl": 5000.0,
+          "beklenen_donusum": 454,
+          "simule_cpa_tl": 11.01,
+          "hedef_cpa_max": 80.0,
+          "yerli_marka": "Polaris",
+          "urun_tipi": "Kışlık Bot",
+          "aktuel_fiyat_bandi_tl": "1.260–1.260 TL",
+          "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
+        },
+        {
+          "kampanya_kodu": "CMP-OPT-02",
+          "kanal": "SEO",
+          "kategori": "Moda",
+          "hedef_bolge": "TR-Marmara",
+          "uretilmis_baslik": "Kinetix Polar Üst Fiyat ve A101 Aktüel Seçeneği",
+          "uretilmis_metin": "A101 aktüel kapsamında Kinetix Polar Üst ürünleri 900–900 TL bandında. Mevsime uygun bir seçim. Örnek: KinetixPolar Kadın Lila WB POLAR 7SN160 (899.99 TL).",
+          "benzerlik_skoru": 0.66,
+          "planlanan_harcama_tl": 5000.0,
+          "beklenen_donusum": 168,
+          "simule_cpa_tl": 29.76,
+          "hedef_cpa_max": 80.0,
+          "yerli_marka": "Kinetix",
+          "urun_tipi": "Polar Üst",
+          "aktuel_fiyat_bandi_tl": "900–900 TL",
+          "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
+        }
+      ],
+      "reddedilen_kampanyalar": [],
+      "denetimler": {
+        "cpa_tavani": "gecti",
+        "segment_uyumu": "gecti",
+        "ham_veri_sirket_csv": "gecti",
+        "ham_veri_ajan1": "gecti"
+      }
+    }
+  }
+}

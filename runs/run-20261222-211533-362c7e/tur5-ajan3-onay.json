@@ -1,0 +1,54 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan3",
+  "hedef_ajan": "kullanici",
+  "zaman_damgasi": "2026-12-22T21:21:04Z",
+  "oneri_id": "PROP-202612-01",
+  "kaynak": "PrimeBee Sentetik + Marka Sitesi NLP",
+  "nihai_rapor": {
+    "toplam_kampanya": 2,
+    "onaylanan_kampanyalar": [
+      {
+        "kampanya_kodu": "CMP-OPT-01",
+        "kanal": "E-posta",
+        "kategori": "Moda",
+        "hedef_bolge": "TR-Marmara",
+        "uretilmis_baslik": "A101 Aktüel Önerisi: Polaris Kışlık Bot (1.260–1.260 TL)",
+        "uretilmis_metin": "Öne çıkan aktüel adayı: Polaris Kışlık Bot (A101, 1.260–1.260 TL). Mevsime uygun bir seçim. Örnek: PolarisDEO.Z Siyah Kadın Bot (1259.99 TL).",
+        "benzerlik_skoru": 0.68,
+        "planlanan_harcama_tl": 5000.00,
+        "beklenen_donusum": 454,
+        "simule_cpa_tl": 11.01,
+        "hedef_cpa_max": 80.00,
+        "yerli_marka": "Polaris",
+        "urun_tipi": "Kışlık Bot",
+        "aktuel_fiyat_bandi_tl": "1.260–1.260 TL",
+        "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
+      },
+      {
+        "kampanya_kodu": "CMP-OPT-02",
+        "kanal": "SEO",
+        "kategori": "Moda",
+        "hedef_bolge": "TR-Marmara",
+        "uretilmis_baslik": "Kinetix Polar Üst Fiyat ve A101 Aktüel Seçeneği",
+        "uretilmis_metin": "A101 aktüel kapsamında Kinetix Polar Üst ürünleri 900–900 TL bandında. Mevsime uygun bir seçim. Örnek: KinetixPolar Kadın Lila WB POLAR 7SN160 (899.99 TL).",
+        "benzerlik_skoru": 0.66,
+        "planlanan_harcama_tl": 5000.00,
+        "beklenen_donusum": 168,
+        "simule_cpa_tl": 29.76,
+        "hedef_cpa_max": 80.00,
+        "yerli_marka": "Kinetix",
+        "urun_tipi": "Polar Üst",
+        "aktuel_fiyat_bandi_tl": "900–900 TL",
+        "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 22.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
+      }
+    ],
+    "reddedilen_kampanyalar": [],
+    "denetimler": {
+      "cpa_tavani": "gecti",
+      "segment_uyumu": "gecti",
+      "ham_veri_sirket_csv": "gecti",
+      "ham_veri_ajan1": "gecti"
+    }
+  }
+}

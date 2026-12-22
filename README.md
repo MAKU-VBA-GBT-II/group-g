@@ -6,13 +6,13 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 ## Çok Ajanlı Şirket Programı — Hızlı Başlangıç
 
-**Senaryo:** PrimeBee bir dijital pazarlama ajansıdır. Kullanıcı bir iş tanımı (kategori, hedef bölge, toplam bütçe, CPA tavanı) girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
+**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL), bölge, toplam bütçe ve CPA tavanı girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
 
 | Ajan | Görev | Skill'ler |
 |---|---|---|
-| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye'den Playwright ile canlı trend verisi toplar, PII temizler, sözleşmeye uygun zarfla teslim eder | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
-| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 verisini şirketin kampanya verisiyle birleştirir; reklam metni, TF-IDF benzerlik skoru ve CPA hesaplar | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
-| **Ajan 3 — Denetim ve Son Çıktı** | CPA eşiği ve sözleşme denetimi yapar; onayda nihai rapor, aşımda gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
+| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye (`category=2/16`) ve robots.txt izinli yerli marka sitelerinden (FLO, Koton) giyim–ayakkabı ürün/fiyat bandı toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
+| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 çıktısını şirketin kampanya verisiyle kategori bazlı CPA üzerinden birleştirir; yerli marka + somut ürün aktüel kampanya metni, TF-IDF benzerlik skoru ve CPA hesaplar | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
+| **Ajan 3 — Denetim ve Son Çıktı** | CPA tavanının yanında perakendeci–marka–fiyat segment uyumunu ve Ajan 1 / şirket CSV ham verisinden bağımsız metrik tutarlılığını denetler; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
 
 Red zarfı gelirse Çekirdek işi ilgili ajana **geri gönderir** (en fazla 2 tur; sınır aşılınca çökmeden `ust_sinir_asildi` ile durur). Tüm araç izleri `runs/<oturum-id>/session.jsonl` birleşik oturum kaydına yazılır. Ortak mesaj biçimi: [`docs/mesaj-bicimi.md`](docs/mesaj-bicimi.md) · Ajan/skill listesi: [`AGENTS.md`](AGENTS.md).
 
@@ -67,14 +67,17 @@ Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
 Aynı iş hem **Google Antigravity (`agy acp`)** hem de **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile uçtan uca (doğrudan onay + geri gönderme döngüsü) doğrulanmıştır. Ayrıntılı süre/davranış karşılaştırması: [`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md).
 
-- **Claude Code (`claude-agent-acp`) — geri gönderme döngüsü:** [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
+- **Claude Code (`claude-agent-acp`) — yeni yerli perakendeci aktüel akışı + 4/4 bağımsız denetim + geri gönderme (`A101`, `150–1500 TL`):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/)
+- **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüsü:** [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
 - **Antigravity (`agy acp`) — geri gönderme döngüsü:** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
 
 ```text
-Ajan 1 → Ajan 2 → Ajan 3 [RED: Google Ads CPA 123.46 > 80.00] → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY]
+Ajan 1 [A101 150–1500 TL: Polaris Kışlık Bot, Kinetix Polar Üst, Koton Pijama]
+  → Ajan 2 [3 perakende önerisi] → Ajan 3 [RED: Google Ads CPA 123.46 > 80.00]
+  → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY: cpa_tavani / segment_uyumu / ham_veri_sirket_csv / ham_veri_ajan1 = gecti]
 durum: onay | red_turu: 1/2 | toplam_kampanya: 2
-  CMP-OPT-01  E-posta  simule_cpa_tl: 11.01  (hedef_cpa_max: 80.00)
-  CMP-OPT-02  SEO      simule_cpa_tl: 29.76  (hedef_cpa_max: 80.00)
+  CMP-OPT-01  E-posta  Polaris Kışlık Bot (1.260 TL)  simule_cpa_tl: 11.01  (hedef_cpa_max: 80.00)
+  CMP-OPT-02  SEO      Kinetix Polar Üst  (900 TL)    simule_cpa_tl: 29.76  (hedef_cpa_max: 80.00)
 ```
 
 Özet: `runs/<oturum-id>/ozet.json` · Birleşik kayıt: `runs/<oturum-id>/session.jsonl`
