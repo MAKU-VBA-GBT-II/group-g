@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -27,7 +28,13 @@ from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from cekirdek import CekirdekACP, _guvenli_yazdir, utc_now, yollari_anonimize_et  # noqa: E402
+from cekirdek import (  # noqa: E402
+    CekirdekACP,
+    IptalEdildiHatasi,
+    _guvenli_yazdir,
+    utc_now,
+    yollari_anonimize_et,
+)
 
 
 AJAN_ETIKETLERI = {
@@ -54,11 +61,14 @@ class GorevIstegi:
     """Kullanıcının programa verdiği tekil iş tanımı."""
 
     gorev_metni: str = (
-        "Moda kategorisi için güncel rakip/trend verilerini topla, "
-        "maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle."
+        "Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, "
+        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle."
     )
     kategori: str = "Moda"
     hedef_bolge: str = "TR-Marmara"
+    hedef_perakendeci: str = "A101"
+    aktuel_fiyat_min_tl: float = 150.0
+    aktuel_fiyat_max_tl: float = 750.0
     toplam_butce: float = 10000.0
     hedef_cpa_max: float = 80.0
     kampanya_sayisi: int = 3
@@ -187,7 +197,11 @@ def red_kanallarini_cikar(
     red_zarfi: Dict[str, Any],
     son_ajan2_zarfi: Optional[Dict[str, Any]],
 ) -> List[str]:
-    """Ajan 3 red zarfındaki kampanya kodlarından eşiği aşan kanalları çıkarır."""
+    """Ajan 3 red zarfındaki yalnızca CPA eşik aşımı (esik_asimi) kampanya kanallarını çıkarır.
+
+    Segment uyumu (segment_uyumsuzlugu), ham veri tutarlılığı (ham_veri_uyumsuzlugu) veya eksik
+    alan (eksik_alan) redleri kanal kaynaklı olmadığı için pazarlama kanallarını hariç tutmaz.
+    """
     if not son_ajan2_zarfi:
         return []
     kampanyalar = son_ajan2_zarfi.get("onerilen_kampanyalar", [])
@@ -199,6 +213,11 @@ def red_kanallarini_cikar(
     kanallar: List[str] = []
     for sorun in red_zarfi.get("sorunlu_alanlar", []):
         if not isinstance(sorun, dict):
+            continue
+        hata_turu = sorun.get("hata_turu")
+        alan = sorun.get("alan")
+        cpa_esik_hatasi = (hata_turu == "esik_asimi") or (not hata_turu and alan == "simule_cpa_tl")
+        if not cpa_esik_hatasi:
             continue
         kod = sorun.get("kampanya_kodu") or sorun.get("kayit_id")
         kanal = kod_kanal.get(kod)
@@ -231,6 +250,8 @@ class ZincirOrkestrator:
         olay_callback: Optional[Callable[[Dict[str, Any]], None]] = None,
         runs_dizini: Optional[Path] = None,
         ek_env: Optional[Dict[str, str]] = None,
+        yanit_zaman_asimi_sn: Optional[float] = None,
+        iptal_event: Optional[threading.Event] = None,
     ):
         self.config_path = Path(config_path).resolve()
         self.calisma_dizini = self.config_path.parent
@@ -242,6 +263,8 @@ class ZincirOrkestrator:
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
         self.ek_env = dict(ek_env or {})
+        self.yanit_zaman_asimi_sn = yanit_zaman_asimi_sn
+        self.iptal_event = iptal_event
 
         if runs_dizini is not None:
             self.runs_dizini = Path(runs_dizini)
@@ -307,6 +330,21 @@ class ZincirOrkestrator:
             "--cikti",
             cikti_yol,
         ]
+        if istek.kategori == "Moda":
+            komut_parcalari.extend([
+                "--mod",
+                "perakende",
+                "--hedef-perakendeci",
+                istek.hedef_perakendeci,
+                "--fiyat-min",
+                f"{istek.aktuel_fiyat_min_tl:g}",
+                "--fiyat-max",
+                f"{istek.aktuel_fiyat_max_tl:g}",
+                "--urun-sayisi",
+                str(max(1, istek.kampanya_sayisi)),
+            ])
+        else:
+            komut_parcalari.extend(["--mod", "genel"])
         if istek.sorgu:
             komut_parcalari.extend(["--sorgu", istek.sorgu])
         komut = _komut_bicimle(komut_parcalari)
@@ -324,6 +362,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN1] Sen PrimeBee Ajan 1 (Web Veri Toplama) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan1-alma/SKILL.md, skills/ajan1-isleme/SKILL.md, skills/ajan1-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen aşağıdaki komutu çalıştırarak güncel ve sözleşmeye (docs/mesaj-bicimi.md) uygun çıktıyı üret:\n"
@@ -378,6 +417,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Birleştirme ve Analiz) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan2-alma/SKILL.md, skills/ajan2-isleme/SKILL.md, skills/ajan2-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen Ajan 1'in gerçek çıktısını ({girdi_yol}) şirketin sentetik verisiyle birleştirmek için şu komutu çalıştır:\n"
@@ -406,6 +446,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
+            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan3-alma/SKILL.md, skills/ajan3-isleme/SKILL.md, skills/ajan3-teslim/SKILL.md.\n"
             f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:\n"
             f"KOMUT: {komut}\n"
@@ -428,6 +469,9 @@ class ZincirOrkestrator:
         son_hata: Optional[Exception] = None
 
         for deneme in range(1, max_baslatma_denemesi + 1):
+            if self.iptal_event is not None and self.iptal_event.is_set():
+                raise IptalEdildiHatasi("Koşu kullanıcı tarafından durduruldu.")
+
             cekirdek = CekirdekACP(
                 config_path=self.config_path,
                 arac_adi=arac_adi,
@@ -449,6 +493,8 @@ class ZincirOrkestrator:
                     "PRIMEBEE_TUR": str(tur),
                     "PRIMEBEE_RED_TURU": str(red_turu),
                 },
+                yanit_zaman_asimi_sn=self.yanit_zaman_asimi_sn,
+                iptal_event=self.iptal_event,
             )
             oturum_acildi = False
             try:
@@ -457,6 +503,8 @@ class ZincirOrkestrator:
                 cekirdek.oturum_olustur()
                 oturum_acildi = True
                 return cekirdek.gorev_calistir(prompt)
+            except IptalEdildiHatasi:
+                raise
             except Exception as exc:
                 son_hata = exc
                 if oturum_acildi or deneme >= max_baslatma_denemesi:
@@ -482,7 +530,11 @@ class ZincirOrkestrator:
                 )
             finally:
                 cekirdek.kapat()
-            time.sleep(3 * deneme)
+            if self.iptal_event is not None:
+                if self.iptal_event.wait(timeout=3 * deneme):
+                    raise IptalEdildiHatasi("Koşu kullanıcı tarafından durduruldu.")
+            else:
+                time.sleep(3 * deneme)
 
         raise son_hata or RuntimeError("ACP oturumu başlatılamadı.")
 
@@ -519,6 +571,9 @@ class ZincirOrkestrator:
                 "gorev_metni": istek.gorev_metni,
                 "kategori": istek.kategori,
                 "hedef_bolge": istek.hedef_bolge,
+                "hedef_perakendeci": istek.hedef_perakendeci,
+                "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
+                "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                 "toplam_butce": istek.toplam_butce,
                 "hedef_cpa_max": istek.hedef_cpa_max,
                 "kampanya_sayisi": istek.kampanya_sayisi,
@@ -540,6 +595,8 @@ class ZincirOrkestrator:
 
         try:
             while tur < max_toplam_adim:
+                if self.iptal_event is not None and self.iptal_event.is_set():
+                    raise IptalEdildiHatasi("Koşu kullanıcı tarafından durduruldu.")
                 tur += 1
                 _guvenli_yazdir(
                     f"\n{'#' * 64}\n"
@@ -663,6 +720,9 @@ class ZincirOrkestrator:
                         gorev_metni=istek.gorev_metni,
                         kategori=istek.kategori,
                         hedef_bolge=istek.hedef_bolge,
+                        hedef_perakendeci=istek.hedef_perakendeci,
+                        aktuel_fiyat_min_tl=istek.aktuel_fiyat_min_tl,
+                        aktuel_fiyat_max_tl=istek.aktuel_fiyat_max_tl,
                         toplam_butce=istek.toplam_butce,
                         hedef_cpa_max=istek.hedef_cpa_max,
                         kampanya_sayisi=aktif_kampanya_sayisi,
@@ -929,6 +989,18 @@ class ZincirOrkestrator:
                     )
                     son_cikti = zarf
                     break
+        except IptalEdildiHatasi as exc:
+            nihai_durum = "iptal_edildi"
+            nihai_mesaj = str(exc) or "Koşu kullanıcı tarafından durduruldu."
+            self._olay_yaz(
+                log_dosyasi,
+                oid,
+                "zincir_iptal_edildi",
+                {"mesaj": nihai_mesaj},
+                aktif_ajan=aktif_ajan,
+                tur=tur,
+                red_turu=red_turu,
+            )
         except Exception as exc:
             nihai_durum = "hata"
             nihai_mesaj = f"Orkestratör çalışırken hata oluştu: {exc}"
@@ -969,6 +1041,9 @@ class ZincirOrkestrator:
                     "gorev_metni": istek.gorev_metni,
                     "kategori": istek.kategori,
                     "hedef_bolge": istek.hedef_bolge,
+                    "hedef_perakendeci": istek.hedef_perakendeci,
+                    "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
+                    "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                     "toplam_butce": istek.toplam_butce,
                     "hedef_cpa_max": istek.hedef_cpa_max,
                     "kampanya_sayisi": istek.kampanya_sayisi,
@@ -1017,6 +1092,9 @@ def main() -> int:
     parser.add_argument("--gorev", type=str, default=GorevIstegi.gorev_metni, help="Kullanıcı iş tanımı")
     parser.add_argument("--kategori", type=str, default="Moda", help="Hedef sektör/kategori")
     parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
+    parser.add_argument("--hedef-perakendeci", type=str, default="A101", help="Hedef yerli perakendeci (A101/BİM/Şok/Migros)")
+    parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
+    parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
     parser.add_argument("--toplam-butce", type=float, default=10000.0, help="Toplam kampanya bütçesi (TL)")
     parser.add_argument("--hedef-cpa-max", type=float, default=80.0, help="Hedef tavan CPA eşiği (TL)")
     parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
@@ -1035,6 +1113,9 @@ def main() -> int:
         gorev_metni=args.gorev,
         kategori=args.kategori,
         hedef_bolge=args.hedef_bolge,
+        hedef_perakendeci=args.hedef_perakendeci,
+        aktuel_fiyat_min_tl=args.fiyat_min,
+        aktuel_fiyat_max_tl=args.fiyat_max,
         toplam_butce=args.toplam_butce,
         hedef_cpa_max=args.hedef_cpa_max,
         kampanya_sayisi=args.kampanya_sayisi,

@@ -84,6 +84,33 @@ Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library)
 
 ---
 
+### 2.3. Perakende Modu Ek Alanları (#118 — yerli perakendeci aktüel giyim–ayakkabı)
+
+Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu alanlar **aynen korunur** (Ajan 2 geriye uyumludur); her kayda ve zarfa aşağıdaki alanlar eklenir. Alan adları PR #123'teki ortak sözleşmeyle aynıdır.
+
+| Alan Adı | Düzey | Tip | Açıklama |
+|---|---|---|---|
+| `kaynak` | Kayıt | String | Canlı Google Trends yükselişiyle desteklenen üründe `Google Trends`; trend kanıtı olmayan, fiyatı marka sitesinden alınan üründe `Marka Sitesi` (yeni geçerli değer) |
+| `kategori` | Kayıt | String | Perakende modunda daima `Moda`; Spor'a sessizce düşülmez |
+| `hedef_perakendeci` | Zarf + Kayıt | String | `A101`, `BİM`, `Şok` veya `Migros` |
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Zarf | Float | İstenen aktüel fiyat bandı (varsayılan 150–750 TL) |
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Kayıt | Float | Seçilen markanın bant içindeki ürünlerinin gözlenen en düşük / en yüksek fiyatı |
+| `yerli_marka` | Kayıt | String | Ör. `Koton`, `Kinetix`, `Lumberjack`, `Polaris`, `FLO` |
+| `urun_tipi` | Kayıt | String | Ör. `Kışlık Bot`, `Polar Üst`, `Pijama Takımı`, `Çorap` |
+| `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir bant, ör. `200–580 TL` |
+| `ornek_urunler` | Kayıt | List | En fazla 3 `{ad, fiyat_tl}`: marka sitesinde görülen gerçek ürün adı ve güncel (indirimli) fiyat |
+| `bant_ici_urun_sayisi` | Kayıt | Integer | Bant içinde kalan ürün sayısı |
+| `urun_kaynak_url` | Kayıt | String | Fiyatların okunduğu robots.txt izinli kategori sayfası |
+| `trend_kanit` | Kayıt | String | `canli_trend` (Google Trends'te o gün yükselen eşleşme var) veya `mevsimsel` (yok; mevsime göre seçildi, trend kanıtı değildir) |
+| `trend_gerekcesi` | Kayıt | String | Trend bağlantısının kısa, dürüst açıklaması |
+| `trend_puani` | Kayıt | Integer | `canli_trend`'de `hacim_puana_cevir()` sonucu; `mevsimsel`'de sabit `40` (öncelik puanı, Google indeksi değil) |
+| `elenen_trendler` | Zarf | List | `{trend, neden, detay}`; `neden`: `luks_marka` (ör. Hermès), `spor_gundem`, `kapsam_disi` |
+| `elenen_urun_tipleri` | Zarf | List | `{urun_tipi, neden, ozet}`; `neden`: `fiyat_bandi_disi`, `fiyat_verisi_yok` |
+
+Bant içinde hiç yerli marka ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
+
+---
+
 ## 3. Ajan 2 ➔ Ajan 3 Mesaj Formatı (Zenginleştirilmiş Analiz ve Kampanya Önerisi)
 
 Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin sentetik geçmiş performans verisi (`data/kampanya-simulasyon-g3.csv`) ile birleştirir; Python/NLP ile yeni metin türetir ve TF-IDF Cosine Similarity ile benzerlik skorunu hesaplayarak Ajan 3'e teslim eder:
@@ -105,6 +132,12 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 | `beklenen_donusum`| Integer | Evet | Tahmini satın alma / dönüşüm adedi ($> 0$) |
 | `simule_cpa_tl` | Float | Evet | Kampanyanın simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$) |
 | `hedef_cpa_max` | Float | Evet | Şirketin kabul ettiği tavan CPA eşiği |
+| `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
+| `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
+| `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
+| `trend_gerekcesi` | String | Koşullu | Ajan 1'in trend gerekçesi; `mevsimsel` kayıtta "şu an trend" iddiası taşımaz |
+
+> **Koşullu alanlar:** Dört kampanya alanı (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) kampanya satırına eklenir ve mevcut alanların sonuna gelir. Aynı durumda Ajan 2 üst zarfının sonuna `hedef_perakendeci` eklenir; Ajan 1 zarfında varsa `aktuel_fiyat_min_tl` ve `aktuel_fiyat_max_tl` de taşınır (Ajan 3 bağımsız denetimi için). Perakende olmayan kayıtlarda çıktı eskisi gibidir.
 
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 

@@ -29,9 +29,21 @@ RESMI_KOMUTLAR = {
 }
 
 
+def _mevcut_ayar_dosyalari() -> list[str]:
+    dosyalar = ["config.example.json"]
+    if (KOK / "config.json").exists():
+        dosyalar.insert(0, "config.json")
+    return dosyalar
+
+
+def _ayar_yolu() -> Path:
+    aday = KOK / "config.json"
+    return aday if aday.exists() else (KOK / "config.example.json")
+
+
 class TestAyarDosyalari(unittest.TestCase):
     def test_demo_araclari_resmi_komutlarla_tanimli_ve_bomsuz(self) -> None:
-        for ad in ("config.json", "config.example.json"):
+        for ad in _mevcut_ayar_dosyalari():
             with self.subTest(dosya=ad):
                 ham = (KOK / ad).read_bytes()
                 self.assertFalse(ham.startswith(b"\xef\xbb\xbf"), f"{ad} UTF-8 BOM içermemeli")
@@ -42,7 +54,7 @@ class TestAyarDosyalari(unittest.TestCase):
                 self.assertIn(ayar["aktif_arac"], ayar["araclar"])
 
     def test_ayar_dosyalarinda_anahtar_yok(self) -> None:
-        for ad in ("config.json", "config.example.json"):
+        for ad in _mevcut_ayar_dosyalari():
             metin = (KOK / ad).read_text(encoding="utf-8").lower()
             for yasak in ("api_key", "apikey", "sk-", "token", "secret"):
                 self.assertNotIn(yasak, metin, f"{ad} içinde '{yasak}' bulunmamalı")
@@ -51,11 +63,12 @@ class TestAyarDosyalari(unittest.TestCase):
         satirlar = (KOK / ".gitignore").read_text(encoding="utf-8").splitlines()
         self.assertIn(".venv/", satirlar)
         self.assertIn(".env", satirlar)
+        self.assertIn("config.json", satirlar)
 
 
 class TestAltSurecOrtami(unittest.TestCase):
     def _gecici_repo(self, gecici: Path) -> Path:
-        shutil.copyfile(KOK / "config.json", gecici / "config.json")
+        shutil.copyfile(_ayar_yolu(), gecici / "config.json")
         return gecici / "config.json"
 
     def test_venv_path_basinda_ve_pythonutf8(self) -> None:
@@ -82,7 +95,7 @@ class TestAltSurecOrtami(unittest.TestCase):
 
 class TestKomutCozumu(unittest.TestCase):
     def setUp(self) -> None:
-        self.cekirdek = CekirdekACP(config_path=KOK / "config.json", arac_adi="mock")
+        self.cekirdek = CekirdekACP(config_path=_ayar_yolu(), arac_adi="mock")
 
     def test_python_sys_executable_ile_cozulur(self) -> None:
         self.assertEqual(self.cekirdek._komut_listesi_coz("python", ["a.py"])[0], sys.executable)

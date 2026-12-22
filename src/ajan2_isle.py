@@ -7,6 +7,7 @@ Ajan 1'in trend kelimeleri). Benzerlik KELİME (sözcüksel) benzerliğidir, anl
 import json
 import math
 import re
+import unicodedata
 from collections import Counter
 
 import pandas as pd
@@ -31,15 +32,22 @@ METIN_SABLONLARI = {
     "E-posta": "Sizin için seçtik: {konu} ürünlerinde PrimeBee {firsat_k} fırsatı. Bu avantajı kaçırmamak için bağlantıya tıklayın.",
     "SEO": "{konu} seçeneklerini karşılaştırın ve PrimeBee ile {firsat_k} fırsatlarını detaylı rehberimizde inceleyin.",
 }
-DURAK_KELIMELER = {"ve", "ile", "bir", "için", "de", "da", "bu", "mi", "mı", "mu", "mü", "en", "çok"}
+DURAK_KELIMELER = {"ve", "ile", "bir", "icin", "de", "da", "bu", "mi", "mu", "en", "cok"}
+TR_ASCII = str.maketrans("çğıöşü", "cgiosu")
 
 
 def tr_kucuk(metin):
     return metin.replace("İ", "i").replace("I", "ı").lower()
 
 
+def ascii_katla(metin):
+    """Türkçe harfleri ve aksanları (é, â ...) ASCII karşılığına indirger: Elazığspor ile Elazigspor aynı kelime olur."""
+    metin = tr_kucuk(metin).translate(TR_ASCII)
+    return "".join(c for c in unicodedata.normalize("NFKD", metin) if not unicodedata.combining(c))
+
+
 def kelimeler(metin):
-    return [k for k in re.findall(r"[a-zçğıöşü0-9]+", tr_kucuk(metin)) if k not in DURAK_KELIMELER]
+    return [k for k in re.findall(r"[a-z0-9]+", ascii_katla(metin)) if k not in DURAK_KELIMELER]
 
 
 def tfidf_vektorleri(belgeler):
@@ -78,12 +86,20 @@ def sirket_verisi_oku(yol):
 
 
 def kanal_gecmisi(df, kategori):
-    """Kanal bazlı geçmiş: CPA = Σ harcama / Σ dönüşüm. Kategorinin kendi kanalı 'kategori', diğerleri 'kanal_geneli'."""
-    ozet = df.groupby("kanal").agg(harcama=("harcama_tl", "sum"), donusum=("donusum", "sum")).reset_index()
-    ozet["cpa"] = ozet["harcama"] / ozet["donusum"]
-    kendi = set(df.loc[df["kategori"] == kategori, "kanal"])
-    ozet["gecmis"] = ozet["kanal"].map(lambda k: "kategori" if k in kendi else "kanal_geneli")
-    return ozet.sort_values("cpa").reset_index(drop=True)
+    """Kanal bazlı geçmiş: CPA = Σ harcama / Σ dönüşüm.
+    Kanalın seçilen kategoride satırı varsa CPA yalnızca o satırlardan hesaplanır ('kategori');
+    yoksa kanalın tüm geçmişinden ('kanal_geneli'). Sıralama bu CPA'ya göre yapılır."""
+    def cpa_tablosu(alt):
+        t = alt.groupby("kanal").agg(harcama=("harcama_tl", "sum"), donusum=("donusum", "sum")).reset_index()
+        t["cpa"] = t["harcama"] / t["donusum"]
+        return t
+
+    kendi = cpa_tablosu(df[df["kategori"] == kategori])
+    kendi["gecmis"] = "kategori"
+    genel = cpa_tablosu(df[~df["kanal"].isin(kendi["kanal"])])
+    genel["gecmis"] = "kanal_geneli"
+    parcalar = [t for t in (kendi, genel) if not t.empty]
+    return pd.concat(parcalar, ignore_index=True).sort_values("cpa").reset_index(drop=True)
 
 
 def en_iyi_firsat_kelimesi(df, kategori):
@@ -105,6 +121,70 @@ def metin_uret(kanal, konu, firsat):
             kalip_m.format(konu=konu, firsat_k=tr_kucuk(firsat)))
 
 
+TREND_CUMLELERI = {
+    "canli_trend": "Arama ilgisi şu an yükselişte.",
+    "mevsimsel": "Mevsime uygun bir seçim.",
+}
+PERAKENDE_BASLIK = {
+    "Meta Ads": "{perakendeci} Aktüel İçin {marka} {urun} ({bant})",
+    "Google Ads": "{marka} {urun} — {perakendeci} Aktüel, {bant}",
+    "TikTok Ads": "{perakendeci} Rafı İçin {marka} {urun}: {bant}",
+    "E-posta": "{perakendeci} Aktüel Önerisi: {marka} {urun} ({bant})",
+    "SEO": "{marka} {urun} Fiyat ve {perakendeci} Aktüel Seçeneği",
+}
+PERAKENDE_METIN = {
+    "Meta Ads": "{perakendeci} aktüel rafı için {marka} {urun} ({bant}). {trend_cumle}{ornek}",
+    "Google Ads": "{marka} {urun}, {bant} fiyat bandında {perakendeci} aktüel adayı. {trend_cumle}{ornek}",
+    "TikTok Ads": "{perakendeci} için yerli marka {marka} {urun} ({bant}) önerisi. {trend_cumle}{ornek}",
+    "E-posta": "Öne çıkan aktüel adayı: {marka} {urun} ({perakendeci}, {bant}). {trend_cumle}{ornek}",
+    "SEO": "{perakendeci} aktüel kapsamında {marka} {urun} ürünleri {bant} bandında. {trend_cumle}{ornek}",
+}
+_PERAKENDE_ZORUNLU = ("hedef_perakendeci", "yerli_marka", "urun_tipi", "aktuel_fiyat_bandi_tl", "trend_gerekcesi")
+
+
+def perakende_mi(kayit):
+    """Kaydın Ajan 1 perakende modu alanlarını taşıyıp taşımadığını kontrol eder (#118)."""
+    return all(kayit.get(a) not in (None, "") for a in _PERAKENDE_ZORUNLU)
+
+
+def perakende_metin_uret(kanal, kayit):
+    """Perakende kaydı için kanal tonunda başlık ve metin üretir; mevsimsel kayıtta yükseliş iddiası kurmaz."""
+    kalip_b = PERAKENDE_BASLIK.get(kanal, PERAKENDE_BASLIK["Meta Ads"])
+    kalip_m = PERAKENDE_METIN.get(kanal, PERAKENDE_METIN["Meta Ads"])
+    ornekler = kayit.get("ornek_urunler") or []
+    ornek = ""
+    if ornekler and isinstance(ornekler[0], dict) and ornekler[0].get("ad"):
+        ilk = ornekler[0]
+        fiyat = ilk.get("fiyat_tl")
+        if isinstance(fiyat, (int, float)) and not isinstance(fiyat, bool):
+            ornek = f" Örnek: {ilk['ad']} ({fiyat:.2f} TL)."
+        else:
+            ornek = f" Örnek: {ilk['ad']}."
+    alanlar = {
+        "marka": kayit["yerli_marka"],
+        "urun": kayit["urun_tipi"],
+        "perakendeci": kayit["hedef_perakendeci"],
+        "bant": kayit["aktuel_fiyat_bandi_tl"],
+        "trend_cumle": TREND_CUMLELERI.get(kayit.get("trend_kanit"), ""),
+        "ornek": ornek,
+    }
+    baslik = kalip_b.format(**alanlar)
+    metin = re.sub(r"\s+", " ", kalip_m.format(**alanlar)).strip()
+    return baslik, metin
+
+
+def perakende_alanlari(kayit):
+    """Perakende kaydından kampanya satırına eklenecek alanları döndürür (#118)."""
+    if not perakende_mi(kayit):
+        return {}
+    return {
+        "yerli_marka": kayit["yerli_marka"],
+        "urun_tipi": kayit["urun_tipi"],
+        "aktuel_fiyat_bandi_tl": kayit["aktuel_fiyat_bandi_tl"],
+        "trend_gerekcesi": kayit["trend_gerekcesi"],
+    }
+
+
 def uret(mesaj, df, simdi, toplam_butce=10000.0, hedef_cpa_max=80.0, kampanya_sayisi=3, haric_kanallar=()):
     """Doğrulanmış Ajan 1 mesajından 'Ajan 2 -> Ajan 3' zarfını (docs/mesaj-bicimi.md §3) üretir."""
     from ajan2_dogrula import zaman_yaz  # aynı klasör
@@ -121,21 +201,37 @@ def uret(mesaj, df, simdi, toplam_butce=10000.0, hedef_cpa_max=80.0, kampanya_sa
 
     kampanyalar = []
     for i, aday in enumerate(adaylar.itertuples(index=False), start=1):
-        konu = baslik_yap(kayitlar[(i - 1) % len(kayitlar)]["trend_kelime"], KONU_SOZLUGU)
-        baslik, metin = metin_uret(aday.kanal, konu, firsat)
+        kayit = kayitlar[(i - 1) % len(kayitlar)]
+        if perakende_mi(kayit):
+            baslik, metin = perakende_metin_uret(aday.kanal, kayit)
+        else:
+            konu = baslik_yap(kayit["trend_kelime"], KONU_SOZLUGU)
+            baslik, metin = metin_uret(aday.kanal, konu, firsat)
         donusum = max(1, math.floor(harcama / aday.cpa))
-        kampanyalar.append({
+        satir = {
             "kampanya_kodu": f"CMP-OPT-{i:02d}", "kanal": aday.kanal, "kategori": kategori, "hedef_bolge": bolge,
             "uretilmis_baslik": baslik, "uretilmis_metin": metin,
             "benzerlik_skoru": benzerlik_skoru(f"{baslik} {metin}", rakip_metinler),
             "planlanan_harcama_tl": harcama, "beklenen_donusum": donusum,
             "simule_cpa_tl": round(harcama / donusum, 2), "hedef_cpa_max": round(float(hedef_cpa_max), 2),
-        })
-        kampanyalar[-1]["_gecmis"] = aday.gecmis  # sadece ekran özeti için; çıktıdan atılır
+        }
+        if perakende_mi(kayit):
+            satir.update(perakende_alanlari(kayit))
+        satir["_gecmis"] = aday.gecmis  # sadece ekran özeti için; çıktıdan atılır
+        kampanyalar.append(satir)
     kaynaklar = sorted({k["kaynak"] for k in kayitlar})
-    return {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3", "zaman_damgasi": zaman_yaz(simdi),
+    zarf = {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3", "zaman_damgasi": zaman_yaz(simdi),
             "oneri_id": f"PROP-{simdi:%Y%m}-01", "kaynak": "PrimeBee Sentetik + " + " + ".join(kaynaklar) + " NLP",
             "uretim_zamani": zaman_yaz(simdi), "onerilen_kampanyalar": kampanyalar}
+    perakende_kayitlari = [k for k in kayitlar if perakende_mi(k)]
+    if perakende_kayitlari:  # #118: Ajan 3 tek başına çalışınca da perakende modunu görsün
+        ilk = perakende_kayitlari[0]
+        zarf["hedef_perakendeci"] = mesaj.get("hedef_perakendeci") or ilk["hedef_perakendeci"]
+        for alan in ("aktuel_fiyat_min_tl", "aktuel_fiyat_max_tl"):
+            deger = mesaj.get(alan, ilk.get(alan))
+            if deger is not None:
+                zarf[alan] = deger
+    return zarf
 
 
 def json_yaz(nesne, yol):

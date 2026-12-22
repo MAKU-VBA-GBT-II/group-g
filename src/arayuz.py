@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
+import secrets
 import sys
 import threading
 import uuid
@@ -23,11 +25,45 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cekirdek import _guvenli_yazdir, utc_now  # noqa: E402
 from orkestrator import GorevIstegi, ZincirOrkestrator  # noqa: E402
+
+GECERLI_OTURUM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+DESTEKLENEN_PERAKENDECILER = ("A101", "BİM", "Şok", "Migros")
+
+
+def gecerli_oturum_id_mi(oturum_id: str) -> bool:
+    """Path traversal engeli: oturum kimliği yalnızca güvenli tek klasör adı olabilir (#120)."""
+    if not oturum_id or ".." in oturum_id or "/" in oturum_id or "\\" in oturum_id:
+        return False
+    return bool(GECERLI_OTURUM_ID_RE.fullmatch(oturum_id))
+
+
+def _host_ayristir(host_basligi: str) -> tuple[str, Optional[int]]:
+    """HTTP Host başlığından (hostname, port) çiftini güvenli biçimde ayırır."""
+    temiz = host_basligi.strip().lower()
+    if not temiz:
+        return "", None
+    if temiz.startswith("["):
+        kapanis = temiz.find("]")
+        if kapanis == -1:
+            return "", None
+        ad = temiz[1:kapanis]
+        kalan = temiz[kapanis + 1 :]
+        if not kalan:
+            return ad, None
+        if kalan.startswith(":") and kalan[1:].isdigit():
+            return ad, int(kalan[1:])
+        return "", None
+    if ":" in temiz:
+        ad, port_str = temiz.rsplit(":", 1)
+        if not port_str.isdigit():
+            return "", None
+        return ad, int(port_str)
+    return temiz, None
 
 
 @dataclass
@@ -63,6 +99,8 @@ class ArayuzYoneticisi:
         self._lock = threading.Lock()
         self._kosular: Dict[str, Dict[str, Any]] = {}
         self._izinler: Dict[str, BekleyenIzin] = {}
+        self._iptal_olaylari: Dict[str, threading.Event] = {}
+        self.csrf_token: str = secrets.token_urlsafe(32)
 
     def config_oku(self) -> Dict[str, Any]:
         return json.loads(self.config_path.read_text(encoding="utf-8"))
@@ -87,10 +125,19 @@ class ArayuzYoneticisi:
         max_red = int(cfg.get("max_red_turu", 2)) if max_red_ham in (None, "") else max(0, min(5, int(max_red_ham)))
         otomatik_onay = bool(payload.get("otomatik_onay", False))
 
+        hedef_perakendeci = str(payload.get("hedef_perakendeci") or "A101").strip()
+        aktuel_fiyat_min = float(payload.get("aktuel_fiyat_min_tl") or 150.0)
+        aktuel_fiyat_max = float(payload.get("aktuel_fiyat_max_tl") or 750.0)
+        if aktuel_fiyat_min < 0 or aktuel_fiyat_max <= 0 or aktuel_fiyat_min > aktuel_fiyat_max:
+            raise ValueError("Aktüel fiyat bandı geçersiz (alt sınır <= üst sınır ve pozitif olmalıdır).")
+
         istek = GorevIstegi(
             gorev_metni=str(payload.get("gorev_metni") or GorevIstegi.gorev_metni).strip(),
             kategori=str(payload.get("kategori") or "Moda").strip(),
             hedef_bolge=str(payload.get("hedef_bolge") or "TR-Marmara").strip(),
+            hedef_perakendeci=hedef_perakendeci,
+            aktuel_fiyat_min_tl=aktuel_fiyat_min,
+            aktuel_fiyat_max_tl=aktuel_fiyat_max,
             toplam_butce=float(payload.get("toplam_butce") or 10000.0),
             hedef_cpa_max=float(payload.get("hedef_cpa_max") or 80.0),
             kampanya_sayisi=max(1, int(payload.get("kampanya_sayisi") or 3)),
@@ -101,11 +148,15 @@ class ArayuzYoneticisi:
         )
 
         oturum_id = f"run-{uuid.uuid4().hex[:10]}"
+        iptal_event = threading.Event()
         durum_kaydi: Dict[str, Any] = {
             "oturum_id": oturum_id,
             "durum": "calisiyor",
             "mesaj": "Zincir başlatıldı...",
             "arac": arac,
+            "hedef_perakendeci": hedef_perakendeci,
+            "aktuel_fiyat_min_tl": aktuel_fiyat_min,
+            "aktuel_fiyat_max_tl": aktuel_fiyat_max,
             "aktif_ajan": "ajan1",
             "tur": 0,
             "red_turu": 0,
@@ -122,6 +173,7 @@ class ArayuzYoneticisi:
             if calisan:
                 raise ValueError(f"Zaten çalışan bir koşu var ({calisan}). Bitmesini bekleyin.")
             self._kosular[oturum_id] = durum_kaydi
+            self._iptal_olaylari[oturum_id] = iptal_event
 
         def _olay_al(kayit: Dict[str, Any]) -> None:
             with self._lock:
@@ -147,14 +199,20 @@ class ArayuzYoneticisi:
                             hedef["yanit_metni"] += parca
 
         def _izin_al(istek_bilgisi: Dict[str, Any]) -> str:
+            if iptal_event.is_set():
+                return "deny"
             izin_id = f"perm-{uuid.uuid4().hex[:8]}"
             bekleyen = BekleyenIzin(izin_id=izin_id, oturum_id=oturum_id, istek=istek_bilgisi)
             with self._lock:
+                if iptal_event.is_set():
+                    return "deny"
                 self._izinler[izin_id] = bekleyen
             # Kullanıcı karar verene kadar (en fazla 10 dk) bekle
             karar_geldi = bekleyen.event.wait(timeout=600)
             with self._lock:
                 self._izinler.pop(izin_id, None)
+            if iptal_event.is_set():
+                return "deny"
             return bekleyen.karar if karar_geldi else "deny"
 
         def _calistir_arka_plan() -> None:
@@ -167,11 +225,15 @@ class ArayuzYoneticisi:
                 olay_callback=_olay_al,
                 runs_dizini=self.runs_dizini,
                 ek_env=self.ek_env,
+                iptal_event=iptal_event,
             )
             try:
                 ozet = ork.calistir(istek, oturum_id=oturum_id)
             except Exception as exc:  # Koşu "calisiyor"da takılı kalıp yeni koşuları kilitlemesin
                 ozet = {"durum": "hata", "mesaj": f"Zincir beklenmedik hatayla durdu: {exc}"}
+            finally:
+                with self._lock:
+                    self._iptal_olaylari.pop(oturum_id, None)
             with self._lock:
                 hedef = self._kosular.get(oturum_id)
                 if hedef:
@@ -183,6 +245,23 @@ class ArayuzYoneticisi:
         t = threading.Thread(target=_calistir_arka_plan, daemon=True)
         t.start()
         return {"oturum_id": oturum_id, "durum": "calisiyor", "arac": arac}
+
+    def kosu_iptal_et(self, oturum_id: str) -> bool:
+        """Çalışan bir koşuya güvenli durdurma sinyali gönderir ve bekleyen izinleri çözer (#120)."""
+        if not gecerli_oturum_id_mi(oturum_id):
+            return False
+        with self._lock:
+            aktif = self._kosular.get(oturum_id)
+            iptal_event = self._iptal_olaylari.get(oturum_id)
+            if not aktif or aktif.get("durum") != "calisiyor" or iptal_event is None:
+                return False
+            iptal_event.set()
+            aktif["mesaj"] = "İptal isteği gönderildi; alt süreç güvenli biçimde durduruluyor..."
+            for bekleyen in self._izinler.values():
+                if bekleyen.oturum_id == oturum_id:
+                    bekleyen.karar = "deny"
+                    bekleyen.event.set()
+            return True
 
     def izin_karari_isle(self, izin_id: str, karar: str) -> bool:
         if karar not in ("allow", "deny"):
@@ -196,6 +275,8 @@ class ArayuzYoneticisi:
             return True
 
     def kosu_durumu(self, oturum_id: str) -> Optional[Dict[str, Any]]:
+        if not gecerli_oturum_id_mi(oturum_id):
+            return None
         with self._lock:
             aktif = self._kosular.get(oturum_id)
             if aktif:
@@ -211,7 +292,14 @@ class ArayuzYoneticisi:
                 ]
                 return {**aktif, "bekleyen_izinler": bekleyen_izinler}
 
-        run_dir = self.runs_dizini / oturum_id
+        runs_kok = self.runs_dizini.resolve()
+        run_dir = (self.runs_dizini / oturum_id).resolve()
+        try:
+            run_dir.relative_to(runs_kok)
+        except ValueError:
+            return None
+        if run_dir == runs_kok:
+            return None
         ozet_yol = run_dir / "ozet.json"
         if not ozet_yol.exists():
             return None
@@ -278,7 +366,8 @@ HTML_SAYFASI = """<!DOCTYPE html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>PrimeBee — Çok Ajanlı Dijital Pazarlama Orkestrasyon Paneli</title>
+  <meta name="csrf-token" content="__CSRF_TOKEN__" />
+  <title>PrimeBee — Yerli Perakendeciler İçin Aktüel Moda Öneri Paneli</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -486,6 +575,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
     button.ok { background: var(--ok); color: #052e16; }
     button.err { background: var(--err); color: #ffffff; }
     .btn-primary { width: 100%; padding: 12px 16px; font-size: 0.95rem; margin-top: 12px; }
+    .action-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; }
+    .action-row .btn-primary { margin-top: 0; }
+    .btn-cancel { padding: 12px 14px; font-size: 0.88rem; }
 
     .spinner {
       width: 15px; height: 15px;
@@ -712,14 +804,14 @@ HTML_SAYFASI = """<!DOCTYPE html>
       <div class="brand">
         <div class="brand-icon">PB</div>
         <div>
-          <h1>PrimeBee — Çok Ajanlı Dijital Pazarlama Programı</h1>
-          <div class="subtitle">Zed ACP v1 Orkestrasyon Paneli · Grup G</div>
+          <h1>PrimeBee — Yerli Perakendeci Aktüel Moda Öneri Paneli</h1>
+          <div class="subtitle">Zed ACP v1 Çok Ajanlı Orkestrasyon · Grup G</div>
         </div>
       </div>
       <div class="header-pills">
-        <span class="pill">Ajan 1: Google Trends</span>
-        <span class="pill">Ajan 2: NLP &amp; CPA Analiz</span>
-        <span class="pill">Ajan 3: Denetim &amp; Onay</span>
+        <span class="pill">Ajan 1: Moda Trend &amp; Yerli Marka</span>
+        <span class="pill">Ajan 2: Ürün Eşleştirme &amp; CPA</span>
+        <span class="pill">Ajan 3: Segment &amp; CPA Denetimi</span>
       </div>
     </div>
   </header>
@@ -748,43 +840,67 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="ayar_mesaj" class="toast"></div>
 
         <label for="gorev">Görev Tanımı</label>
-        <textarea id="gorev">Moda kategorisi için güncel rakip/trend verilerini topla, maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle.</textarea>
+        <textarea id="gorev">Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle.</textarea>
 
         <div class="row">
+          <div>
+            <label for="perakendeci">Hedef Perakendeci</label>
+            <select id="perakendeci">
+              <option value="A101">A101</option>
+              <option value="BİM">BİM</option>
+              <option value="Şok">Şok</option>
+              <option value="Migros">Migros</option>
+            </select>
+          </div>
           <div>
             <label for="kategori">Kategori</label>
             <select id="kategori">
               <option>Moda</option><option>Elektronik</option><option>Kozmetik</option><option>Ev-Yasam</option><option>Spor</option>
             </select>
           </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="fiyat_min">Aktüel Fiyat Alt Sınır (TL)</label>
+            <input id="fiyat_min" type="number" value="150" min="0" step="50" />
+          </div>
+          <div>
+            <label for="fiyat_max">Aktüel Fiyat Üst Sınır (TL)</label>
+            <input id="fiyat_max" type="number" value="750" min="50" step="50" />
+          </div>
+        </div>
+
+        <div class="row">
           <div>
             <label for="bolge">Hedef Bölge</label>
             <select id="bolge">
               <option>TR-Marmara</option><option>TR-Ege</option><option>TR-Ic-Anadolu</option><option>TR-Akdeniz</option><option>TR-Genel</option>
             </select>
           </div>
-        </div>
-
-        <div class="row">
           <div>
             <label for="butce">Toplam Bütçe (TL)</label>
             <input id="butce" type="number" value="10000" step="100" />
           </div>
+        </div>
+
+        <div class="row">
           <div>
             <label for="cpa">Hedef CPA Tavanı (TL)</label>
             <input id="cpa" type="number" value="80" step="5" />
+          </div>
+          <div>
+            <label for="kampanya">Kampanya Sayısı</label>
+            <input id="kampanya" type="number" value="3" min="1" max="5" />
           </div>
         </div>
 
         <div class="row">
           <div>
-            <label for="kampanya">Kampanya Sayısı</label>
-            <input id="kampanya" type="number" value="3" min="1" max="5" />
-          </div>
-          <div>
             <label for="max_red">Üst Red Sınırı (Tur)</label>
             <input id="max_red" type="number" value="2" min="0" max="5" />
           </div>
+          <div></div>
         </div>
 
         <div class="tip-box">
@@ -796,7 +912,10 @@ HTML_SAYFASI = """<!DOCTYPE html>
           <label for="oto_onay">İzinleri otomatik onayla (işaretsizse ekrandan sorar)</label>
         </div>
 
-        <button id="baslat_btn" type="button" class="btn-primary" onclick="kosuBaslat()">Zinciri Başlat</button>
+        <div class="action-row">
+          <button id="baslat_btn" type="button" class="btn-primary" onclick="kosuBaslat()">Zinciri Başlat</button>
+          <button id="iptal_btn" type="button" class="err btn-cancel" onclick="kosuIptalEt()" disabled>Durdur</button>
+        </div>
       </div>
 
       <div class="card">
@@ -881,9 +1000,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
   </main>
 
   <script>
+    const CSRF_TOKEN = document.querySelector('meta[name="csrf-token"]')?.content || '';
     let aktifOturumId = null;
     let pollTimer = null;
     let kosuAktif = false;
+
+    function postBasliklari() {
+      return {
+        'Content-Type': 'application/json',
+        'X-CSRF-Token': CSRF_TOKEN
+      };
+    }
 
     function sekmeAc(ad) {
       ['ozet', 'yanit', 'ham'].forEach(k => {
@@ -895,10 +1022,15 @@ HTML_SAYFASI = """<!DOCTYPE html>
     function butonDurumu(calisiyor, metin) {
       kosuAktif = calisiyor;
       const btn = document.getElementById('baslat_btn');
+      const iptalBtn = document.getElementById('iptal_btn');
       btn.disabled = calisiyor;
       btn.innerHTML = calisiyor
         ? `<span class="spinner"></span> ${escapeHtml(metin || 'Çalışıyor — lütfen bekleyin...')}`
         : 'Zinciri Başlat';
+      if (iptalBtn) {
+        iptalBtn.disabled = !calisiyor;
+        iptalBtn.textContent = 'Durdur';
+      }
     }
 
     function ayarMesajGoster(metin, ok) {
@@ -930,7 +1062,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
       const maxRed = Number(document.getElementById('max_red').value);
       const r = await fetch('/api/config', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: postBasliklari(),
         body: JSON.stringify({ aktif_arac: arac, max_red_turu: maxRed })
       });
       const res = await r.json();
@@ -945,6 +1077,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
         const payload = {
           arac_adi: arac,
           gorev_metni: document.getElementById('gorev').value,
+          hedef_perakendeci: document.getElementById('perakendeci').value,
+          aktuel_fiyat_min_tl: Number(document.getElementById('fiyat_min').value),
+          aktuel_fiyat_max_tl: Number(document.getElementById('fiyat_max').value),
           kategori: document.getElementById('kategori').value,
           hedef_bolge: document.getElementById('bolge').value,
           toplam_butce: Number(document.getElementById('butce').value),
@@ -955,7 +1090,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         };
         const r = await fetch('/api/run', {
           method: 'POST',
-          headers: {'Content-Type': 'application/json'},
+          headers: postBasliklari(),
           body: JSON.stringify(payload)
         });
         const data = await r.json();
@@ -975,10 +1110,31 @@ HTML_SAYFASI = """<!DOCTYPE html>
       }
     }
 
+    async function kosuIptalEt() {
+      if (!kosuAktif || !aktifOturumId) return;
+      const iptalBtn = document.getElementById('iptal_btn');
+      if (iptalBtn) {
+        iptalBtn.disabled = true;
+        iptalBtn.textContent = 'Durduruluyor...';
+      }
+      try {
+        const r = await fetch(`/api/runs/${encodeURIComponent(aktifOturumId)}/cancel`, {
+          method: 'POST',
+          headers: postBasliklari(),
+          body: JSON.stringify({})
+        });
+        const data = await r.json();
+        ayarMesajGoster(r.ok ? 'Koşu durdurma isteği gönderildi.' : (data.error || 'Koşu durdurulamadı.'), r.ok);
+        await durumuGuncelle();
+      } catch (err) {
+        ayarMesajGoster('İptal isteği gönderilemedi: ' + err, false);
+      }
+    }
+
     async function izinYanitla(izinId, karar) {
       await fetch('/api/permission', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: postBasliklari(),
         body: JSON.stringify({ izin_id: izinId, karar })
       });
       await durumuGuncelle();
@@ -998,13 +1154,20 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
     function olayOzeti(o) {
       const d = o.data || {};
-      if (o.event === 'zincir_basladi') return `Görev başladı (${d.kategori || '-'} · CPA <= ${d.hedef_cpa_max ?? '-'} TL · ${d.kampanya_sayisi ?? '-'} kampanya)`;
+      if (o.event === 'zincir_basladi') {
+        const perk = d.hedef_perakendeci ? `${d.hedef_perakendeci} · ` : '';
+        const bant = (d.aktuel_fiyat_min_tl != null && d.aktuel_fiyat_max_tl != null)
+          ? `${d.aktuel_fiyat_min_tl}-${d.aktuel_fiyat_max_tl} TL · ` : '';
+        return `Görev başladı (${perk}${bant}${d.kategori || '-'} · CPA <= ${d.hedef_cpa_max ?? '-'} TL)`;
+      }
       if (o.event === 'ajan_basladi') return `${d.ajan || 'ajan'} başlatıldı → ${d.hedef_dosya || ''}`;
       if (o.event === 'process_started') return `ACP alt süreci başlatıldı: ${(d.komut || []).join(' ')}`;
       if (o.event === 'initialize_response') return `ACP bağlantısı kuruldu (protokol v${d.protocolVersion ?? 1})`;
       if (o.event === 'permission_requested') return `İzin istendi: ${d.tool || d.title || '-'} (${d.kind || '-'})`;
       if (o.event === 'permission_decision') return `İzin kararı: ${d.decision === 'allow' ? 'ONAYLANDI' : 'REDDEDİLDİ'} (${d.tool || '-'})`;
-      if (o.event === 'geri_gonderme') return `Geri gönderme: ${d.gonderen || '-'} → ${d.hedef || '-'} | ${d.gerekce || ''}`;
+      if (o.event === 'geri_gonderme') return `Geri gönderme: ${d.gonderen || d.gonderen_ajan || '-'} → ${d.hedef || d.hedef_ajan || '-'} | ${d.gerekce || ''}`;
+      if (o.event === 'zincir_iptal_edildi' || o.event === 'process_cancelled') return `Koşu durduruldu: ${d.mesaj || 'Kullanıcı iptal etti'}`;
+      if (o.event === 'rpc_timeout') return `ACP zaman aşımı (${d.zaman_asimi_sn ?? '-'} sn): alt süreç sonlandırıldı`;
       if (o.event === 'zincir_tamamlandi') return `Zincir tamamlandı: durum=${d.durum || '-'} (red=${d.red_turu ?? 0})`;
       if (o.event === 'session_update') {
         const su = d.sessionUpdate || d.type || '';
@@ -1028,7 +1191,14 @@ HTML_SAYFASI = """<!DOCTYPE html>
       document.getElementById('mesaj_lbl').textContent = d.mesaj || 'İşlem sürüyor...';
 
       const rozet = document.getElementById('durum_rozet');
-      const durumMetni = { onay: 'Onaylandı', calisiyor: 'Çalışıyor', ust_sinir_asildi: 'Üst Sınır Aşıldı', izin_reddedildi: 'İzin Reddedildi', hata: 'Hata' }[d.durum] || d.durum;
+      const durumMetni = {
+        onay: 'Onaylandı',
+        calisiyor: 'Çalışıyor',
+        ust_sinir_asildi: 'Üst Sınır Aşıldı',
+        izin_reddedildi: 'İzin Reddedildi',
+        iptal_edildi: 'İptal Edildi',
+        hata: 'Hata'
+      }[d.durum] || d.durum;
       rozet.textContent = durumMetni;
       rozet.className = 'badge ' + (d.durum === 'onay' ? 'ok' : (d.durum === 'calisiyor' ? 'warn' : 'err'));
 
@@ -1135,30 +1305,42 @@ HTML_SAYFASI = """<!DOCTYPE html>
           const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
           const topButce = kamp.reduce((a, k) => a + Number(k.planlanan_harcama_tl || 0), 0);
           const ortCpa = kamp.length ? (kamp.reduce((a, k) => a + Number(k.simule_cpa_tl || 0), 0) / kamp.length) : 0;
+          const istekBilgi = (d.ozet && d.ozet.istek) || {};
+          const perakendeci = istekBilgi.hedef_perakendeci || d.hedef_perakendeci || 'A101';
+          const varsayilanBant = (istekBilgi.aktuel_fiyat_min_tl != null && istekBilgi.aktuel_fiyat_max_tl != null)
+            ? `${istekBilgi.aktuel_fiyat_min_tl}-${istekBilgi.aktuel_fiyat_max_tl} TL`
+            : '-';
           sonucDiv.innerHTML = `
             <div class="kpi-grid">
               <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok);">ONAYLANDI</strong></div>
-              <div class="kpi"><span>Onaylanan Kampanya</span><strong>${kamp.length} adet</strong></div>
-              <div class="kpi"><span>Geri Gönderme Turu</span><strong>${d.ozet.red_turu ?? 0} / ${d.ozet.max_red_turu ?? 2}</strong></div>
+              <div class="kpi"><span>Hedef Perakendeci</span><strong>${escapeHtml(perakendeci)}</strong></div>
+              <div class="kpi"><span>Onaylanan Öneri</span><strong>${kamp.length} adet (Red: ${d.ozet.red_turu ?? 0}/${d.ozet.max_red_turu ?? 2})</strong></div>
               <div class="kpi"><span>Ortalama Simüle CPA</span><strong>${ortCpa.toFixed(2)} TL</strong></div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Kod</th><th>Kanal</th><th>Üretilen Reklam Başlığı</th><th>Benzerlik</th><th>Planlanan Bütçe</th><th>Simüle CPA</th><th>Tavan</th></tr></thead>
+                <thead><tr><th>Yerli Marka</th><th>Ürün / Kampanya</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th><th>CPA / Tavan</th></tr></thead>
                 <tbody>
-                  ${kamp.map(k => `<tr>
-                    <td><strong>${escapeHtml(k.kampanya_kodu)}</strong></td>
-                    <td>${escapeHtml(k.kanal)}</td>
-                    <td>${escapeHtml(k.uretilmis_baslik)}</td>
-                    <td>${escapeHtml(k.benzerlik_skoru)}</td>
-                    <td>${Number(k.planlanan_harcama_tl || 0).toFixed(2)} TL</td>
-                    <td><strong style="color:var(--ok);">${escapeHtml(k.simule_cpa_tl)} TL</strong></td>
-                    <td>${escapeHtml(k.hedef_cpa_max)} TL</td>
-                  </tr>`).join('')}
+                  ${kamp.map(k => {
+                    const marka = k.yerli_marka || k.kanal || '-';
+                    const urun = k.urun_tipi || k.uretilmis_baslik || '-';
+                    const fiyatBandi = k.aktuel_fiyat_bandi_tl
+                      || (k.aktuel_fiyat_min_tl != null && k.aktuel_fiyat_max_tl != null
+                        ? `${k.aktuel_fiyat_min_tl}-${k.aktuel_fiyat_max_tl} TL`
+                        : (varsayilanBant !== '-' ? varsayilanBant : `${Number(k.planlanan_harcama_tl || 0).toFixed(0)} TL bütçe`));
+                    const gerekce = k.trend_gerekcesi || k.uretilmis_metin || `Benzerlik: ${k.benzerlik_skoru ?? '-'}`;
+                    return `<tr>
+                      <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.74rem;color:var(--subtle);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
+                      <td>${escapeHtml(urun)}</td>
+                      <td>${escapeHtml(fiyatBandi)}</td>
+                      <td>${escapeHtml(gerekce)}</td>
+                      <td><strong style="color:var(--ok);">${escapeHtml(k.simule_cpa_tl)} TL</strong> <span style="color:var(--subtle);">/ ${escapeHtml(k.hedef_cpa_max)} TL</span></td>
+                    </tr>`;
+                  }).join('')}
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Toplam planlanan harcama: <strong>${topButce.toFixed(2)} TL</strong> · Tüm kampanyalar CPA tavanının altında onaylandı.</div>`;
+            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Toplam planlanan harcama: <strong>${topButce.toFixed(2)} TL</strong> · Tüm öneriler segment ve CPA tavanı kapsamında onaylandı.</div>`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
@@ -1223,6 +1405,7 @@ def sunucu_olustur(
     ek_env: Optional[Dict[str, str]] = None,
 ) -> ThreadingHTTPServer:
     yonetici = ArayuzYoneticisi(config_path=config_path, runs_dizini=runs_dizini, ek_env=ek_env)
+    izinli_hostlar = {"127.0.0.1", "localhost", "::1", host.strip().lower()}
 
     class PrimeBeeHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
@@ -1232,9 +1415,43 @@ def sunucu_olustur(
             govde = json.dumps(veri, ensure_ascii=False).encode("utf-8")
             self.send_response(kod)
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(govde)))
             self.end_headers()
             self.wfile.write(govde)
+
+        def _host_dogrula(self) -> bool:
+            """DNS rebinding ve yabancı Host başlığı isteklerini engeller (#120)."""
+            host_basligi = self.headers.get("Host", "")
+            ad, gelen_port = _host_ayristir(host_basligi)
+            if not ad or ad not in izinli_hostlar:
+                self._json_gonder(HTTPStatus.FORBIDDEN, {"error": "Geçersiz Host başlığı."})
+                return False
+            aktif_port = self.server.server_address[1]
+            if gelen_port is not None and gelen_port != aktif_port:
+                self._json_gonder(HTTPStatus.FORBIDDEN, {"error": "Geçersiz Host portu."})
+                return False
+            return True
+
+        def _csrf_ve_origin_dogrula(self) -> bool:
+            """POST isteklerinde oturum bazlı X-CSRF-Token ve (varsa) Origin başlığını doğrular (#120)."""
+            origin = (self.headers.get("Origin") or "").strip()
+            if origin:
+                parsed = urlparse(origin)
+                o_host = (parsed.hostname or "").lower()
+                aktif_port = self.server.server_address[1]
+                if parsed.scheme not in ("http", "https") or o_host not in izinli_hostlar:
+                    self._json_gonder(HTTPStatus.FORBIDDEN, {"error": "Geçersiz Origin başlığı."})
+                    return False
+                if parsed.port is not None and parsed.port != aktif_port:
+                    self._json_gonder(HTTPStatus.FORBIDDEN, {"error": "Geçersiz Origin portu."})
+                    return False
+
+            gelen_token = (self.headers.get("X-CSRF-Token") or "").strip()
+            if not gelen_token or not secrets.compare_digest(gelen_token, yonetici.csrf_token):
+                self._json_gonder(HTTPStatus.FORBIDDEN, {"error": "Geçersiz veya eksik CSRF belirteci."})
+                return False
+            return True
 
         def _govde_oku(self) -> Dict[str, Any]:
             uzunluk = int(self.headers.get("Content-Length", "0"))
@@ -1244,11 +1461,16 @@ def sunucu_olustur(
             return json.loads(ham) if ham.strip() else {}
 
         def do_GET(self) -> None:
+            if not self._host_dogrula():
+                return
             yol = urlparse(self.path).path
             if yol in ("/", "/index.html"):
-                govde = HTML_SAYFASI.encode("utf-8")
+                sayfa = HTML_SAYFASI.replace("__CSRF_TOKEN__", yonetici.csrf_token)
+                govde = sayfa.encode("utf-8")
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Cache-Control", "no-store")
+                self.send_header("X-CSRF-Token", yonetici.csrf_token)
                 self.send_header("Content-Length", str(len(govde)))
                 self.end_headers()
                 self.wfile.write(govde)
@@ -1260,7 +1482,11 @@ def sunucu_olustur(
                 self._json_gonder(HTTPStatus.OK, yonetici.gecmis_kosular())
                 return
             if yol.startswith("/api/runs/"):
-                oid = yol.split("/api/runs/", 1)[1].strip("/")
+                ham_oid = unquote(yol.split("/api/runs/", 1)[1])
+                oid = ham_oid.strip("/")
+                if "/" in oid or not gecerli_oturum_id_mi(oid):
+                    self._json_gonder(HTTPStatus.BAD_REQUEST, {"error": "Geçersiz oturum kimliği."})
+                    return
                 veri = yonetici.kosu_durumu(oid)
                 if veri is None:
                     self._json_gonder(HTTPStatus.NOT_FOUND, {"error": "Oturum bulunamadı."})
@@ -1270,6 +1496,10 @@ def sunucu_olustur(
             self._json_gonder(HTTPStatus.NOT_FOUND, {"error": "Bilinmeyen uç nokta."})
 
         def do_POST(self) -> None:
+            if not self._host_dogrula():
+                return
+            if not self._csrf_ve_origin_dogrula():
+                return
             yol = urlparse(self.path).path
             try:
                 veri = self._govde_oku()
@@ -1295,6 +1525,17 @@ def sunucu_olustur(
                         self._json_gonder(HTTPStatus.NOT_FOUND, {"error": "Bekleyen izin isteği bulunamadı."})
                     else:
                         self._json_gonder(HTTPStatus.OK, {"ok": True, "izin_id": izin_id, "karar": karar})
+                    return
+                if yol.startswith("/api/runs/") and yol.endswith("/cancel"):
+                    parca = unquote(yol[len("/api/runs/") : -len("/cancel")]).strip("/")
+                    if "/" in parca or not gecerli_oturum_id_mi(parca):
+                        self._json_gonder(HTTPStatus.BAD_REQUEST, {"error": "Geçersiz oturum kimliği."})
+                        return
+                    iptal_edildi = yonetici.kosu_iptal_et(parca)
+                    if not iptal_edildi:
+                        self._json_gonder(HTTPStatus.NOT_FOUND, {"error": "Çalışan oturum bulunamadı."})
+                    else:
+                        self._json_gonder(HTTPStatus.OK, {"ok": True, "oturum_id": parca, "durum": "iptal_istendi"})
                     return
             except ValueError as exc:
                 self._json_gonder(HTTPStatus.BAD_REQUEST, {"error": str(exc)})

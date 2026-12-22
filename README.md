@@ -42,13 +42,15 @@ python3 baslat.py       # macOS / Linux
 | `--yeniden-kur` | Kurulum güncel olsa bile `.venv` bağımlılıklarını yeniden kurar |
 | `--port 8765` / `--tarayici-acma` | Arayüz portu / tarayıcıyı otomatik açmama |
 
-Arayüzde: (1) iş tanımı + ACP aracı seçimi, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç ve birleşik oturum kaydı.
+Arayüzde: (1) iş tanımı + hedef perakendeci / aktüel fiyat bandı + ACP aracı seçimi ve durdurma kontrolü, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç tablosu ve birleşik oturum kaydı.
+
+![PrimeBee Web GUI — 4 Bileşenli Orkestrasyon Paneli](visuals/web-arayuz.png)
 
 Komut satırından aynı zincir: `.venv` içindeki Python ile `src/orkestrator.py --arac claude` (yerel test için `--arac mock --otomatik-onay`).
 
 ### Ayar dosyası (`config.example.json`)
 
-Anahtarsızdır; `config.json` yoksa `baslat.py` onu bu dosyadan oluşturur. Üç demo aracı resmî Zed ACP komutlarıyla hazır tanımlıdır, kod/JSON düzenlemeden arayüzden seçilir:
+Anahtarsızdır; `config.json` `.gitignore` ile takip dışı bırakılır ve ilk çalıştırmada `baslat.py` onu bu şablondan otomatik oluşturur (`src/orkestrator.py` doğrudan çalıştırılacaksa önce `config.example.json` dosyası `config.json` olarak kopyalanır: Windows `copy config.example.json config.json`, macOS/Linux `cp config.example.json config.json`). Üç demo aracı resmî Zed ACP komutlarıyla hazır tanımlıdır, kod/JSON düzenlemeden arayüzden seçilir:
 
 | Anahtar | Araç | Komut |
 |---|---|---|

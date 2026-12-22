@@ -15,6 +15,12 @@ Bu skill, `ajan1-alma` aşamasında tarayıcıdan ham olarak toplanan açık rek
 - Şirketin sentetik kampanya verisinden (`data/kampanya-simulasyon-g3.csv`) hedef kategori için medyan `rakip_cpa_tl` referans değerini hesaplayarak `tahmini_rakip_cpa_tl` alanını tam 2 ondalık basamakla üretir.
 - Her kayıt için benzersiz `reklam_id` (`RAD-YYYYMM-NNN`), `kaynak` ve `uretim_zamani` (ISO 8601 UTC) alanlarını eşleştirir.
 
+## Perakende Modu İşleme (#118)
+- Ürün kartından ad + güncel (en düşük) fiyat ayrıştırılır; fiyat satırında `TL`/`₺` zorunludur (beden numaraları fiyat sayılmaz).
+- Yerli marka, ürün adının başındaki marka adından (FLO: `KinetixPolar ...`) ya da tek markalı siteden (koton.com → Koton) bulunur; yabancı ya da tanınmayan markalar ve lüks marka içeren ürünler elenir.
+- `--fiyat-min` / `--fiyat-max` bandına giren ürünler içinden en çok bant içi ürünü olan yerli marka seçilir; çıktıya `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `ornek_urunler`, `trend_kanit`, `trend_gerekcesi` yazılır.
+- Canlı trend yoksa ürün tipi mevsime göre seçilir ve açıkça `trend_kanit: mevsimsel`, `kaynak: Marka Sitesi` olarak işaretlenir.
+
 ## Çıktı Kuralları
 1. Tüm metin alanları UTF-8 temizlenmiş string olmalıdır; CTA düğme metinleri (`Shop Now`, `Daha Fazla Bilgi` vb.) ve sıfır genişlikli boşluklar (`\u200b`) gövde metninden ayıklanır.
 2. `reklam_formati` yalnızca `Metin`, `Gorsel` veya `Video` değerlerinden biri olabilir.
@@ -38,6 +44,9 @@ Bu skill aşağıdaki durumlarda kayıtları eler veya işlemi gerekçesiyle **R
 - Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
 
 ## Nasıl Çalıştırılır?
+> Perakende modu (varsayılan, #118):
+> `<PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
+> Eski genel trend modu: `--mod genel` ekleyin.
 Python üzerinden işleme fonksiyonu doğrudan veya Zed ACP / Çekirdek üzerinden çağrılır:
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Red gerekçesiyle yeniden işleme:
