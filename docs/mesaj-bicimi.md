@@ -245,3 +245,23 @@ Duyuru 11 uyarınca, Ajan 2 veya Ajan 3 gelen girdide eksik alan, geçersiz say�
   ]
 }
 ```
+
+### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#118, #121)
+
+Ajan 3, CPA eşiğine (`esik_asimi`) ek olarak aşağıdaki türlerle red zarfı üretebilir. Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
+
+| `hata_turu` | Ne zaman | Ek alanlar |
+|---|---|---|
+| `segment_uyumsuzlugu` | Lüks marka veya spor/maç gündemi içeren kampanya; desteklenmeyen perakendeci; yerli listede olmayan marka; `Moda` dışı kategori; istenen aktüel bant dışında fiyat | `mevcut_metin` (metin taramasında) |
+| `ham_veri_uyumsuzlugu` | `beklenen_donusum` şirket CSV'sindeki kanal geçmişiyle desteklenmiyor; `benzerlik_skoru` Ajan 1 metinlerinden yeniden hesaplananla ±0.05 içinde değil; kategori/bölge veya `yerli_marka`+`urun_tipi` Ajan 1 verisinde yok; bant Ajan 1'in gözlediği fiyatlarla örtüşmüyor | `mevcut_donusum` + `beklenen_aralik`, veya `mevcut_deger` + `yeniden_hesaplanan` |
+| `eksik_alan` | Perakende modunda `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl` veya `trend_gerekcesi` boş | — |
+
+```json
+{
+  "kampanya_kodu": "CMP-OPT-01",
+  "alan": "uretilmis_baslik",
+  "hata_turu": "segment_uyumsuzlugu",
+  "mevcut_metin": "Size Özel Kocaelispor Genclerbirligi Kampanya Duyurusu",
+  "mesaj": "'gençlerbirliği' spor/maç gündemi; giyim–ayakkabı aktüel kampanyasıyla ilgisiz."
+}
+```
