@@ -937,17 +937,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div class="pipeline">
           <div id="st_ajan1" class="step">
             <div class="step-top"><strong>Ajan 1</strong><span id="st_lbl_ajan1" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Playwright ile Google Trends verisi toplar</div>
+            <div class="step-desc">Moda trendleri + yerli marka fiyat bandı toplar</div>
           </div>
           <div class="pipe-arrow">→</div>
           <div id="st_ajan2" class="step">
             <div class="step-top"><strong>Ajan 2</strong><span id="st_lbl_ajan2" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Sentetik veri + NLP metin &amp; CPA hesaplar</div>
+            <div class="step-desc">Yerli marka eşleştirme, NLP metin &amp; CPA hesaplar</div>
           </div>
           <div class="pipe-arrow">→</div>
           <div id="st_ajan3" class="step">
             <div class="step-top"><strong>Ajan 3</strong><span id="st_lbl_ajan3" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">CPA tavanını denetler, onay/red verir</div>
+            <div class="step-desc">Segment, ham veri ve CPA tavanını denetler</div>
           </div>
         </div>
 

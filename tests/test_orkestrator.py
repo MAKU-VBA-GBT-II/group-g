@@ -60,7 +60,22 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertEqual(ozet["red_turu"], 0)
             self.assertEqual([a["ajan"] for a in ozet["adimlar"]], ["ajan1", "ajan2", "ajan3"])
             self.assertEqual(ozet["son_cikti"]["durum"], "onay")
-            self.assertEqual(ozet["son_cikti"]["nihai_rapor"]["toplam_kampanya"], 2)
+            rapor = ozet["son_cikti"]["nihai_rapor"]
+            self.assertEqual(rapor["toplam_kampanya"], 2)
+            self.assertEqual(
+                rapor.get("denetimler"),
+                {
+                    "cpa_tavani": "gecti",
+                    "segment_uyumu": "gecti",
+                    "ham_veri_sirket_csv": "gecti",
+                    "ham_veri_ajan1": "gecti",
+                },
+            )
+            for kampanya in rapor["onaylanan_kampanyalar"]:
+                self.assertIn(kampanya.get("yerli_marka"), ("Koton", "Penti"))
+                self.assertTrue(kampanya.get("urun_tipi"))
+                self.assertTrue(kampanya.get("aktuel_fiyat_bandi_tl"))
+                self.assertTrue(kampanya.get("trend_gerekcesi"))
 
             log_yol = Path(gecici_dizin) / ozet["oturum_id"] / "session.jsonl"
             self.assertTrue(log_yol.exists())
@@ -243,6 +258,25 @@ class TestZincirOrkestrator(unittest.TestCase):
             )
             self.assertIn("--mod genel", genel_prompt)
             self.assertNotIn("--hedef-perakendeci", genel_prompt)
+
+    def test_ajan3_promptu_ajan1_ve_sirket_bayraklarini_baglar(self) -> None:
+        """PR #125 / #121 entegrasyonu: Ajan 3 komutuna --ajan1 ve --sirket eklenmelidir."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            ork = ZincirOrkestrator(
+                config_path=self.config_path,
+                arac_adi="mock",
+                otomatik_onay=True,
+                runs_dizini=Path(gecici_dizin),
+            )
+            prompt = ork._ajan3_prompt_hazirla(
+                GorevIstegi(kategori="Moda", hedef_perakendeci="A101"),
+                "runs/test/tur2-ajan2-cikti.json",
+                "runs/test/tur3-ajan3-onay.json",
+                "runs/test/tur3-ajan3-red.json",
+                ajan1_yol="runs/test/tur1-ajan1-cikti.json",
+            )
+            self.assertIn("--ajan1 runs/test/tur1-ajan1-cikti.json", prompt)
+            self.assertIn("--sirket data/kampanya-simulasyon-g3.csv", prompt)
 
     def test_zarf_dogrula_bozuk_yon_kimlik_ve_zaman_reddeder(self) -> None:
         """PR #89 incelemesi: gonderen_ajan, hedef_ajan ve zaman_damgasi sözleşmeye aykırıysa reddedilmeli."""
