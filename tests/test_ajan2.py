@@ -185,7 +185,6 @@ class Ajan2Testleri(unittest.TestCase):
                 "reklam_formati": "Gorsel",
                 "trend_kelime": "kislik-bot",
                 "trend_puani": 80,
-                "tahmini_rakip_cpa_tl": 65.0,
             }],
         }
         self.assertEqual(dogrulama.dogrula(mesaj, simdi, self.kategoriler, self.bolgeler), [])
@@ -233,7 +232,6 @@ class Ajan2Testleri(unittest.TestCase):
                 "reklam_formati": "Gorsel",
                 "trend_kelime": "kislik-bot",
                 "trend_puani": 80,
-                "tahmini_rakip_cpa_tl": 65.0,
             }],
         }
         cikti = isleme.uret(mesaj, self.df, simdi, kampanya_sayisi=3)

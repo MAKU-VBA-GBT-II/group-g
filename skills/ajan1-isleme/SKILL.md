@@ -12,7 +12,6 @@ Bu skill, `ajan1-alma` aşamasında tarayıcıdan ham olarak toplanan açık rek
 - Ham reklam metinleri ve başlıkları üzerindeki olası e-posta, telefon numarası, T.C. kimlik numarası ve `@kullanıcı` ifadelerini maskeler (`pii_temizle`).
 - Reklam formatını DOM kanıtlarına göre `Video`, `Gorsel` veya `Metin` kategorilerine normalize eder.
 - Google Trends arama hacim ifadelerini (ör. `500 B+`, `100 B+`) `0–100` arası tam sayı `trend_puani` ve tireli kısa `trend_kelime` biçimine dönüştürür.
-- Şirketin sentetik kampanya verisinden (`data/kampanya-simulasyon-g3.csv`) hedef kategori için medyan `rakip_cpa_tl` referans değerini hesaplayarak `tahmini_rakip_cpa_tl` alanını tam 2 ondalık basamakla üretir.
 - Her kayıt için benzersiz `reklam_id` (`RAD-YYYYMM-NNN`), `kaynak` ve `uretim_zamani` (ISO 8601 UTC) alanlarını eşleştirir.
 
 ## Perakende Modu İşleme (#118)
@@ -25,17 +24,17 @@ Bu skill, `ajan1-alma` aşamasında tarayıcıdan ham olarak toplanan açık rek
 1. Tüm metin alanları UTF-8 temizlenmiş string olmalıdır; CTA düğme metinleri (`Shop Now`, `Daha Fazla Bilgi` vb.) ve sıfır genişlikli boşluklar (`\u200b`) gövde metninden ayıklanır.
 2. `reklam_formati` yalnızca `Metin`, `Gorsel` veya `Video` değerlerinden biri olabilir.
 3. `trend_puani` $0 \le \text{trend\_puani} \le 100$ aralığında `int` olmalıdır.
-4. `tahmini_rakip_cpa_tl` sıfırdan büyük, tam 2 ondalıklı `float` olmalıdır.
+4. Çıktıya reklam maliyeti alanı eklenmez; Ajan 1 yalnız trend, ürün ve fiyat verisi teslim eder (#131).
 
 ## Reddetme Durumları
 Bu skill aşağıdaki durumlarda kayıtları eler veya işlemi gerekçesiyle **REDDEDER**:
 1. **Kişisel Veri İhlali:** Temizlenemeyen veya doğrudan gerçek kişi profil/yorum verisi barındıran içerikler çıktıya alınmaz.
 2. **Boş Başlık veya Metin:** Başlık ya da gövde metni ayrıştırılamayan reklam kartları elenir; geçerli kayıt sayısı 0 kalırsa işlem reddedilir.
-3. **Geçersiz Sayısal Değer:** `trend_puani` aralık dışıysa veya `tahmini_rakip_cpa_tl <= 0` ise işlem durdurulur.
+3. **Geçersiz Sayısal Değer:** `trend_puani` aralık dışıysa işlem durdurulur.
 
 ## Kullanılan Dosyalar ve Kaynaklar
-- `src/ajan1_toplayici.py` — `pii_temizle`, `sirket_referanslari_oku`, `red_plani_cikar`, `_meta_kart_ayristir`, `hacim_puana_cevir`, `referans_cpa_hesapla`, `kayitlari_isle` fonksiyonları
-- `data/kampanya-simulasyon-g3.csv` — Kategori/bölge doğrulaması ve sentetik rakip CPA medyan referansı
+- `src/ajan1_toplayici.py` — `pii_temizle`, `sirket_referanslari_oku`, `red_plani_cikar`, `_meta_kart_ayristir`, `hacim_puana_cevir`, `kayitlari_isle` fonksiyonları
+- `data/kampanya-simulasyon-g3.csv` — Kategori/bölge doğrulaması
 - `docs/mesaj-bicimi.md` — Hedef şema ve alan kuralları
 
 ## Çalıştırma Ortamı (Windows · macOS · Linux)

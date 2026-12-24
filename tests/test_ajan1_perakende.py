@@ -193,8 +193,9 @@ class TestPerakendeAkisi(unittest.TestCase):
         self.assertEqual(kayit["kaynak"], "Marka Sitesi")
         self.assertEqual(kayit["trend_kanit"], "mevsimsel")
         self.assertEqual(kayit["kategori"], "Moda")
-        for alan in ("aktuel_fiyat_bandi_tl", "trend_gerekcesi", "ornek_urunler", "tahmini_rakip_cpa_tl"):
+        for alan in ("aktuel_fiyat_bandi_tl", "trend_gerekcesi", "ornek_urunler"):
             self.assertIn(alan, kayit)
+        self.assertFalse([alan for alan in kayit if "cpa" in alan], "#131: Ajan 1 çıktısında CPA alanı olmamalı")
 
     def test_hicbir_urun_bantta_degilse_segment_uyumsuzlugu_reddi(self):
         zarf = self._calistir({"https://www.flo.com.tr/bot": FLO_BOT}, urun_sayisi=1, fiyat_min_tl=150, fiyat_max_tl=300)

@@ -39,7 +39,8 @@ Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library)
 | `reklam_formati` | String | Evet | Reklam türü: `Metin`, `Gorsel`, `Video` |
 | `trend_kelime` | String | Evet | Google Trends'te yükselen anahtar kelime |
 | `trend_puani` | Integer | Evet | Arama trend ilgi puanı ($0 - 100$) |
-| `tahmini_rakip_cpa_tl`| Float | Evet | Sektör referans müşteri edinme maliyeti (2 ondalık basamak) |
+
+> **#131:** `tahmini_rakip_cpa_tl` alanı kaldırıldı. Değer web'den değil sentetik şirket verisinden geliyordu ve üründen bağımsızdı. Eski `runs/` kayıtlarında görülebilir; Ajan 2 bu alanı artık aramaz.
 
 ### 2.2. Örnek JSON Zarfı (`Ajan 1 ➔ Ajan 2`)
 
@@ -62,8 +63,7 @@ Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library)
       "reklam_metni": "Yeni sezon su geçirmez mont modellerinde kaçırılmayacak fırsatları hemen keşfedin. Ücretsiz kargo!",
       "reklam_formati": "Gorsel",
       "trend_kelime": "kis-sezonu",
-      "trend_puani": 85,
-      "tahmini_rakip_cpa_tl": 62.50
+      "trend_puani": 85
     },
     {
       "reklam_id": "RAD-202611-002",
@@ -75,8 +75,7 @@ Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library)
       "reklam_metni": "Soğuk havalara hazır mısınız? Termal giyimde 3 al 2 öde fırsatı sepetinizde sizi bekliyor.",
       "reklam_formati": "Metin",
       "trend_kelime": "termal-iclik",
-      "trend_puani": 74,
-      "tahmini_rakip_cpa_tl": 58.00
+      "trend_puani": 74
     }
   ]
 }
@@ -130,14 +129,15 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 | `benzerlik_skoru` | Float | Evet | Rakip metinlere anlamsal benzerlik ($0.00 - 1.00$, tam 2 basamak) |
 | `planlanan_harcama_tl`| Float | Evet | Simüle edilen bütçe harcaması (TL, 2 basamak) |
 | `beklenen_donusum`| Integer | Evet | Tahmini satın alma / dönüşüm adedi ($> 0$) |
-| `simule_cpa_tl` | Float | Evet | Kampanyanın simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$) |
-| `hedef_cpa_max` | Float | Evet | Şirketin kabul ettiği tavan CPA eşiği |
+| `simule_cpa_tl` | Float | Evet | Simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$). Yalnız bilgi amaçlıdır; seçim, sıralama ve red kararında kullanılmaz (#131) |
 | `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
 | `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
 | `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
 | `trend_gerekcesi` | String | Koşullu | Ajan 1'in trend gerekçesi; `mevsimsel` kayıtta "şu an trend" iddiası taşımaz |
 
 > **Koşullu alanlar:** Dört kampanya alanı (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) kampanya satırına eklenir ve mevcut alanların sonuna gelir. Aynı durumda Ajan 2 üst zarfının sonuna `hedef_perakendeci` eklenir; Ajan 1 zarfında varsa `aktuel_fiyat_min_tl` ve `aktuel_fiyat_max_tl` de taşınır (Ajan 3 bağımsız denetimi için). Perakende olmayan kayıtlarda çıktı eskisi gibidir.
+
+> **Öneri seçimi ve sıralaması (#131):** CPA tavanı (`hedef_cpa_max`) kaldırıldı. Öneriler reklam kanalının maliyetine göre değil, trend kanıtının gücüne (`trend_kanit`, `trend_puani`) ve istenen aktüel fiyat bandına uygunluğa göre seçilir ve sıralanır. Ajan 3 bir ürünü reddederse Ajan 2 reklam kanalını değil, **o ürünü** uygun başka bir ürünle değiştirir.
 
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 
@@ -161,8 +161,7 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
       "benzerlik_skoru": 0.42,
       "planlanan_harcama_tl": 4500.00,
       "beklenen_donusum": 68,
-      "simule_cpa_tl": 66.18,
-      "hedef_cpa_max": 80.00
+      "simule_cpa_tl": 66.18
     },
     {
       "kampanya_kodu": "CMP-OPT-02",
@@ -174,8 +173,7 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
       "benzerlik_skoru": 0.38,
       "planlanan_harcama_tl": 3200.00,
       "beklenen_donusum": 45,
-      "simule_cpa_tl": 71.11,
-      "hedef_cpa_max": 80.00
+      "simule_cpa_tl": 71.11
     }
   ]
 }
@@ -232,23 +230,21 @@ Duyuru 11 uyarınca, Ajan 2 veya Ajan 3 gelen girdide eksik alan, geçersiz say�
   "gonderen_ajan": "ajan3",
   "hedef_ajan": "ajan2",
   "zaman_damgasi": "2026-11-27T10:22:40Z",
-  "gerekce": "Kampanya simülasyonu kabul edilebilir maliyet eşiğini (CPA Tavanı) aşıyor.",
+  "gerekce": "Önerilen ürün istenen aktüel fiyat bandının dışında.",
   "sorunlu_alanlar": [
     {
       "kampanya_kodu": "CMP-OPT-03",
-      "alan": "simule_cpa_tl",
-      "hata_turu": "esik_asimi",
-      "mevcut_deger": 94.50,
-      "beklenen_ust_sinir": 80.00,
-      "mesaj": "Hesaplanan simule_cpa_tl (94.50 TL) hedef tavan eşik olan 80.00 TL değerini aşıyor."
+      "alan": "aktuel_fiyat_bandi_tl",
+      "hata_turu": "segment_uyumsuzlugu",
+      "mesaj": "Önerilen bant 1799.00–2499.00 TL, istenen aktüel bant 150.00–1500.00 TL dışında."
     }
   ]
 }
 ```
 
-### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#118, #121)
+### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#118, #121, #131)
 
-Ajan 3, CPA eşiğine (`esik_asimi`) ek olarak aşağıdaki türlerle red zarfı üretebilir. Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
+Ajan 3'ün red kararı trend gerekçesine, fiyat bandına, marka–perakendeci uyumuna ve ham veriyle tutarlılığa dayanır. CPA eşiği reddi (`esik_asimi`) #131 ile kaldırıldı. Kullanılan türler: Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
 
 | `hata_turu` | Ne zaman | Ek alanlar |
 |---|---|---|
