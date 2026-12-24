@@ -50,7 +50,6 @@ class TestZincirOrkestrator(unittest.TestCase):
                 kategori="Moda",
                 hedef_bolge="TR-Marmara",
                 toplam_butce=6000.0,
-                hedef_cpa_max=80.0,
                 kampanya_sayisi=2,
                 arac_adi="mock",
             )
@@ -104,7 +103,6 @@ class TestZincirOrkestrator(unittest.TestCase):
                 kategori="Moda",
                 hedef_bolge="TR-Marmara",
                 toplam_butce=10000.0,
-                hedef_cpa_max=80.0,
                 kampanya_sayisi=3,
                 arac_adi="mock",
             )
@@ -136,7 +134,6 @@ class TestZincirOrkestrator(unittest.TestCase):
                 kategori="Moda",
                 hedef_bolge="TR-Marmara",
                 toplam_butce=6000.0,
-                hedef_cpa_max=80.0,
                 kampanya_sayisi=2,
                 arac_adi="mock",
             )
@@ -166,7 +163,6 @@ class TestZincirOrkestrator(unittest.TestCase):
                 kategori="Moda",
                 hedef_bolge="TR-Marmara",
                 toplam_butce=6000.0,
-                hedef_cpa_max=80.0,
                 kampanya_sayisi=2,
                 arac_adi="mock",
                 max_red_turu=2,

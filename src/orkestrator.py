@@ -62,7 +62,7 @@ class GorevIstegi:
 
     gorev_metni: str = (
         "Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, "
-        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle."
+        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle."
     )
     kategori: str = "Moda"
     hedef_bolge: str = "TR-Marmara"
@@ -70,7 +70,6 @@ class GorevIstegi:
     aktuel_fiyat_min_tl: float = 150.0
     aktuel_fiyat_max_tl: float = 750.0
     toplam_butce: float = 10000.0
-    hedef_cpa_max: float = 80.0
     kampanya_sayisi: int = 3
     limit: int = 4
     arac_adi: Optional[str] = None
@@ -393,8 +392,6 @@ class ZincirOrkestrator:
             red_yol,
             "--toplam_butce",
             f"{istek.toplam_butce:.2f}",
-            "--hedef_cpa_max",
-            f"{istek.hedef_cpa_max:.2f}",
             "--kampanya_sayisi",
             str(istek.kampanya_sayisi),
         ]
@@ -411,7 +408,7 @@ class ZincirOrkestrator:
                 f"- Gerekçe: {red_zarfi.get('gerekce')}\n"
                 f"- Sorunlu alanlar: {json.dumps(red_zarfi.get('sorunlu_alanlar', []), ensure_ascii=False)}\n"
                 f"- Hariç tutulan kanallar: {', '.join(haric_kanallar) if haric_kanallar else 'yok'}\n"
-                "Lütfen CPA eşik ihlalini giderecek şekilde kampanya önerilerini yeniden üret.\n"
+                "Lütfen reddedilen ürünlerin yerine trende ve fiyat bandına uygun başka ürünler önererek çıktıyı yeniden üret.\n"
             )
 
         return (
@@ -585,7 +582,6 @@ class ZincirOrkestrator:
                 "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                 "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                 "toplam_butce": istek.toplam_butce,
-                "hedef_cpa_max": istek.hedef_cpa_max,
                 "kampanya_sayisi": istek.kampanya_sayisi,
                 "arac_adi": secilen_arac,
                 "max_red_turu": max_red,
@@ -734,7 +730,6 @@ class ZincirOrkestrator:
                         aktuel_fiyat_min_tl=istek.aktuel_fiyat_min_tl,
                         aktuel_fiyat_max_tl=istek.aktuel_fiyat_max_tl,
                         toplam_butce=istek.toplam_butce,
-                        hedef_cpa_max=istek.hedef_cpa_max,
                         kampanya_sayisi=aktif_kampanya_sayisi,
                         limit=istek.limit,
                         arac_adi=istek.arac_adi,
@@ -1060,7 +1055,6 @@ class ZincirOrkestrator:
                     "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                     "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                     "toplam_butce": istek.toplam_butce,
-                    "hedef_cpa_max": istek.hedef_cpa_max,
                     "kampanya_sayisi": istek.kampanya_sayisi,
                     "limit": istek.limit,
                 },
@@ -1111,7 +1105,6 @@ def main() -> int:
     parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
     parser.add_argument("--toplam-butce", type=float, default=10000.0, help="Toplam kampanya bütçesi (TL)")
-    parser.add_argument("--hedef-cpa-max", type=float, default=80.0, help="Hedef tavan CPA eşiği (TL)")
     parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
     parser.add_argument("--limit", type=int, default=4, help="Ajan 1 maksimum kayıt sayısı")
     parser.add_argument("--max-red-turu", type=int, default=None, help="Maksimum geri gönderme turu (varsayılan: 2)")
@@ -1132,7 +1125,6 @@ def main() -> int:
         aktuel_fiyat_min_tl=args.fiyat_min,
         aktuel_fiyat_max_tl=args.fiyat_max,
         toplam_butce=args.toplam_butce,
-        hedef_cpa_max=args.hedef_cpa_max,
         kampanya_sayisi=args.kampanya_sayisi,
         limit=args.limit,
         arac_adi=args.arac,
