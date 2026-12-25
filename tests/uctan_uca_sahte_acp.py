@@ -25,28 +25,28 @@ KOK = Path(__file__).resolve().parent.parent
 SENARYOLAR = [
     {
         "ad": "basarili_zincir",
-        "args": ["--toplam-butce", "6000", "--kampanya-sayisi", "2"],
+        "args": ["--kampanya-sayisi", "2"],
         "env": {},
         "durum": "onay",
         "red_turu": 0,
     },
     {
         "ad": "ajan3_red_ajan2_yeniden",
-        "args": ["--toplam-butce", "10000", "--kampanya-sayisi", "3"],
+        "args": ["--kampanya-sayisi", "3"],
         "env": {},
         "durum": "onay",
         "red_turu": 1,
     },
     {
         "ad": "ajan2_red_ajan1_yeniden",
-        "args": ["--toplam-butce", "6000", "--kampanya-sayisi", "2"],
+        "args": ["--kampanya-sayisi", "2"],
         "env": {"PRIMEBEE_MOCK_MODE": "ajan2_red_sonra_onay"},
         "durum": "onay",
         "red_turu": 1,
     },
     {
         "ad": "ust_sinir_kontrollu_durus",
-        "args": ["--toplam-butce", "6000", "--kampanya-sayisi", "2"],
+        "args": ["--kampanya-sayisi", "2"],
         "env": {"PRIMEBEE_MOCK_MODE": "ajan2_ust_sinir"},
         "durum": "ust_sinir_asildi",
         "red_turu": None,
