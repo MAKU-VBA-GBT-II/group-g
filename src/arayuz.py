@@ -373,24 +373,25 @@ HTML_SAYFASI = """<!DOCTYPE html>
       --header-bg: rgba(251, 251, 253, 0.72);
       --text: #1d1d1f;
       --muted: #424245;
-      --subtle: #86868b;
+      --subtle: #5f5f64;
       --border: rgba(0, 0, 0, 0.08);
       --border-strong: rgba(0, 0, 0, 0.14);
-      --accent: #0071e3;
-      --accent-bright: #0071e3;
-      --accent-hover: #0077ed;
-      --accent-soft: rgba(0, 113, 227, 0.10);
+      --accent: #0066cc;
+      --accent-bright: #0066cc;
+      --accent-hover: #0058b8;
+      --accent-fill: #0066cc;
+      --accent-soft: rgba(0, 102, 204, 0.10);
       --on-accent: #ffffff;
       --ok: #1f9d55;
-      --ok-text: #1a7f45;
+      --ok-text: #157a3e;
       --ok-soft: rgba(52, 199, 89, 0.14);
       --err: #ff3b30;
       --err-text: #d70015;
       --err-soft: rgba(255, 59, 48, 0.12);
       --warn-text: #b25000;
       --warn-soft: rgba(255, 149, 0, 0.14);
-      --info: #0071e3;
-      --info-soft: rgba(0, 113, 227, 0.08);
+      --info: #0066cc;
+      --info-soft: rgba(0, 102, 204, 0.08);
       --code-bg: #1d1d1f;
       --code-text: #f5f5f7;
       --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 28px rgba(0, 0, 0, 0.06);
@@ -412,10 +413,11 @@ HTML_SAYFASI = """<!DOCTYPE html>
         --subtle: #98989d;
         --border: rgba(255, 255, 255, 0.09);
         --border-strong: rgba(255, 255, 255, 0.16);
-        --accent: #0a84ff;
-        --accent-bright: #0a84ff;
-        --accent-hover: #409cff;
-        --accent-soft: rgba(10, 132, 255, 0.18);
+        --accent: #4da3ff;
+        --accent-bright: #4da3ff;
+        --accent-hover: #0058b8;
+        --accent-fill: #0062cc;
+        --accent-soft: rgba(77, 163, 255, 0.18);
         --ok: #30d158;
         --ok-text: #30d158;
         --ok-soft: rgba(48, 209, 88, 0.16);
@@ -465,11 +467,11 @@ HTML_SAYFASI = """<!DOCTYPE html>
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-icon {
       width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(145deg, #ffb340 0%, #ff9500 55%, #ff7a00 100%);
+      background: var(--accent-fill);
       color: #ffffff;
       display: grid; place-items: center; font-weight: 700; font-size: 0.95rem;
       letter-spacing: -0.02em;
-      box-shadow: 0 4px 12px rgba(255, 149, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 102, 204, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
     header h1 { margin: 0; font-size: 1.06rem; font-weight: 600; color: var(--text); letter-spacing: -0.022em; }
     header .subtitle { color: var(--subtle); font-size: 0.8rem; margin-top: 1px; }
@@ -577,7 +579,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
     }
     select {
       padding-right: 34px;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%2386868b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%235f5f64' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       background-repeat: no-repeat;
       background-position: right 12px center;
     }
@@ -626,13 +628,13 @@ HTML_SAYFASI = """<!DOCTYPE html>
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
       transition: transform 0.25s var(--ease);
     }
-    .check-row input[type="checkbox"]:checked { background: #34c759; }
+    .check-row input[type="checkbox"]:checked { background: var(--accent); }
     .check-row input[type="checkbox"]:checked::after { transform: translateX(16px); }
     .check-row input[type="checkbox"]:focus { box-shadow: 0 0 0 4px var(--accent-soft); }
     .check-row label { margin: 0; font-weight: 400; font-size: 0.86rem; color: var(--text); cursor: pointer; }
 
     button {
-      background: var(--accent);
+      background: var(--accent-fill);
       color: var(--on-accent);
       font-weight: 500;
       border: 0;
@@ -661,10 +663,10 @@ HTML_SAYFASI = """<!DOCTYPE html>
       font-size: 0.84rem;
     }
     button.sec:hover:not(:disabled) { background: var(--accent-soft); }
-    button.ok { background: #34c759; color: #ffffff; }
-    button.ok:hover:not(:disabled) { background: #2fb350; }
+    button.ok { background: var(--ok-soft); color: var(--ok-text); }
+    button.ok:hover:not(:disabled) { background: var(--ok-soft); filter: brightness(0.96); }
     button.err { background: var(--err-soft); color: var(--err-text); }
-    button.err:hover:not(:disabled) { background: var(--err); color: #ffffff; }
+    button.err:hover:not(:disabled) { background: var(--err-soft); filter: brightness(0.94); }
     .btn-primary { width: 100%; padding: 13px 18px; font-size: 0.98rem; font-weight: 600; margin-top: 14px; }
     .action-row { display: grid; grid-template-columns: minmax(0, 1fr) 10.5rem; gap: 10px; margin-top: 18px; }
     .action-row .btn-primary { margin-top: 0; }
@@ -720,11 +722,11 @@ HTML_SAYFASI = """<!DOCTYPE html>
     .step-desc { font-size: 0.78rem; color: var(--subtle); line-height: 1.4; }
     .step-state { font-size: 0.7rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--surface-solid); color: var(--subtle); }
     .step.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 4px var(--accent-soft); }
-    .step.active .step-state { background: var(--accent); color: #ffffff; animation: nabiz 1.6s var(--ease) infinite; }
+    .step.active .step-state { background: var(--accent-fill); color: #ffffff; animation: nabiz 1.6s var(--ease) infinite; }
     .step.done { border-color: transparent; background: var(--ok-soft); }
-    .step.done .step-state { background: var(--ok); color: #ffffff; }
+    .step.done .step-state { background: var(--surface-solid); color: var(--ok-text); }
     .step.red { border-color: transparent; background: var(--err-soft); }
-    .step.red .step-state { background: var(--err); color: #ffffff; }
+    .step.red .step-state { background: var(--surface-solid); color: var(--err-text); }
     @keyframes nabiz { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
 
     .meta-strip {
@@ -784,7 +786,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       margin-bottom: 16px;
     }
@@ -794,9 +796,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
     .kpi strong { font-size: 1.2rem; font-weight: 600; letter-spacing: -0.025em; color: var(--text); }
 
     .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--border); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: var(--surface-solid); }
+    table { width: 100%; border-collapse: collapse; font-size: 1rem; background: var(--surface-solid); color: var(--text); }
     th, td { border-bottom: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
-    th { background: var(--surface-soft); color: var(--subtle); font-weight: 500; font-size: 0.75rem; }
+    th { background: var(--surface-soft); color: var(--text); font-weight: 600; font-size: 0.9rem; }
     tbody tr { transition: background 0.15s var(--ease); }
     tbody tr:hover { background: var(--surface-soft); }
     tr:last-child td { border-bottom: 0; }
@@ -897,168 +899,25 @@ HTML_SAYFASI = """<!DOCTYPE html>
     ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 3px solid transparent; background-clip: content-box; }
     ::-webkit-scrollbar-track { background: transparent; }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-    /* ===== Renk katmanı: canlı, modern Apple paleti ===== */
-    :root {
-      --c-orange: #ff9500; --c-pink: #ff2d55; --c-purple: #af52de;
-      --c-indigo: #5856d6; --c-blue: #007aff; --c-teal: #30b0c7; --c-green: #34c759;
-      --grad-hero: linear-gradient(100deg, #ff9500 0%, #ff2d55 30%, #af52de 62%, #007aff 100%);
-      --grad-primary: linear-gradient(135deg, #007aff 0%, #5856d6 55%, #af52de 100%);
-      --surface: rgba(255, 255, 255, 0.72);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root { --surface: rgba(28, 28, 30, 0.66); }
-    }
-    body {
-      background:
-        radial-gradient(900px 600px at 8% -8%, rgba(255, 149, 0, 0.20), transparent 60%),
-        radial-gradient(800px 560px at 92% 0%, rgba(175, 82, 222, 0.20), transparent 60%),
-        radial-gradient(900px 700px at 50% 108%, rgba(0, 122, 255, 0.16), transparent 60%),
-        radial-gradient(600px 500px at 100% 60%, rgba(255, 45, 85, 0.10), transparent 60%),
-        var(--bg);
-      background-attachment: fixed;
-    }
-    @media (prefers-color-scheme: dark) {
-      body {
-        background:
-          radial-gradient(900px 600px at 8% -8%, rgba(255, 149, 0, 0.22), transparent 60%),
-          radial-gradient(800px 560px at 92% 0%, rgba(175, 82, 222, 0.26), transparent 60%),
-          radial-gradient(900px 700px at 50% 108%, rgba(0, 122, 255, 0.22), transparent 60%),
-          radial-gradient(600px 500px at 100% 60%, rgba(255, 45, 85, 0.14), transparent 60%),
-          #000;
-        background-attachment: fixed;
-      }
-    }
-    header { border-bottom: 0; box-shadow: 0 1px 0 var(--border); }
-    header::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
-      background: var(--grad-hero); opacity: 0.85;
-    }
-    .brand-icon {
-      background: conic-gradient(from 210deg, #ff9500, #ff2d55, #af52de, #007aff, #30b0c7, #ff9500);
-      box-shadow: 0 6px 18px rgba(255, 45, 85, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
-    }
-    .header-pills .pill { font-weight: 600; }
-    .header-pills .pill:nth-child(1) { background: rgba(255, 149, 0, 0.14); color: #c25e00; }
-    .header-pills .pill:nth-child(2) { background: rgba(175, 82, 222, 0.14); color: #8e3cbf; }
-    .header-pills .pill:nth-child(3) { background: rgba(48, 176, 199, 0.16); color: #1a8a9e; }
-    @media (prefers-color-scheme: dark) {
-      .header-pills .pill:nth-child(1) { color: #ffb340; }
-      .header-pills .pill:nth-child(2) { color: #da8fff; }
-      .header-pills .pill:nth-child(3) { color: #5de0f5; }
-    }
-
+    /* ===== Vurgu: tek renk (mavi). Yeşil/turuncu/kırmızı yalnızca durum bildirir. ===== */
     .intro-inner > div:first-child strong:first-child {
       font-size: 2.9rem;
-      background: var(--grad-hero);
+      background: linear-gradient(100deg, #0071e3 0%, #5856d6 100%);
       -webkit-background-clip: text; background-clip: text;
       color: transparent;
       padding-bottom: 4px;
     }
-
-    .card { position: relative; overflow: hidden; }
-    .card::before {
-      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
-      background: var(--kart-renk, var(--grad-primary));
-    }
-    .card[data-renk="mavi"]   { --kart-renk: linear-gradient(90deg, #007aff, #5ac8fa); --rozet: #007aff; }
-    .card[data-renk="mor"]    { --kart-renk: linear-gradient(90deg, #5856d6, #af52de); --rozet: #af52de; }
-    .card[data-renk="turuncu"]{ --kart-renk: linear-gradient(90deg, #ff9500, #ff2d55); --rozet: #ff9500; }
-    .card[data-renk="yesil"]  { --kart-renk: linear-gradient(90deg, #34c759, #30b0c7); --rozet: #34c759; }
-    .card[data-renk="pembe"]  { --kart-renk: linear-gradient(90deg, #ff2d55, #af52de); --rozet: #ff2d55; }
-    .num-badge {
-      width: 30px; height: 30px; border-radius: 9px;
-      background: var(--rozet, var(--c-blue)); color: #fff; font-size: 0.85rem;
-      box-shadow: 0 4px 12px color-mix(in srgb, var(--rozet, #007aff) 40%, transparent);
-    }
-    .card:hover { box-shadow: 0 2px 4px rgba(0,0,0,0.04), 0 18px 44px rgba(0,0,0,0.10); }
-
-    input:focus, select:focus, textarea:focus { border-color: var(--c-purple); box-shadow: 0 0 0 4px rgba(175, 82, 222, 0.16); }
-
-    button.btn-primary, #baslat_btn {
-      background: var(--grad-primary);
-      background-size: 160% 160%;
-      box-shadow: 0 8px 24px rgba(88, 86, 214, 0.38);
-      transition: background-position 0.5s var(--ease), box-shadow 0.3s var(--ease), transform 0.15s var(--ease);
-    }
-    button.btn-primary:hover:not(:disabled) { background: var(--grad-primary); background-size: 160% 160%; background-position: 100% 50%; box-shadow: 0 10px 30px rgba(175, 82, 222, 0.45); }
-    button.sec { background: rgba(0, 122, 255, 0.10); }
-
-    .tip-box {
-      background: linear-gradient(135deg, rgba(0, 122, 255, 0.10), rgba(175, 82, 222, 0.10));
-      border: 1px solid rgba(88, 86, 214, 0.18);
-    }
-    .tip-box code { color: var(--c-purple); background: rgba(175, 82, 222, 0.12); }
-
-    /* Ajan adımları: her ajanın kendi rengi */
-    #st_ajan1 { --ajan: #ff9500; --ajan2: #ff2d55; }
-    #st_ajan2 { --ajan: #af52de; --ajan2: #5856d6; }
-    #st_ajan3 { --ajan: #30b0c7; --ajan2: #007aff; }
-    .step {
-      position: relative; overflow: hidden;
-      background: color-mix(in srgb, var(--ajan, #8e8e93) 9%, var(--surface-solid));
-      border: 1px solid color-mix(in srgb, var(--ajan, #8e8e93) 22%, transparent);
-    }
-    .step::before {
-      content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
-      background: linear-gradient(180deg, var(--ajan), var(--ajan2));
-    }
-    .step strong { color: var(--ajan); }
-    .step.active {
-      background: linear-gradient(135deg, color-mix(in srgb, var(--ajan) 22%, transparent), color-mix(in srgb, var(--ajan2) 16%, transparent));
-      border-color: var(--ajan);
-      box-shadow: 0 0 0 4px color-mix(in srgb, var(--ajan) 18%, transparent), 0 10px 30px color-mix(in srgb, var(--ajan) 30%, transparent);
-      transform: translateY(-2px);
-    }
-    .step.active .step-state { background: linear-gradient(90deg, var(--ajan), var(--ajan2)); }
-    .step.done { background: color-mix(in srgb, #34c759 14%, var(--surface-solid)); border-color: rgba(52, 199, 89, 0.35); }
-    .step.red  { background: color-mix(in srgb, #ff3b30 12%, var(--surface-solid)); border-color: rgba(255, 59, 48, 0.4); }
-    .pipe-arrow { background: var(--grad-hero); -webkit-background-clip: text; background-clip: text; color: transparent; font-weight: 600; font-size: 1.7rem; }
-
-    /* Meta bilgi: renkli etiketler */
-    .meta-chip:nth-child(1) span { color: var(--c-blue); }
-    .meta-chip:nth-child(2) span { color: var(--c-purple); }
-    .meta-chip:nth-child(3) span { color: var(--c-orange); }
-    .meta-chip:nth-child(4) span { color: var(--c-pink); }
-    .meta-chip span { font-weight: 600; }
-
-    .status-banner { background: linear-gradient(135deg, rgba(0, 122, 255, 0.08), rgba(48, 176, 199, 0.08)); }
-
-    /* KPI kartları: renkli gradyan döşemeler */
-    .kpi { position: relative; overflow: hidden; color: #fff; border: 0; }
-    .kpi span { color: rgba(255, 255, 255, 0.85) !important; }
-    .kpi strong { color: #fff !important; font-size: 1.35rem; }
-    .kpi:nth-child(1) { background: linear-gradient(135deg, #34c759, #30b0c7); box-shadow: 0 8px 22px rgba(52, 199, 89, 0.32); }
-    .kpi:nth-child(2) { background: linear-gradient(135deg, #ff9500, #ff2d55); box-shadow: 0 8px 22px rgba(255, 45, 85, 0.30); }
-    .kpi:nth-child(3) { background: linear-gradient(135deg, #5856d6, #af52de); box-shadow: 0 8px 22px rgba(175, 82, 222, 0.32); }
-    .kpi:nth-child(4) { background: linear-gradient(135deg, #007aff, #5ac8fa); box-shadow: 0 8px 22px rgba(0, 122, 255, 0.30); }
-    .kpi::after {
-      content: ""; position: absolute; right: -24px; top: -24px; width: 90px; height: 90px; border-radius: 50%;
-      background: rgba(255, 255, 255, 0.16);
+    @media (prefers-color-scheme: dark) {
+      .intro-inner > div:first-child strong:first-child { background-image: linear-gradient(100deg, #409cff 0%, #8e8cff 100%); }
     }
 
-    th { background: linear-gradient(90deg, rgba(0, 122, 255, 0.08), rgba(175, 82, 222, 0.08)); color: var(--muted); font-weight: 600; }
-    tbody td:first-child strong { color: var(--c-indigo); }
-    @media (prefers-color-scheme: dark) { tbody td:first-child strong { color: #a5a3ff; } }
-
-    .tab-btn.active, .tab-btn.active:hover:not(:disabled) { background: var(--grad-primary); color: #fff; box-shadow: 0 4px 14px rgba(88, 86, 214, 0.35); }
-
-    .ev-tag.tool { background: rgba(0, 122, 255, 0.14); }
-    .ev-tag.perm { background: rgba(255, 149, 0, 0.18); }
-
-    .run-item { border-left: 3px solid transparent; }
-    .run-item:hover { background: linear-gradient(90deg, rgba(0, 122, 255, 0.10), rgba(175, 82, 222, 0.08)); }
-    .run-item.selected {
-      background: linear-gradient(90deg, rgba(0, 122, 255, 0.14), rgba(175, 82, 222, 0.12));
-      border-color: transparent; border-left-color: var(--c-purple);
+    /* Teknik ayrıntılar: kapalı başlar */
+    details.teknik { margin-top: 18px; border-top: 1px solid var(--border); padding-top: 12px; }
+    details.teknik > summary {
+      cursor: pointer; font-weight: 600; font-size: 0.9rem; color: var(--text);
+      list-style-position: inside; padding: 4px 0;
     }
-
-    .badge.ok { background: linear-gradient(90deg, #34c759, #30b0c7); color: #fff; }
-    .badge.warn { background: linear-gradient(90deg, #ff9500, #ff2d55); color: #fff; }
-    .badge.err { background: linear-gradient(90deg, #ff3b30, #ff2d55); color: #fff; }
-
-    .card-perm.pending { border: 1px solid rgba(255, 149, 0, 0.6); box-shadow: 0 0 0 4px rgba(255, 149, 0, 0.18), 0 14px 40px rgba(255, 45, 85, 0.20); }
-    .check-row input[type="checkbox"]:checked { background: linear-gradient(90deg, #34c759, #30b0c7); }
+    details.teknik > summary:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--accent-soft); border-radius: 6px; }
   </style>
 </head>
 <body>
@@ -1068,7 +927,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div class="brand-icon">PB</div>
         <div>
           <h1>PrimeBee — Yerli Perakendeci Aktüel Moda Öneri Paneli</h1>
-          <div class="subtitle">Zed ACP v1 Çok Ajanlı Orkestrasyon · Grup G</div>
+          <div class="subtitle">Üç ajanlı ürün öneri programı · Grup G</div>
         </div>
       </div>
       <div class="header-pills">
@@ -1082,7 +941,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
   <div class="intro-bar">
     <div class="intro-inner">
       <div>
-        <strong>Aktüel moda önerileri, üç ajanla.</strong> Soldan bir <strong>Zed ACP aracı</strong> seçip <strong>Zinciri Başlat</strong>'a <strong>1 kez</strong> basın. Ajanlar sırayla web verisi toplar, trend olan ve fiyat bandına uygun yerli ürünler önerir, ardından öneriler denetlenir; uygun olmayan ürün reddedilirse iş otomatik geri gönderilir ve yerine başka ürün istenir.
+        <strong>Aktüel moda önerileri, üç ajanla.</strong> Soldan bir <strong>yapay zekâ aracı</strong> seçip <strong>Zinciri Başlat</strong>'a <strong>1 kez</strong> basın. Ajanlar sırayla web verisi toplar, trend olan ve fiyat bandına uygun yerli ürünler önerir, ardından öneriler denetlenir; uygun olmayan ürün reddedilirse iş otomatik geri gönderilir ve yerine başka ürün istenir.
       </div>
       <div><em>İpucu: Önceki gerçek koşuları görmek için soldaki <strong>Geçmiş Koşular</strong> listesine tıklayın.</em></div>
     </div>
@@ -1090,12 +949,12 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
   <main>
     <section>
-      <div data-renk="mavi" class="card">
+      <div class="card">
         <div class="card-head">
-          <h2><span class="num-badge">1</span> İş Girişi ve Zed ACP Araç Seçimi</h2>
+          <h2><span class="num-badge">1</span> İş Girişi ve Yapay Zekâ Aracı Seçimi</h2>
         </div>
 
-        <label for="arac">Zed ACP Aracı (config.json)</label>
+        <label for="arac">Yapay zekâ aracı</label>
         <div style="display:flex;gap:8px;">
           <select id="arac"></select>
           <button type="button" class="sec" onclick="ayariKaydet()">Kaydet</button>
@@ -1133,7 +992,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
         <div class="row">
           <div>
-            <label for="kampanya">Kampanya Sayısı</label>
+            <label for="kampanya">Öneri Sayısı</label>
             <input id="kampanya" type="number" value="3" min="1" max="5" />
           </div>
           <div>
@@ -1157,17 +1016,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
         </div>
       </div>
 
-      <div data-renk="pembe" class="card">
+      <div class="card">
         <div class="card-head">
-          <h2>Geçmiş Koşular (runs/)</h2>
+          <h2>Geçmiş Koşular</h2>
           <button type="button" class="sec" onclick="gecmisiYukle()">Yenile</button>
         </div>
         <div id="gecmis_liste" class="run-list" style="color:var(--subtle);font-size:0.84rem;">Yükleniyor...</div>
       </div>
     </section>
 
-    <section>
-      <div data-renk="mor" class="card">
+    <section id="sag_sutun">
+      <div id="ilerleme_karti" class="card">
         <div class="card-head">
           <h2><span class="num-badge">2</span> Canlı İlerleme</h2>
           <span id="durum_rozet" class="badge">Hazır</span>
@@ -1192,7 +1051,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
         <div class="meta-strip">
           <div class="meta-chip"><span>Oturum</span><strong id="oid_lbl">-</strong></div>
-          <div class="meta-chip"><span>ACP Aracı</span><strong id="arac_lbl">-</strong></div>
+          <div class="meta-chip"><span>Yapay zekâ aracı</span><strong id="arac_lbl">-</strong></div>
           <div class="meta-chip"><span>Adım / Tur</span><strong id="tur_lbl">0</strong></div>
           <div class="meta-chip"><span>Geri Gönderme</span><strong id="red_lbl">0/2</strong></div>
         </div>
@@ -1201,7 +1060,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="red_gecmis_alani"></div>
       </div>
 
-      <div id="izin_karti" data-renk="turuncu" class="card card-perm">
+      <div id="izin_karti" class="card card-perm">
         <div class="card-head">
           <h2><span class="num-badge">3</span> İzin Onay İsteği</h2>
           <span id="izin_rozet" class="badge">Bekleyen Yok</span>
@@ -1211,14 +1070,16 @@ HTML_SAYFASI = """<!DOCTYPE html>
         </div>
       </div>
 
-      <div data-renk="yesil" class="card">
+      <div id="sonuc_karti" class="card">
         <div class="card-head">
-          <h2><span class="num-badge">4</span> Sonuç ve Birleşik Oturum Kaydı</h2>
+          <h2><span class="num-badge">4</span> Sonuç</h2>
         </div>
-        <div id="sonuc_alani" style="font-size:0.88rem;color:var(--subtle);">Koşu tamamlandığında (veya geçmiş bir koşu seçildiğinde) onaylanan kampanya tablosu ve maliyet özeti burada görünür.</div>
+        <div id="sonuc_alani" style="font-size:0.88rem;color:var(--subtle);">Koşu tamamlandığında (veya geçmiş bir koşu seçildiğinde) önerilen ürünler burada görünür.</div>
 
+        <details id="teknik_ayrintilar" class="teknik">
+        <summary>Teknik ayrıntılar</summary>
         <div class="tabs">
-          <button id="tab_btn_ozet" type="button" class="tab-btn active" onclick="sekmeAc('ozet')">Olay Özeti (session.jsonl)</button>
+          <button id="tab_btn_ozet" type="button" class="tab-btn active" onclick="sekmeAc('ozet')">Olay Özeti</button>
           <button id="tab_btn_yanit" type="button" class="tab-btn" onclick="sekmeAc('yanit')">Ajan Yanıt Akışı</button>
           <button id="tab_btn_ham" type="button" class="tab-btn" onclick="sekmeAc('ham')">Ham JSONL Kaydı</button>
         </div>
@@ -1234,6 +1095,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="tab_ham" class="tab-panel">
           <div id="log_alani" class="log-box">-</div>
         </div>
+        </details>
       </div>
     </section>
   </main>
@@ -1249,6 +1111,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
         'Content-Type': 'application/json',
         'X-CSRF-Token': CSRF_TOKEN
       };
+    }
+
+    function sonucKartiniYerlestir(bitti) {
+      const sutun = document.getElementById('sag_sutun');
+      const kart = document.getElementById('sonuc_karti');
+      if (!sutun || !kart) return;
+      if (bitti) {
+        if (sutun.firstElementChild !== kart) sutun.prepend(kart);
+      } else if (sutun.lastElementChild !== kart) {
+        sutun.appendChild(kart);
+      }
     }
 
     function sekmeAc(ad) {
@@ -1544,13 +1417,13 @@ HTML_SAYFASI = """<!DOCTYPE html>
             : '-';
           sonucDiv.innerHTML = `
             <div class="kpi-grid">
-              <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok);">ONAYLANDI</strong></div>
+              <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok-text);">ONAYLANDI</strong></div>
               <div class="kpi"><span>Onaylanan Öneri</span><strong>${kamp.length} adet (Red: ${d.ozet.red_turu ?? 0}/${d.ozet.max_red_turu ?? 2})</strong></div>
               <div class="kpi"><span>Hedef Fiyat Bandı</span><strong>${escapeHtml(varsayilanBant)}</strong></div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Yerli Marka</th><th>Ürün / Kampanya</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th></tr></thead>
+                <thead><tr><th>Yerli Marka</th><th>Ürün</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th></tr></thead>
                 <tbody>
                   ${kamp.map(k => {
                     const marka = k.yerli_marka || k.kanal || '-';
@@ -1561,7 +1434,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
                         : varsayilanBant);
                     const gerekce = k.trend_gerekcesi || k.uretilmis_metin || `Benzerlik: ${k.benzerlik_skoru ?? '-'}`;
                     return `<tr>
-                      <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.74rem;color:var(--subtle);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
+                      <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.85rem;color:var(--text);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
                       <td>${escapeHtml(urun)}</td>
                       <td>${escapeHtml(fiyatBandi)}</td>
                       <td>${escapeHtml(gerekce)}</td>
@@ -1570,7 +1443,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Tüm öneriler trend, fiyat bandı ve ham veri denetiminden geçti.</div>`;
+            <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">Tüm öneriler trend, fiyat bandı ve ham veri denetiminden geçti.</div>`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
@@ -1578,8 +1451,10 @@ HTML_SAYFASI = """<!DOCTYPE html>
             <pre class="log-box">${escapeHtml(JSON.stringify(sc, null, 2))}</pre>`;
         }
       } else if (d.durum === 'calisiyor') {
-        sonucDiv.innerHTML = '<div style="color:var(--muted);">Ajan zinciri çalışıyor; tamamlandığında kampanya raporu burada görüntülenecek...</div>';
+        sonucDiv.innerHTML = '<div style="color:var(--muted);">Ajan zinciri çalışıyor; tamamlandığında önerilen ürünler burada görüntülenecek...</div>';
       }
+
+      sonucKartiniYerlestir(d.durum !== 'calisiyor');
 
       if (d.durum !== 'calisiyor') {
         if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
