@@ -138,7 +138,6 @@ class ArayuzYoneticisi:
             hedef_perakendeci=hedef_perakendeci,
             aktuel_fiyat_min_tl=aktuel_fiyat_min,
             aktuel_fiyat_max_tl=aktuel_fiyat_max,
-            toplam_butce=float(payload.get("toplam_butce") or 10000.0),
             kampanya_sayisi=max(1, int(payload.get("kampanya_sayisi") or 3)),
             limit=max(1, int(payload.get("limit") or 4)),
             arac_adi=arac,
@@ -877,10 +876,6 @@ HTML_SAYFASI = """<!DOCTYPE html>
               <option>TR-Marmara</option><option>TR-Ege</option><option>TR-Ic-Anadolu</option><option>TR-Akdeniz</option><option>TR-Genel</option>
             </select>
           </div>
-          <div>
-            <label for="butce">Toplam Bütçe (TL)</label>
-            <input id="butce" type="number" value="10000" step="100" />
-          </div>
         </div>
 
         <div class="row">
@@ -1073,7 +1068,6 @@ HTML_SAYFASI = """<!DOCTYPE html>
           aktuel_fiyat_max_tl: Number(document.getElementById('fiyat_max').value),
           kategori: document.getElementById('kategori').value,
           hedef_bolge: document.getElementById('bolge').value,
-          toplam_butce: Number(document.getElementById('butce').value),
           kampanya_sayisi: Number(document.getElementById('kampanya').value),
           max_red_turu: Number(document.getElementById('max_red').value),
           otomatik_onay: document.getElementById('oto_onay').checked
@@ -1293,7 +1287,6 @@ HTML_SAYFASI = """<!DOCTYPE html>
         const sc = d.ozet.son_cikti;
         if (sc.durum === 'onay' && sc.nihai_rapor) {
           const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
-          const topButce = kamp.reduce((a, k) => a + Number(k.planlanan_harcama_tl || 0), 0);
           const istekBilgi = (d.ozet && d.ozet.istek) || {};
           const perakendeci = istekBilgi.hedef_perakendeci || d.hedef_perakendeci || 'A101';
           const varsayilanBant = (istekBilgi.aktuel_fiyat_min_tl != null && istekBilgi.aktuel_fiyat_max_tl != null)
@@ -1316,7 +1309,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
                     const fiyatBandi = k.aktuel_fiyat_bandi_tl
                       || (k.aktuel_fiyat_min_tl != null && k.aktuel_fiyat_max_tl != null
                         ? `${k.aktuel_fiyat_min_tl}-${k.aktuel_fiyat_max_tl} TL`
-                        : (varsayilanBant !== '-' ? varsayilanBant : `${Number(k.planlanan_harcama_tl || 0).toFixed(0)} TL bütçe`));
+                        : varsayilanBant);
                     const gerekce = k.trend_gerekcesi || k.uretilmis_metin || `Benzerlik: ${k.benzerlik_skoru ?? '-'}`;
                     return `<tr>
                       <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.74rem;color:var(--subtle);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
@@ -1328,7 +1321,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Toplam planlanan harcama: <strong>${topButce.toFixed(2)} TL</strong> · Tüm öneriler trend, fiyat bandı ve perakendeci uyumu denetiminden geçti.</div>`;
+            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Tüm öneriler trend, fiyat bandı ve perakendeci uyumu denetiminden geçti.</div>`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
