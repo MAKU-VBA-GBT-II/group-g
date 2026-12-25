@@ -66,7 +66,6 @@ class GorevIstegi:
     )
     kategori: str = "Moda"
     hedef_bolge: str = "TR-Marmara"
-    hedef_perakendeci: str = "A101"
     aktuel_fiyat_min_tl: float = 150.0
     aktuel_fiyat_max_tl: float = 750.0
     kampanya_sayisi: int = 3
@@ -332,8 +331,6 @@ class ZincirOrkestrator:
             komut_parcalari.extend([
                 "--mod",
                 "perakende",
-                "--hedef-perakendeci",
-                istek.hedef_perakendeci,
                 "--fiyat-min",
                 f"{istek.aktuel_fiyat_min_tl:g}",
                 "--fiyat-max",
@@ -360,7 +357,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN1] Sen PrimeBee Ajan 1 (Web Veri Toplama) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan1-alma/SKILL.md, skills/ajan1-isleme/SKILL.md, skills/ajan1-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen aşağıdaki komutu çalıştırarak güncel ve sözleşmeye (docs/mesaj-bicimi.md) uygun çıktıyı üret:\n"
@@ -411,7 +408,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Birleştirme ve Analiz) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan2-alma/SKILL.md, skills/ajan2-isleme/SKILL.md, skills/ajan2-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen Ajan 1'in gerçek çıktısını ({girdi_yol}) şirketin sentetik verisiyle birleştirmek için şu komutu çalıştır:\n"
@@ -450,7 +447,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan3-alma/SKILL.md, skills/ajan3-isleme/SKILL.md, skills/ajan3-teslim/SKILL.md.\n"
             f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:{ham_veri_bilgi}\n"
             f"KOMUT: {komut}\n"
@@ -575,7 +572,6 @@ class ZincirOrkestrator:
                 "gorev_metni": istek.gorev_metni,
                 "kategori": istek.kategori,
                 "hedef_bolge": istek.hedef_bolge,
-                "hedef_perakendeci": istek.hedef_perakendeci,
                 "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                 "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                 "kampanya_sayisi": istek.kampanya_sayisi,
@@ -722,7 +718,6 @@ class ZincirOrkestrator:
                         gorev_metni=istek.gorev_metni,
                         kategori=istek.kategori,
                         hedef_bolge=istek.hedef_bolge,
-                        hedef_perakendeci=istek.hedef_perakendeci,
                         aktuel_fiyat_min_tl=istek.aktuel_fiyat_min_tl,
                         aktuel_fiyat_max_tl=istek.aktuel_fiyat_max_tl,
                         kampanya_sayisi=aktif_kampanya_sayisi,
@@ -1046,7 +1041,6 @@ class ZincirOrkestrator:
                     "gorev_metni": istek.gorev_metni,
                     "kategori": istek.kategori,
                     "hedef_bolge": istek.hedef_bolge,
-                    "hedef_perakendeci": istek.hedef_perakendeci,
                     "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                     "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                     "kampanya_sayisi": istek.kampanya_sayisi,
@@ -1095,7 +1089,6 @@ def main() -> int:
     parser.add_argument("--gorev", type=str, default=GorevIstegi.gorev_metni, help="Kullanıcı iş tanımı")
     parser.add_argument("--kategori", type=str, default="Moda", help="Hedef sektör/kategori")
     parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
-    parser.add_argument("--hedef-perakendeci", type=str, default="A101", help="Hedef yerli perakendeci (A101/BİM/Şok/Migros)")
     parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
     parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
@@ -1114,7 +1107,6 @@ def main() -> int:
         gorev_metni=args.gorev,
         kategori=args.kategori,
         hedef_bolge=args.hedef_bolge,
-        hedef_perakendeci=args.hedef_perakendeci,
         aktuel_fiyat_min_tl=args.fiyat_min,
         aktuel_fiyat_max_tl=args.fiyat_max,
         kampanya_sayisi=args.kampanya_sayisi,

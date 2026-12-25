@@ -229,7 +229,6 @@ class TestZincirOrkestrator(unittest.TestCase):
             moda_prompt = ork._ajan1_prompt_hazirla(
                 GorevIstegi(
                     kategori="Moda",
-                    hedef_perakendeci="Migros",
                     aktuel_fiyat_min_tl=150.0,
                     aktuel_fiyat_max_tl=1500.0,
                     kampanya_sayisi=3,
@@ -238,7 +237,7 @@ class TestZincirOrkestrator(unittest.TestCase):
                 None,
             )
             self.assertIn("--mod perakende", moda_prompt)
-            self.assertIn("--hedef-perakendeci Migros", moda_prompt)
+            self.assertNotIn("--hedef-perakendeci", moda_prompt)
             self.assertIn("--fiyat-min 150", moda_prompt)
             self.assertIn("--fiyat-max 1500", moda_prompt)
             self.assertIn("--urun-sayisi 3", moda_prompt)
@@ -261,7 +260,7 @@ class TestZincirOrkestrator(unittest.TestCase):
                 runs_dizini=Path(gecici_dizin),
             )
             prompt = ork._ajan3_prompt_hazirla(
-                GorevIstegi(kategori="Moda", hedef_perakendeci="A101"),
+                GorevIstegi(kategori="Moda"),
                 "runs/test/tur2-ajan2-cikti.json",
                 "runs/test/tur3-ajan3-onay.json",
                 "runs/test/tur3-ajan3-red.json",
@@ -445,7 +444,7 @@ class TestArayuzSunucusu(unittest.TestCase):
                     self.assertIn("Canlı İlerleme", html)
                     self.assertIn("İzin Onay İsteği", html)
                     self.assertIn("Sonuç ve Birleşik Oturum Kaydı", html)
-                    self.assertIn("Hedef Perakendeci", html)
+                    self.assertNotIn("Hedef Perakendeci", html)
                     self.assertIn("Aktüel Fiyat", html)
                     self.assertIn("Durdur", html)
 
@@ -460,12 +459,10 @@ class TestArayuzSunucusu(unittest.TestCase):
                     f"{base}/api/run",
                     data=json.dumps({
                         "arac_adi": "mock",
-                        "hedef_perakendeci": "A101",
                         "aktuel_fiyat_min_tl": 150,
                         "aktuel_fiyat_max_tl": 750,
                         "kategori": "Moda",
                         "hedef_bolge": "TR-Marmara",
-                        "hedef_cpa_max": 80,
                         "kampanya_sayisi": 2,
                         "otomatik_onay": False,
                     }).encode("utf-8"),
