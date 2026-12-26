@@ -87,7 +87,7 @@ class TestUreticiListesi(unittest.TestCase):
 
     def test_ajan3_ayni_listeyi_tanir(self):
         for u in self.ureticiler:
-            self.assertIn(u["uretici"], a3.YERLI_MARKALAR)
+            self.assertIn(a3.sade(u["uretici"]), a3.ureticileri_oku())
 
 
 class TestKartCozme(unittest.TestCase):
