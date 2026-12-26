@@ -15,9 +15,9 @@ Bu skill, `ajan1-alma` aşamasında tarayıcıdan ham olarak toplanan açık rek
 - Her kayıt için benzersiz `reklam_id` (`RAD-YYYYMM-NNN`), `kaynak` ve `uretim_zamani` (ISO 8601 UTC) alanlarını eşleştirir.
 
 ## Perakende Modu İşleme (#118)
-- Ürün kartından ad + güncel (en düşük) fiyat ayrıştırılır; fiyat satırında `TL`/`₺` zorunludur (beden numaraları fiyat sayılmaz).
-- Yerli marka, ürün adının başındaki marka adından (FLO: `KinetixPolar ...`) ya da tek markalı siteden (koton.com → Koton) bulunur; yabancı ya da tanınmayan markalar ve lüks marka içeren ürünler elenir.
-- `--fiyat-min` / `--fiyat-max` bandına giren ürünler içinden en çok bant içi ürünü olan yerli marka seçilir; çıktıya `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `ornek_urunler`, `trend_kanit`, `trend_gerekcesi` yazılır.
+- Ürün kartından ad, bağlantı ve güncel (en düşük) fiyat ayrıştırılır; fiyatta `TL`/`₺` zorunludur, kampanya ve kargo tutarları fiyat sayılmaz. Fiyat yoksa `fiyat_tl: null`, `fiyat_notu: fiyat yok` yazılır.
+- Ürün tipi sabit listeden seçilmez, katalogdaki ürün adından (gerekirse bağlantısından) bulunur. Aynı ürünün renk kopyaları tek ürüne iner; lüks marka adı içerenler elenir.
+- `--fiyat-min` / `--fiyat-max` bandındaki ürünler farklı üreticilere dağıtılarak seçilir; her kayda `uretici`, `urun_adi`, `urun_tipi`, `fiyat_tl`, `urun_url`, `trend_kanit`, `trend_gerekcesi` yazılır. Okunan bütün ürünler `katalog_urunleri` alanında kalır.
 - Canlı trend yoksa ürün tipi mevsime göre seçilir ve açıkça `trend_kanit: mevsimsel`, `kaynak: Marka Sitesi` olarak işaretlenir.
 
 ## Çıktı Kuralları

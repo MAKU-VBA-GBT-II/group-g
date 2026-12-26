@@ -10,7 +10,7 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 | Ajan | Görev | Skill'ler |
 |---|---|---|
-| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye (`category=2/16`) ve robots.txt izinli yerli marka sitelerinden (FLO, Koton) giyim–ayakkabı ürün/fiyat bandı toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
+| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye (`category=2/16`) trendlerini ve yerli üreticilerin kendi kataloglarındaki ([`data/yerli-ureticiler.csv`](data/yerli-ureticiler.csv)) ürün adı, fiyat ve bağlantıları toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
 | **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 çıktısını şirketin kampanya verisiyle birleştirir; ürünleri trend kanıtının gücüne ve fiyat bandına uygunluğa göre sıralar, yerli marka + somut ürün aktüel kampanya metni ve TF-IDF benzerlik skoru üretir | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
 | **Ajan 3 — Denetim ve Son Çıktı** | Trend gerekçesini, fiyat bandını, marka–perakendeci uyumunu ve Ajan 1 / şirket CSV ham verisiyle tutarlılığı denetler; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
 

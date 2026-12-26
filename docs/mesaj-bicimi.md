@@ -93,20 +93,24 @@ Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu 
 | `kategori` | Kayıt | String | Perakende modunda daima `Moda`; Spor'a sessizce düşülmez |
 | `hedef_perakendeci` | Zarf + Kayıt | String | `A101`, `BİM`, `Şok` veya `Migros` |
 | `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Zarf | Float | İstenen aktüel fiyat bandı (varsayılan 150–750 TL) |
-| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Kayıt | Float | Seçilen markanın bant içindeki ürünlerinin gözlenen en düşük / en yüksek fiyatı |
-| `yerli_marka` | Kayıt | String | Ör. `Koton`, `Kinetix`, `Lumberjack`, `Polaris`, `FLO` |
-| `urun_tipi` | Kayıt | String | Ör. `Kışlık Bot`, `Polar Üst`, `Pijama Takımı`, `Çorap` |
-| `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir bant, ör. `200–580 TL` |
-| `ornek_urunler` | Kayıt | List | En fazla 3 `{ad, fiyat_tl}`: marka sitesinde görülen gerçek ürün adı ve güncel (indirimli) fiyat |
-| `bant_ici_urun_sayisi` | Kayıt | Integer | Bant içinde kalan ürün sayısı |
-| `urun_kaynak_url` | Kayıt | String | Fiyatların okunduğu robots.txt izinli kategori sayfası |
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Kayıt | Float | Ürünün katalog fiyatı (kayıt tek ürün olduğu için ikisi aynıdır) |
+| `uretici` | Kayıt | String | Ürünün üreticisi; `data/yerli-ureticiler.csv` listesinden (#135). Ör. `Anıl`, `Bross`, `Twigy` |
+| `urun_adi` | Kayıt | String | Katalogdaki ürün adı |
+| `fiyat_tl` | Kayıt | Float / null | Katalogdaki güncel fiyat; yoksa `null`, uydurulmaz |
+| `fiyat_notu` | Kayıt | String | `katalog fiyatı` veya `fiyat yok` |
+| `urun_url` | Kayıt | String | Ürünün katalogdaki bağlantısı |
+| `yerli_marka` | Kayıt | String | `uretici` ile aynı değer; Ajan 2 ve Ajan 3 yeni alanlara geçene kadar korunur |
+| `urun_tipi` | Kayıt | String | Katalogdaki ürün adından bulunur. Ör. `Bot`, `Pijama`, `Termal Giyim`, `Çorap` |
+| `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir fiyat, ör. `350–350 TL` |
+| `ornek_urunler` | Kayıt | List | Tek öğe: önerilen ürünün `{ad, fiyat_tl}` bilgisi |
 | `trend_kanit` | Kayıt | String | `canli_trend` (Google Trends'te o gün yükselen eşleşme var) veya `mevsimsel` (yok; mevsime göre seçildi, trend kanıtı değildir) |
 | `trend_gerekcesi` | Kayıt | String | Trend bağlantısının kısa, dürüst açıklaması |
 | `trend_puani` | Kayıt | Integer | `canli_trend`'de `hacim_puana_cevir()` sonucu; `mevsimsel`'de sabit `40` (öncelik puanı, Google indeksi değil) |
 | `elenen_trendler` | Zarf | List | `{trend, neden, detay}`; `neden`: `luks_marka` (ör. Hermès), `spor_gundem`, `kapsam_disi` |
-| `elenen_urun_tipleri` | Zarf | List | `{urun_tipi, neden, ozet}`; `neden`: `fiyat_bandi_disi`, `fiyat_verisi_yok` |
+| `katalog_urunleri` | Zarf | List | Kataloglardan okunan bütün ürünler: `{uretici, urun_adi, urun_tipi, fiyat_tl, fiyat_notu, urun_url, toplama_zamani}` (#135) |
+| `eksik_kaynaklar` | Zarf | List | `{uretici, neden}`: bu koşuda ürün alınamayan üreticiler; program diğerleriyle devam eder |
 
-Bant içinde hiç yerli marka ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
+Kayıtlar farklı üreticilere dağıtılır ve her üreticiden en az bir uygun ürün eklenir; böylece bir ürün reddedilirse yerine başkası konabilir. Bant içinde hiç üretici ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
 
 ---
 

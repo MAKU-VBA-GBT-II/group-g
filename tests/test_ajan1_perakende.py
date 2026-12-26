@@ -1,7 +1,7 @@
-"""#118 — Ajan 1 yerli perakendeci aktüel giyim–ayakkabı modu birim testleri.
+"""Ajan 1 yerli üretici kataloğu (#135) ve trend süzme (#118) birim testleri.
 
 Depo kökünden: python -m unittest tests/test_ajan1_perakende.py
-Sayfa metinleri 18.12.2026'da koton.com / flo.com.tr kategori sayfalarından görülen kart düzenini taklit eder.
+Kart metinleri 26.12.2026'da üretici sitelerinde görülen düzeni taklit eder.
 """
 
 import json
@@ -13,46 +13,40 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-# Gerçek kategori sayfaları uzundur; 400 karakterden kısa gövde erişim engeli sayılır.
-ALTBILGI = "\n".join(["Kargo ve iade koşulları hakkında bilgi alın"] * 12)
+# Gerçek katalog sayfaları uzundur; 400 karakterden kısa gövde erişim engeli sayılır.
+GOVDE = "\n".join(["Kargo ve iade koşulları hakkında bilgi alın"] * 12)
+KIS = datetime(2026, 12, 26, tzinfo=timezone.utc)
 
 KOK = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(KOK / "src"))
 
+import ajan1_katalog as kt  # noqa: E402
 import ajan1_perakende as pr  # noqa: E402
 import ajan1_toplayici as a1  # noqa: E402
+import ajan3_bagimsiz as a3  # noqa: E402
 
-KOTON_CORAP = """Kadın Çorap Modelleri
-Filtrele
-Kadın Mat Görünümlü 40 Den Külotlu Çorap
-249,99 TL
-199,99 TL
-2.500'E 500 TL | 3.500'E 1000 TL + KTN21 KODU İLE EK %21 İNDİRİM
-Kadın 15 Den Parlak Külotlu Çorap
-249,99 TL
-Kadın Yün Karışımlı Uzun Soket Çorap Seti
-899,99 TL
-""" + ALTBILGI
 
-FLO_BOT = """Bot Modelleri
-36
-LumberjackCASTO HI Siyah Erkek Outdoor Bot
-5.0
-3 günde 15788 kişi inceledi!
-4.299,99 TL
-Kupon Fırsatı
-KinetixKAYLA Siyah Kadın Kısa Bot
-1.500 TL Üzeri %25 İndirim
-699,99 TL
-Yeni Sezon
-NikeAIR Siyah Erkek Bot
-3.999,99 TL
-""" + ALTBILGI
+def _kart(url, metin, alt="", baslik=""):
+    return {"url": url, "metin": metin, "alt": alt, "baslik": baslik}
+
+
+BROSS_SAYFA = "https://bross.com.tr/kadin-kadin-corap-soket-corap-2"
+TWIGY_SAYFA = "https://www.twigy.com/kadin-ev-ayakkabisi/"
+BROSS = [_kart("https://bross.com.tr/kadin-lastiksiz-soket-corap-4-adet",
+               "Kadın Lastiksiz Soket Çorap 4 Adet\n349.89 ₺", alt="Kadın Lastiksiz Soket Çorap 4 Adet")]
+TWIGY = [_kart("https://www.twigy.com/joya-kadin-ev-ayakkabisi-yesil/",
+               "%30\nindirim\nTwigy\nJoya Tokalı Peluş Kadın Ev Ayakkabısı\n2299.90 TL 1609.93 TL")]
 
 
 def _trend(baslik, iliskili=(), alt="Alisveris"):
     return {"trend_baslik": baslik, "iliskili_aramalar": list(iliskili), "alt_kaynak": alt,
             "trend_kelime": pr.ascii_slug(baslik), "arama_hacmi": "2 B+", "artis_orani": "%500", "trend_puani": 64}
+
+
+def _urun(uretici, tip, fiyat):
+    return {"uretici": uretici, "urun_adi": f"{uretici} {tip} Modeli", "urun_tipi": tip, "fiyat_tl": fiyat,
+            "fiyat_notu": "katalog fiyatı" if fiyat else "fiyat yok", "urun_url": f"https://ornek.test/{uretici}",
+            "toplama_zamani": "2026-12-26T09:00:00Z"}
 
 
 class TestTrendFiltresi(unittest.TestCase):
@@ -64,7 +58,7 @@ class TestTrendFiltresi(unittest.TestCase):
             _trend("kışlık bot modelleri", ["kadın bot"]),
         ]
         uygun, elenen = pr.trendleri_suz(trendler)
-        self.assertEqual([t["urun_tipi"] for t in uygun], ["Kışlık Bot"])
+        self.assertEqual([t["urun_tipi"] for t in uygun], ["Bot"])
         nedenler = {e["trend"]: e["neden"] for e in elenen}
         self.assertEqual(nedenler["çanta"], "luks_marka")
         self.assertEqual(nedenler["kocaelispor gençlerbirliği"], "spor_gundem")
@@ -73,71 +67,94 @@ class TestTrendFiltresi(unittest.TestCase):
     def test_bot_kelimesi_robot_veya_botoksu_eslemez(self):
         self.assertIsNone(pr.urun_tipi_bul("robot süpürge"))
         self.assertIsNone(pr.urun_tipi_bul("botoks fiyatları"))
-        self.assertEqual(pr.urun_tipi_bul("Kadın Su Geçirmez Bot"), "Kışlık Bot")
+        self.assertIsNone(pr.urun_tipi_bul("atletico madrid"))
+        self.assertEqual(pr.urun_tipi_bul("Kadın Sneaker Babet Çorap"), "Çorap")
+        self.assertEqual(pr.urun_tipi_bul("Outdoor Bot Çorabı"), "Çorap")
+        self.assertEqual(pr.urun_tipi_bul("Kadın Sneaker"), "Spor Ayakkabı")
+        self.assertEqual(pr.urun_tipi_bul("Kadın Su Geçirmez Bot"), "Bot")
 
-    def test_spor_trendine_sessizce_dusulmez_mevsimsel_isaretlenir(self):
-        secim = pr.urun_tiplerini_sec([], adet=3, tarih=datetime(2026, 12, 18, tzinfo=timezone.utc))
-        self.assertEqual(len(secim), 3)
+
+class TestUreticiListesi(unittest.TestCase):
+    def setUp(self):
+        self.ureticiler = kt.ureticileri_oku()
+
+    def test_en_az_sekiz_aktif_uretici_kanitiyla_listede(self):
+        self.assertGreaterEqual(len([u for u in self.ureticiler if u["aktif"]]), 8)
+        for u in self.ureticiler:
+            self.assertTrue(u["kanit_url"].startswith("https://"), u["uretici"])
+            self.assertTrue(u["kanit_notu"] and u["robots_durumu"] and u["kontrol_tarihi"], u["uretici"])
+            self.assertEqual(bool(u["katalog_sayfalari"]), u["aktif"], u["uretici"])
+            for sayfa in u["katalog_sayfalari"]:
+                self.assertIn(u["site"], sayfa)
+                self.assertNotIn("?", sayfa)  # filtreli / sayfa numaralı adresler robots.txt ile yasak
+
+    def test_ajan3_ayni_listeyi_tanir(self):
+        for u in self.ureticiler:
+            self.assertIn(u["uretici"], a3.YERLI_MARKALAR)
+
+
+class TestKartCozme(unittest.TestCase):
+    def test_fiyat_bicimleri_ve_kampanya_satirlari(self):
+        self.assertEqual(kt.fiyat_bul("730,00₺\n970,00₺"), 730.0)
+        self.assertEqual(kt.fiyat_bul("349.89 ₺"), 349.89)
+        self.assertEqual(kt.fiyat_bul("2299.90 TL 1609.93 TL"), 1609.93)
+        self.assertEqual(kt.fiyat_bul("₺1.299,90"), 1299.9)
+        self.assertEqual(kt.fiyat_bul("1.500 TL"), 1500.0)
+        self.assertIsNone(kt.fiyat_bul("3500 TL ve Üzeri Alışverişlerde Ücretsiz Kargo!"))
+        self.assertIsNone(kt.fiyat_bul("Beden 36\n(20)"))
+
+    def test_kart_urune_cevrilir(self):
+        u = kt.karti_coz(BROSS[0], "Bross")
+        self.assertEqual((u["urun_tipi"], u["fiyat_tl"], u["urun_url"]), ("Çorap", 349.89, BROSS[0]["url"]))
+
+    def test_tip_adda_yoksa_baglantidan_okunur_site_eki_silinir(self):
+        u = kt.karti_coz(_kart("https://ceyo.com.tr/ceyo-erkek-terlik-9932", "1.850,00 TL", alt="CEYO 9932-40 - CEYO"), "Ceyo")
+        self.assertEqual((u["urun_adi"], u["urun_tipi"]), ("CEYO 9932-40", "Terlik"))
+
+    def test_menu_baglantisi_urun_sayilmaz(self):
+        self.assertIsNone(kt.karti_coz(_kart("https://x.test/iletisim/", "Mağaza Bul\n3500 TL ve Üzeri\nYardım"), "X"))
+
+    def test_fiyat_yoksa_uydurulmaz(self):
+        u = kt.karti_coz(_kart("https://x.test/a", "", alt="Kadın Dantelli Saten Gecelik"), "X")
+        self.assertIsNone(u["fiyat_tl"])
+        self.assertEqual(u["fiyat_notu"], "fiyat yok")
+
+    def test_renk_kopyalari_tek_urune_iner(self):
+        metin = "Pudra 2'li Hipster Külot\n349,95 TL"
+        urunler = kt.kartlari_coz([_kart("https://x.test/kategori", metin),
+                                   _kart("https://x.test/pudra-2li-hipster-kulot", metin, baslik="Pudra")], "X")
+        self.assertEqual([u["urun_url"] for u in urunler], ["https://x.test/pudra-2li-hipster-kulot"])
+
+
+class TestSecim(unittest.TestCase):
+    def test_ureticilere_dagilir_bant_ve_fiyatsiz_elenir(self):
+        katalog = [_urun("A", "Çorap", 200.0), _urun("A", "Pijama", 700.0), _urun("B", "Terlik", 500.0),
+                   _urun("C", "Bot", 9000.0), _urun("D", "Korse", None)]
+        secim = kt.urunleri_sec(katalog, [], 5, 150, 750, KIS)
+        self.assertEqual([s["urun"]["uretici"] for s in secim], ["A", "B", "A"])
         self.assertTrue(all(s["trend_kanit"] == "mevsimsel" for s in secim))
-        self.assertNotIn("Sneaker", [s["urun_tipi"] for s in secim])  # kışın sneaker mevsimsel aday değil
 
-    def test_canli_trend_mevsimselden_once_gelir(self):
-        uygun, _ = pr.trendleri_suz([_trend("pijama takımı")])
-        secim = pr.urun_tiplerini_sec(uygun, adet=2, tarih=datetime(2026, 12, 18, tzinfo=timezone.utc))
-        self.assertEqual(secim[0]["urun_tipi"], "Pijama Takımı")
-        self.assertEqual(secim[0]["trend_kanit"], "canli_trend")
-
-
-class TestUrunAyristirma(unittest.TestCase):
-    def test_fiyat_satiri_para_birimi_ister(self):
-        self.assertIsNone(pr.fiyat_cozumle("34"))  # beden numarası
-        self.assertEqual(pr.fiyat_cozumle("1.299,99 TL"), 1299.99)
-        self.assertEqual(pr.fiyat_cozumle("₺85"), 85.0)
-        self.assertIsNone(pr.fiyat_cozumle("1.500 TL Üzeri %25 İndirim"))
-
-    def test_koton_kartlari_en_dusuk_guncel_fiyatla_okunur(self):
-        urunler = pr.urunleri_ayristir(KOTON_CORAP, "Çorap", "https://www.koton.com/kadin-corap/")
-        adlar = {u["ad"]: u for u in urunler}
-        self.assertEqual(adlar["Kadın Mat Görünümlü 40 Den Külotlu Çorap"]["fiyat_tl"], 199.99)
-        self.assertTrue(all(u["marka"] == "Koton" for u in urunler))
-        self.assertNotIn("Kadın Çorap Modelleri", adlar)  # fiyatsız başlık ürün sayılmaz
-
-    def test_flo_yerli_marka_on_eki_tespit_edilir_yabanci_marka_bos_kalir(self):
-        urunler = pr.urunleri_ayristir(FLO_BOT, "Kışlık Bot", "https://www.flo.com.tr/bot")
-        markalar = {u["ad"][:8]: u["marka"] for u in urunler}
-        self.assertEqual(markalar["Lumberja"], "Lumberjack")
-        self.assertEqual(markalar["KinetixK"], "Kinetix")
-        self.assertIsNone(markalar["NikeAIR "])
-        kinetix = next(u for u in urunler if u["marka"] == "Kinetix")
-        self.assertEqual(kinetix["fiyat_tl"], 699.99)  # "1.500 TL Üzeri" kampanya satırı fiyat değildir
-
-    def test_bant_secimi_yerli_ve_bant_ici_urunlerle_yapilir(self):
-        urunler = pr.urunleri_ayristir(FLO_BOT, "Kışlık Bot", "https://www.flo.com.tr/bot")
-        sonuc = pr.bant_icin_degerlendir(urunler, 150, 750)
-        self.assertEqual(sonuc["secim"]["yerli_marka"], "Kinetix")
-        self.assertEqual(sonuc["secim"]["aktuel_fiyat_bandi_tl"], "700–700 TL")
-        self.assertEqual(sonuc["ozet"]["yerli"], 2)
-        self.assertIsNone(pr.bant_icin_degerlendir(urunler, 150, 300)["secim"])
-
-    def test_luks_marka_urunu_banta_girse_de_secilmez(self):
-        urunler = [{"ad": "Koton Hermes Esintili Kazak Modeli", "fiyat_tl": 400.0, "marka": "Koton"}]
-        self.assertIsNone(pr.bant_icin_degerlendir(urunler, 150, 750)["secim"])
+    def test_canli_trende_uyan_urun_once_gelir(self):
+        uygun, _ = pr.trendleri_suz([_trend("terlik modelleri")])
+        secim = kt.urunleri_sec([_urun("A", "Çorap", 200.0), _urun("B", "Terlik", 500.0)], uygun, 2, 150, 750, KIS)
+        self.assertEqual((secim[0]["urun"]["urun_tipi"], secim[0]["trend_kanit"]), ("Terlik", "canli_trend"))
 
     def test_erisim_engeli_tespit_edilir(self):
         self.assertTrue(pr.erisim_engeli_mi("Attention Required! | Cloudflare", "x" * 900))
-        self.assertTrue(pr.erisim_engeli_mi("Bir dakika lütfen...", "kısa"))
-        self.assertFalse(pr.erisim_engeli_mi("Kadın Çorap | Koton", "x" * 900))
+        self.assertFalse(pr.erisim_engeli_mi("Kadın Çorap | Bross", "x" * 900))
 
 
 class _SahteSayfa:
-    """Trends tabloları boş; marka sayfası verilen metni döndürür."""
+    """Trends tabloları boş; katalog sayfası verilen kartları döndürür, tanımsız sayfa açılmaz."""
 
-    def __init__(self, govdeler):
-        self.govdeler = govdeler
+    def __init__(self, sayfalar):
+        self.sayfalar = sayfalar
         self.url = ""
 
     def goto(self, url, **_):
         self.url = url
+        if "trends.google" not in url and url not in self.sayfalar:
+            raise TimeoutError("Timeout 45000ms exceeded")
 
     def wait_for_timeout(self, _):
         return None
@@ -146,18 +163,18 @@ class _SahteSayfa:
         raise TimeoutError("Timeout 10000ms exceeded")
 
     def inner_text(self, _):
-        return self.govdeler.get(self.url, "x" * 500)
+        return GOVDE
 
     def title(self):
         return "Sayfa"
 
     def evaluate(self, _):
-        return []
+        return self.sayfalar.get(self.url, [])
 
 
 class TestPerakendeAkisi(unittest.TestCase):
-    def _calistir(self, govdeler, **kw):
-        sayfa = _SahteSayfa(govdeler)
+    def _calistir(self, sayfalar, **kw):
+        sayfa = _SahteSayfa(sayfalar)
 
         class _Tarayici:
             def new_context(self, **_):
@@ -184,24 +201,34 @@ class TestPerakendeAkisi(unittest.TestCase):
             self.assertEqual(json.loads(cikti.read_text(encoding="utf-8"))["durum"], zarf["durum"])
             return zarf
 
-    def test_bant_ici_yerli_urun_sozlesmeye_uygun_onay_zarfi_uretir(self):
-        zarf = self._calistir({"https://www.koton.com/kadin-corap/": KOTON_CORAP}, urun_sayisi=1)
+    def test_katalog_urunleri_sozlesmeye_uygun_onay_zarfi_uretir(self):
+        zarf = self._calistir({BROSS_SAYFA: BROSS, TWIGY_SAYFA: TWIGY}, fiyat_max_tl=2000)
         self.assertEqual(zarf["durum"], "onay")
-        self.assertEqual(zarf["hedef_perakendeci"], "A101")
-        kayit = zarf["veriler"][0]
-        self.assertEqual((kayit["yerli_marka"], kayit["urun_tipi"]), ("Koton", "Çorap"))
-        self.assertEqual(kayit["kaynak"], "Marka Sitesi")
-        self.assertEqual(kayit["trend_kanit"], "mevsimsel")
-        self.assertEqual(kayit["kategori"], "Moda")
-        for alan in ("aktuel_fiyat_bandi_tl", "trend_gerekcesi", "ornek_urunler"):
-            self.assertIn(alan, kayit)
+        self.assertEqual({k["uretici"] for k in zarf["veriler"]}, {"Bross", "Twigy"})
+        kayit = next(k for k in zarf["veriler"] if k["uretici"] == "Bross")
+        self.assertEqual((kayit["yerli_marka"], kayit["urun_tipi"], kayit["fiyat_tl"]), ("Bross", "Çorap", 349.89))
+        self.assertEqual(kayit["urun_url"], BROSS[0]["url"])
+        self.assertEqual((kayit["kaynak"], kayit["trend_kanit"]), ("Marka Sitesi", "mevsimsel"))
         self.assertFalse([alan for alan in kayit if "cpa" in alan], "#131: Ajan 1 çıktısında CPA alanı olmamalı")
+        self.assertEqual(len(zarf["katalog_urunleri"]), 2)
+
+    def test_acilmayan_site_programi_durdurmaz_eksik_yazilir(self):
+        zarf = self._calistir({BROSS_SAYFA: BROSS})
+        self.assertEqual(zarf["durum"], "onay")
+        eksik = {e["uretici"]: e["neden"] for e in zarf["eksik_kaynaklar"]}
+        self.assertNotIn("Bross", eksik)
+        self.assertIn("Timeout", eksik["Twigy"])
+        self.assertIn("Jump", eksik)
 
     def test_hicbir_urun_bantta_degilse_segment_uyumsuzlugu_reddi(self):
-        zarf = self._calistir({"https://www.flo.com.tr/bot": FLO_BOT}, urun_sayisi=1, fiyat_min_tl=150, fiyat_max_tl=300)
+        zarf = self._calistir({TWIGY_SAYFA: TWIGY}, fiyat_min_tl=150, fiyat_max_tl=300)
         self.assertEqual(zarf["durum"], "red")
         self.assertEqual(zarf["sorunlu_alanlar"][0]["hata_turu"], "segment_uyumsuzlugu")
         self.assertIn("150–300 TL", zarf["gerekce"])
+
+    def test_hicbir_site_acilmazsa_red_doner(self):
+        zarf = self._calistir({})
+        self.assertEqual((zarf["durum"], zarf["katalog_urunleri"]), ("red", []))
 
     def test_cli_perakende_bayraklarini_kabul_eder(self):
         with patch.object(sys, "argv", ["x", "--hedef-perakendeci", "BİM", "--fiyat-min", "100", "--fiyat-max", "500",

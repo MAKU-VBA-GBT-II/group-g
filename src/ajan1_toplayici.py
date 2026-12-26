@@ -31,6 +31,7 @@ from typing import Any
 from urllib.parse import quote_plus, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ajan1_katalog as katalog  # noqa: E402
 import ajan1_perakende as perakende  # noqa: E402
 
 
@@ -868,7 +869,7 @@ def perakende_verisi_topla(
     zaman_asimi_ms: int = 45_000,
     deneme_sayisi: int = 2,
 ) -> dict[str, Any]:
-    """#118 — giyim–ayakkabı trendleri + yerli marka ürün/fiyatlarını robots.txt uyumlu toplar."""
+    """Giyim–ayakkabı trendlerini (#118) ve yerli üretici kataloglarındaki ürünleri (#135) toplar."""
     hatalar: list[str] = []
     trendler: list[dict[str, Any]] = []
     for etiket, (kat_no, _ad) in perakende.TRENDS_KATEGORILERI.items():
@@ -887,69 +888,78 @@ def perakende_verisi_topla(
         time.sleep(max(bekleme_sn, 1.5))
 
     uygun, elenen_trendler = perakende.trendleri_suz(trendler)
-    adaylar = perakende.urun_tiplerini_sec(uygun, adet=urun_sayisi + 4)
+    katalog_urunleri, eksik_kaynaklar = katalog_topla(sayfa, bekleme_sn=bekleme_sn, zaman_asimi_ms=zaman_asimi_ms)
+    hatalar.extend(f"{e['uretici']}: {e['neden']}" for e in eksik_kaynaklar)
     tarih = datetime.now(timezone.utc).strftime("%d.%m.%Y")
-
-    robots_onbellek: dict[str, bool] = {}
-    kayitlar: list[dict[str, Any]] = []
-    elenen_urun_tipleri: list[dict[str, Any]] = []
-    for aday in adaylar:
-        if len(kayitlar) >= urun_sayisi:
-            break
-        tip = aday["urun_tipi"]
-        secildi = False
-        son_ozet: dict[str, Any] | None = None
-        for url in perakende.URUN_TIPLERI[tip]["kaynaklar"]:
-            parca = urlparse(url)
-            kok = f"{parca.scheme}://{parca.netloc}"
-            if url not in robots_onbellek:
-                izin, notu = robots_kontrol_et(f"{kok}/robots.txt", url, deneme_sayisi=1)
-                robots_onbellek[url] = izin
-                if not izin:
-                    hatalar.append(f"{url} robots.txt izin vermiyor/okunamadı: {notu}")
-            if not robots_onbellek[url]:
-                continue
-            try:
-                sayfa.goto(url, wait_until="domcontentloaded", timeout=zaman_asimi_ms)
-                sayfa.wait_for_timeout(5000)
-                govde = sayfa.inner_text("body")
-                baslik = sayfa.title()
-            except Exception as exc:
-                hatalar.append(f"{url}: {str(exc).splitlines()[0][:160]}")
-                continue
-            finally:
-                time.sleep(max(bekleme_sn, 1.5))
-            if perakende.erisim_engeli_mi(baslik, govde):
-                hatalar.append(f"{url}: erişim engeli/bot koruması ({baslik[:60]}); atlandı, aşılmadı")
-                continue
-            urunler = perakende.urunleri_ayristir(govde, tip, url)
-            degerlendirme = perakende.bant_icin_degerlendir(urunler, fiyat_min_tl, fiyat_max_tl)
-            son_ozet = {"url": url, **degerlendirme["ozet"]}
-            if degerlendirme["secim"]:
-                kayitlar.append(
-                    {
-                        **degerlendirme["secim"],
-                        "urun_tipi": tip,
-                        "urun_kaynak_url": url,
-                        "fiyat_kaynagi": parca.netloc,
-                        "trend_kanit": aday["trend_kanit"],
-                        "trend": aday["trend"],
-                        "trend_gerekcesi": perakende.trend_gerekcesi_yaz(aday, tarih),
-                        "uretim_zamani": utc_simdi_iso(),
-                    }
-                )
-                secildi = True
-                break
-        if not secildi:
-            neden = "fiyat_bandi_disi" if son_ozet and son_ozet.get("yerli") else "fiyat_verisi_yok"
-            elenen_urun_tipleri.append({"urun_tipi": tip, "neden": neden, "ozet": son_ozet})
-
+    uretici_sayisi = len({u["uretici"] for u in katalog_urunleri})
+    # Her üreticiden en az bir seçenek kalsın: Ajan 3 bir ürünü reddederse Ajan 2 yerine başkasını koyabilir
+    secim = katalog.urunleri_sec(
+        katalog_urunleri, uygun, adet=max(urun_sayisi, uretici_sayisi), fiyat_min=fiyat_min_tl, fiyat_max=fiyat_max_tl
+    )
     return {
-        "kayitlar": kayitlar,
+        "kayitlar": [{**s, "trend_gerekcesi": perakende.trend_gerekcesi_yaz(s, tarih)} for s in secim],
+        "katalog_urunleri": katalog_urunleri,
+        "eksik_kaynaklar": eksik_kaynaklar,
         "elenen_trendler": elenen_trendler,
-        "elenen_urun_tipleri": elenen_urun_tipleri,
         "hatalar": hatalar,
     }
+
+
+def katalog_topla(
+    sayfa: Any, bekleme_sn: float = 2.0, zaman_asimi_ms: int = 45_000
+) -> tuple[list[dict[str, Any]], list[dict[str, str]]]:
+    """Listedeki üreticilerin katalog sayfalarını okur (#135).
+
+    Açılmayan site programı durdurmaz; hangi üreticinin neden eksik olduğu ikinci listede döner.
+    """
+    urunler: list[dict[str, Any]] = []
+    eksik: list[dict[str, str]] = []
+    for u in katalog.ureticileri_oku():
+        if not u["aktif"]:
+            eksik.append({"uretici": u["uretici"], "neden": u["toplama"]})
+            continue
+        nedenler: list[str] = []
+        bulunan: dict[str, dict[str, Any]] = {}
+        for i, url in enumerate(u["katalog_sayfalari"]):
+            if i:  # bekleme aynı siteye art arda istek atmamak içindir
+                time.sleep(max(bekleme_sn, 1.5))
+            try:
+                kartlar = _katalog_sayfasi_oku(sayfa, url, zaman_asimi_ms)
+            except Exception as exc:
+                nedenler.append(f"{url}: {(str(exc).splitlines() or [type(exc).__name__])[0][:160]}")
+                continue
+            zaman = utc_simdi_iso()
+            cozulen = katalog.kartlari_coz(kartlar, u["uretici"])
+            if not cozulen:
+                nedenler.append(f"{url}: sayfada ürün bulunamadı")
+            for urun in cozulen:
+                bulunan.setdefault(urun["urun_adi"], {"uretici": u["uretici"], **urun, "toplama_zamani": zaman})
+        if bulunan:
+            urunler.extend(bulunan.values())
+            if nedenler:
+                _guvenli_yazdir(f"[Ajan 1 Uyarı] {u['uretici']}: {' | '.join(nedenler)}")
+        else:
+            eksik.append({"uretici": u["uretici"], "neden": " | ".join(nedenler) or "katalog sayfası tanımlı değil"})
+    return urunler, eksik
+
+
+def _katalog_sayfasi_oku(sayfa: Any, url: str, zaman_asimi_ms: int) -> list[dict[str, str]]:
+    parca = urlparse(url)
+    izin, notu = robots_kontrol_et(f"{parca.scheme}://{parca.netloc}/robots.txt", url, deneme_sayisi=1)
+    if not izin:
+        raise PermissionError(f"robots.txt izin vermiyor/okunamadı: {notu}")
+    sayfa.goto(url, wait_until="domcontentloaded", timeout=zaman_asimi_ms)
+    # Sabit süre yerine ürün kartlarının sayısı durulana kadar beklenir (en çok 7 sn)
+    kartlar: list[dict[str, str]] = []
+    for _ in range(7):
+        sayfa.wait_for_timeout(1000)
+        onceki, kartlar = len(kartlar), sayfa.evaluate(katalog.KART_JS)
+        if len(kartlar) >= 5 and len(kartlar) == onceki:
+            break
+    baslik = sayfa.title()
+    if perakende.erisim_engeli_mi(baslik, sayfa.inner_text("body")):
+        raise RuntimeError(f"erişim engeli/bot koruması ({baslik[:60]}); atlandı, aşılmadı")
+    return kartlar
 
 
 def perakende_kayitlari_isle(
@@ -961,37 +971,41 @@ def perakende_kayitlari_isle(
     ay_damgasi = datetime.now(timezone.utc).strftime("%Y%m")
     islenmis: list[dict[str, Any]] = []
     for idx, k in enumerate(ham, start=1):
+        u = k["urun"]
         trend = k.get("trend") or {}
         canli = k["trend_kanit"] == "canli_trend"
-        ornek = k["ornek_urunler"][0]
+        ad = pii_temizle(u["urun_adi"])
+        fiyat_metni = f"{u['fiyat_tl']:,.0f}".replace(",", ".")
         islenmis.append(
             {
                 "reklam_id": f"RAD-{ay_damgasi}-{idx:03d}",
                 "kaynak": "Google Trends" if canli else "Marka Sitesi",
-                "uretim_zamani": k["uretim_zamani"],
+                "uretim_zamani": u["toplama_zamani"],
                 "kategori": "Moda",
                 "hedef_bolge": hedef_bolge,
-                "reklam_baslik": pii_temizle(f"{k['yerli_marka']} {k['urun_tipi']} — {hedef_perakendeci} aktüel ürün adayı"),
+                "reklam_baslik": pii_temizle(f"{u['uretici']} {u['urun_tipi']} — {hedef_perakendeci} aktüel ürün adayı"),
                 "reklam_metni": pii_temizle(
-                    f"{k['yerli_marka']} {k['urun_tipi']} ürünleri {k['fiyat_kaynagi']} üzerinde "
-                    f"{k['aktuel_fiyat_bandi_tl']} aralığında listeleniyor (örnek: {ornek['ad']}, "
-                    f"{ornek['fiyat_tl']:.2f} TL). {k['trend_gerekcesi']}"
+                    f"{ad}, {u['uretici']} kataloğunda {fiyat_metni} TL fiyatla listeleniyor. {k['trend_gerekcesi']}"
                 ),
                 "reklam_formati": "Gorsel",
-                "trend_kelime": trend.get("trend_kelime") or perakende.ascii_slug(k["urun_tipi"]),
+                "trend_kelime": trend.get("trend_kelime") or perakende.ascii_slug(u["urun_tipi"]),
                 "trend_puani": int(trend.get("trend_puani", 0)) if canli else 40,
                 # #118 ortak alanları (PR #123 sözleşmesi)
                 "hedef_perakendeci": hedef_perakendeci,
-                "yerli_marka": k["yerli_marka"],
-                "urun_tipi": k["urun_tipi"],
-                "aktuel_fiyat_min_tl": k["aktuel_fiyat_min_tl"],
-                "aktuel_fiyat_max_tl": k["aktuel_fiyat_max_tl"],
-                "aktuel_fiyat_bandi_tl": k["aktuel_fiyat_bandi_tl"],
+                "yerli_marka": u["uretici"],
+                "urun_tipi": u["urun_tipi"],
+                "aktuel_fiyat_min_tl": u["fiyat_tl"],
+                "aktuel_fiyat_max_tl": u["fiyat_tl"],
+                "aktuel_fiyat_bandi_tl": f"{fiyat_metni}–{fiyat_metni} TL",
                 "trend_gerekcesi": k["trend_gerekcesi"],
                 "trend_kanit": k["trend_kanit"],
-                "ornek_urunler": [{"ad": pii_temizle(u["ad"]), "fiyat_tl": u["fiyat_tl"]} for u in k["ornek_urunler"]],
-                "urun_kaynak_url": k["urun_kaynak_url"],
-                "bant_ici_urun_sayisi": k["bant_ici_urun_sayisi"],
+                "ornek_urunler": [{"ad": ad, "fiyat_tl": u["fiyat_tl"]}],
+                # #135 katalog ürünü alanları
+                "uretici": u["uretici"],
+                "urun_adi": ad,
+                "fiyat_tl": u["fiyat_tl"],
+                "fiyat_notu": u["fiyat_notu"],
+                "urun_url": u["urun_url"],
             }
         )
     return islenmis
@@ -1265,7 +1279,8 @@ def _perakende_zarfi_yaz(
         "aktuel_fiyat_min_tl": fiyat_min_tl,
         "aktuel_fiyat_max_tl": fiyat_max_tl,
         "elenen_trendler": sonuc["elenen_trendler"],
-        "elenen_urun_tipleri": sonuc["elenen_urun_tipleri"],
+        "katalog_urunleri": sonuc["katalog_urunleri"],
+        "eksik_kaynaklar": sonuc["eksik_kaynaklar"],
     }
     if sonuc["kayitlar"]:
         veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge, hedef_perakendeci)
@@ -1274,11 +1289,11 @@ def _perakende_zarfi_yaz(
         return zarf
 
     detay = " | ".join(sonuc["hatalar"]) or "Kaynaklardan ürün dönmedi."
-    if any(e["neden"] == "fiyat_bandi_disi" for e in sonuc["elenen_urun_tipleri"]):
+    if sonuc["katalog_urunleri"]:
         hata_turu = "segment_uyumsuzlugu"
         gerekce = (
-            f"{hedef_perakendeci} için {fiyat_min_tl:.0f}–{fiyat_max_tl:.0f} TL aktüel bandında yerli marka "
-            "giyim–ayakkabı ürünü bulunamadı (bulunan ürünler bant dışı)."
+            f"{hedef_perakendeci} için {fiyat_min_tl:.0f}–{fiyat_max_tl:.0f} TL aktüel bandında yerli üretici "
+            f"ürünü bulunamadı (katalogdaki {len(sonuc['katalog_urunleri'])} ürün bant ya da mevsim dışı)."
         )
     elif ag_hatasi_mi(detay):
         hata_turu, gerekce = "ag_hatasi", f"Ağ/erişim hatası: {detay}"
@@ -1337,7 +1352,7 @@ def main() -> None:
                         default=perakende.VARSAYILAN_FIYAT_MIN_TL, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", "--aktuel_fiyat_max_tl", dest="fiyat_max", type=float,
                         default=perakende.VARSAYILAN_FIYAT_MAX_TL, help="Aktüel fiyat bandı üst sınırı (TL)")
-    parser.add_argument("--urun-sayisi", dest="urun_sayisi", type=int, default=3, help="Önerilecek ürün tipi sayısı")
+    parser.add_argument("--urun-sayisi", dest="urun_sayisi", type=int, default=3, help="En az kaç ürün teslim edilecek (her üreticiden en az biri eklenir)")
     args = parser.parse_args()
 
     sonuc = calistir(
