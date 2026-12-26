@@ -99,6 +99,10 @@ Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu 
 | `fiyat_tl` | Kayıt | Float / null | Katalogdaki güncel fiyat; yoksa `null`, uydurulmaz |
 | `fiyat_notu` | Kayıt | String | `katalog fiyatı` veya `fiyat yok` |
 | `urun_url` | Kayıt | String | Ürünün katalogdaki bağlantısı |
+| `toplama_zamani` | Kayıt | String | Ürünün katalogdan okunduğu an (ISO 8601) |
+| `trend_artis_yuzdesi` | Kayıt | Float / null | Ürün tipinin arama artışı, yüzde olarak (#136): `51.9` = %51,9; azalışta eksi. Veri yoksa `null` |
+| `trend_tarihi` | Kayıt | String / null | Artış hesabındaki son günün tarihi (`YYYY-AA-GG`) |
+| `trend_notu` | Kayıt | String | `güncel`, eski kayıt kullanıldıysa tarihi, veri yoksa `trend verisi alınamadı` |
 | `yerli_marka` | Kayıt | String | `uretici` ile aynı değer; Ajan 2 ve Ajan 3 yeni alanlara geçene kadar korunur |
 | `urun_tipi` | Kayıt | String | Katalogdaki ürün adından bulunur. Ör. `Bot`, `Pijama`, `Termal Giyim`, `Çorap` |
 | `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir fiyat, ör. `350–350 TL` |
@@ -107,7 +111,7 @@ Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu 
 | `trend_gerekcesi` | Kayıt | String | Trend bağlantısının kısa, dürüst açıklaması |
 | `trend_puani` | Kayıt | Integer | `canli_trend`'de `hacim_puana_cevir()` sonucu; `mevsimsel`'de sabit `40` (öncelik puanı, Google indeksi değil) |
 | `elenen_trendler` | Zarf | List | `{trend, neden, detay}`; `neden`: `luks_marka` (ör. Hermès), `spor_gundem`, `kapsam_disi` |
-| `katalog_urunleri` | Zarf | List | Kataloglardan okunan bütün ürünler: `{uretici, urun_adi, urun_tipi, fiyat_tl, fiyat_notu, urun_url, toplama_zamani}` (#135) |
+| `katalog_urunleri` | Zarf | List | Kataloglardan okunan bütün ürünler: `{uretici, urun_adi, urun_tipi, fiyat_tl, fiyat_notu, urun_url, toplama_zamani, trend_artis_yuzdesi, trend_tarihi, trend_notu}` (#135, #136) |
 | `eksik_kaynaklar` | Zarf | List | `{uretici, neden}`: bu koşuda ürün alınamayan üreticiler; program diğerleriyle devam eder |
 
 Kayıtlar farklı üreticilere dağıtılır ve her üreticiden en az bir uygun ürün eklenir; böylece bir ürün reddedilirse yerine başkası konabilir. Bant içinde hiç üretici ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.

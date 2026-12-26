@@ -33,6 +33,7 @@ from urllib.parse import quote_plus, urlparse
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ajan1_katalog as katalog  # noqa: E402
 import ajan1_perakende as perakende  # noqa: E402
+import ajan1_trend as arama_trendi  # noqa: E402
 
 
 KOK = Path(__file__).resolve().parent.parent
@@ -891,6 +892,12 @@ def perakende_verisi_topla(
     katalog_urunleri, eksik_kaynaklar = katalog_topla(sayfa, bekleme_sn=bekleme_sn, zaman_asimi_ms=zaman_asimi_ms)
     hatalar.extend(f"{e['uretici']}: {e['neden']}" for e in eksik_kaynaklar)
     tarih = datetime.now(timezone.utc).strftime("%d.%m.%Y")
+    # #136: her katalog ürünü, ürün tipinin arama artışını taşır; Ajan 2 alternatif ürünü de buna göre seçebilir
+    gunluk = arama_trendi.kayitlari_oku(arama_trendi.TREND_CSV)
+    bugun = datetime.now(timezone.utc).date()
+    artislar = {t: arama_trendi.trend_bilgisi(t, gunluk, bugun) for t in {u["urun_tipi"] for u in katalog_urunleri}}
+    for u in katalog_urunleri:
+        u.update(artislar[u["urun_tipi"]])
     uretici_sayisi = len({u["uretici"] for u in katalog_urunleri})
     # Her üreticiden en az bir seçenek kalsın: Ajan 3 bir ürünü reddederse Ajan 2 yerine başkasını koyabilir
     secim = katalog.urunleri_sec(
@@ -1006,6 +1013,11 @@ def perakende_kayitlari_isle(
                 "fiyat_tl": u["fiyat_tl"],
                 "fiyat_notu": u["fiyat_notu"],
                 "urun_url": u["urun_url"],
+                "toplama_zamani": u["toplama_zamani"],
+                # #136 arama artışı alanları
+                "trend_artis_yuzdesi": u["trend_artis_yuzdesi"],
+                "trend_tarihi": u["trend_tarihi"],
+                "trend_notu": u["trend_notu"],
             }
         )
     return islenmis
