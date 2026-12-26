@@ -35,7 +35,7 @@ Bu doküman, PrimeBee (Grup G) dijital pazarlama şirketinin geliştirdiği ACP 
 | `harcama_tl` | Ondalık (Float) | $\text{harcama\_tl} > 0.00$, CSV'de tam **2 ondalık basamak** | TL | `5550.00` | Kanal için harcanan bütçe |
 | `gelir_tl` | Ondalık (Float) | $\text{gelir\_tl} \ge 0.00$, CSV'de tam **2 ondalık basamak**; `donusum == 0` ise zorunlu `0.00` | TL | `27300.00` | Kampanyadan elde edilen brüt ciro |
 | `rakip_cpa_tl` | Ondalık (Float) | Açık pazar referans edinme maliyeti ($35.00 - 110.00$), tam 2 ondalık basamak | TL | `62.50` | Rakiplerin sektördeki ortalama müşteri edinme maliyeti |
-| `simule_cpa_tl` | Ondalık (Float) | Kampanyanın fiili edinme maliyeti ($\text{harcama\_tl} / \text{donusum}$), tam 2 ondalık basamak | TL | `71.20` | Simüle edilen CPA değeri; yalnız bilgi amaçlıdır, öneri seçiminde ve denetimde eşik olarak kullanılmaz (#131) |
+| `simule_cpa_tl` | Ondalık (Float) | Kampanyanın fiili edinme maliyeti ($\text{harcama\_tl} / \text{donusum}$), tam 2 ondalık basamak | TL | `71.20` | Yalnız bu CSV'nin geçmiş kampanya sütunudur; ajan çıktılarında yer almaz (#131) |
 
 ---
 

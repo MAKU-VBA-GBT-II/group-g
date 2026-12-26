@@ -127,9 +127,6 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 | `uretilmis_baslik`| String | Evet | Yeni türetilen reklam başlığı |
 | `uretilmis_metin` | String | Evet | Yeni türetilen reklam metni |
 | `benzerlik_skoru` | Float | Evet | Rakip metinlere anlamsal benzerlik ($0.00 - 1.00$, tam 2 basamak) |
-| `planlanan_harcama_tl`| Float | Evet | Simüle edilen bütçe harcaması (TL, 2 basamak) |
-| `beklenen_donusum`| Integer | Evet | Tahmini satın alma / dönüşüm adedi ($> 0$) |
-| `simule_cpa_tl` | Float | Evet | Simüle edilen birim edinme maliyeti ($\text{harcama} / \text{donusum}$). Yalnız bilgi amaçlıdır; seçim, sıralama ve red kararında kullanılmaz (#131) |
 | `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
 | `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
 | `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
@@ -137,7 +134,7 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
 
 > **Koşullu alanlar:** Dört kampanya alanı (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) kampanya satırına eklenir ve mevcut alanların sonuna gelir. Aynı durumda Ajan 2 üst zarfının sonuna `hedef_perakendeci` eklenir; Ajan 1 zarfında varsa `aktuel_fiyat_min_tl` ve `aktuel_fiyat_max_tl` de taşınır (Ajan 3 bağımsız denetimi için). Perakende olmayan kayıtlarda çıktı eskisi gibidir.
 
-> **Öneri seçimi ve sıralaması (#131):** CPA tavanı (`hedef_cpa_max`) kaldırıldı. Öneriler reklam kanalının maliyetine göre değil, trend kanıtının gücüne (`trend_kanit`, `trend_puani`) ve istenen aktüel fiyat bandına uygunluğa göre seçilir ve sıralanır. Ajan 3 bir ürünü reddederse Ajan 2 reklam kanalını değil, **o ürünü** uygun başka bir ürünle değiştirir.
+> **Öneri seçimi ve sıralaması (#131):** CPA tavanı ve reklam bütçesi kaldırıldı; kampanya satırında maliyet, harcama veya dönüşüm alanı bulunmaz. Öneriler reklam kanalının maliyetine göre değil, trend kanıtının gücüne (`trend_kanit`, `trend_puani`) ve istenen aktüel fiyat bandına uygunluğa göre seçilir ve sıralanır. Ajan 3 bir ürünü reddederse Ajan 2 reklam kanalını değil, **o ürünü** uygun başka bir ürünle değiştirir.
 
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 
@@ -158,10 +155,7 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
       "hedef_bolge": "TR-Marmara",
       "uretilmis_baslik": "Kışa Özel Prime Koleksiyonu — %40 Avantajla",
       "uretilmis_metin": "Soğuk günlerde tarzınızdan ödün vermeyin. Yeni sezon su geçirmez montlarda lansmana özel avantajlar.",
-      "benzerlik_skoru": 0.42,
-      "planlanan_harcama_tl": 4500.00,
-      "beklenen_donusum": 68,
-      "simule_cpa_tl": 66.18
+      "benzerlik_skoru": 0.42
     },
     {
       "kampanya_kodu": "CMP-OPT-02",
@@ -170,10 +164,7 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
       "hedef_bolge": "TR-Marmara",
       "uretilmis_baslik": "Termal Konfor Şimdi Kapınızda — 3 Al 2 Öde",
       "uretilmis_metin": "Kış soğuklarına karşı üstün koruma sağlayan termal giyim serisi sepette sürpriz hediyelerle sizi bekliyor.",
-      "benzerlik_skoru": 0.38,
-      "planlanan_harcama_tl": 3200.00,
-      "beklenen_donusum": 45,
-      "simule_cpa_tl": 71.11
+      "benzerlik_skoru": 0.38
     }
   ]
 }
@@ -244,12 +235,12 @@ Duyuru 11 uyarınca, Ajan 2 veya Ajan 3 gelen girdide eksik alan, geçersiz say�
 
 ### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#118, #121, #131)
 
-Ajan 3'ün red kararı trend gerekçesine, fiyat bandına, marka–perakendeci uyumuna ve ham veriyle tutarlılığa dayanır. CPA eşiği reddi (`esik_asimi`) #131 ile kaldırıldı. Kullanılan türler: Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
+Ajan 3'ün red kararı trend gerekçesine, fiyat bandına, marka–perakendeci uyumuna ve ham veriyle tutarlılığa dayanır. CPA eşiği (`esik_asimi`) ve dönüşüm sayısı kontrolü #131 ile kaldırıldı. Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
 
 | `hata_turu` | Ne zaman | Ek alanlar |
 |---|---|---|
 | `segment_uyumsuzlugu` | Lüks marka veya spor/maç gündemi içeren kampanya; desteklenmeyen perakendeci; yerli listede olmayan marka; `Moda` dışı kategori; istenen aktüel bant dışında fiyat | `mevcut_metin` (metin taramasında) |
-| `ham_veri_uyumsuzlugu` | `beklenen_donusum` şirket CSV'sindeki kanal geçmişiyle desteklenmiyor; `benzerlik_skoru` Ajan 1 metinlerinden yeniden hesaplananla ±0.05 içinde değil; kategori/bölge veya `yerli_marka`+`urun_tipi` Ajan 1 verisinde yok; bant Ajan 1'in gözlediği fiyatlarla örtüşmüyor | `mevcut_donusum` + `beklenen_aralik`, veya `mevcut_deger` + `yeniden_hesaplanan` |
+| `ham_veri_uyumsuzlugu` | `benzerlik_skoru` Ajan 1 metinlerinden yeniden hesaplananla ±0.05 içinde değil; kategori/bölge veya `yerli_marka`+`urun_tipi` Ajan 1 verisinde yok; bant Ajan 1'in gözlediği fiyatlarla örtüşmüyor | `mevcut_deger` + `yeniden_hesaplanan` |
 | `eksik_alan` | Perakende modunda `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl` veya `trend_gerekcesi` boş | — |
 
 ```json

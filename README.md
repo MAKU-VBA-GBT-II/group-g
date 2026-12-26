@@ -6,7 +6,7 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 ## Çok Ajanlı Şirket Programı — Hızlı Başlangıç
 
-**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL), bölge ve toplam bütçe girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
+**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL) ve bölge girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
 
 | Ajan | Görev | Skill'ler |
 |---|---|---|
