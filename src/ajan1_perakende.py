@@ -42,17 +42,18 @@ SPOR_GUNDEM_KELIMELERI: tuple[str, ...] = (
 
 _KIS, _SOGUK, _HER = ("kis", "sonbahar"), ("kis", "sonbahar", "ilkbahar"), ("kis", "sonbahar", "ilkbahar", "yaz")
 # ürün tipi -> anahtar kelimeler ve satıldığı mevsimler. Tip, katalogdaki ürün adından bulunur (#135);
-# sıra önemlidir: önce daha belirli olan eşleşir ("külotlu çorap" -> Külotlu Çorap, "termal çorap" -> Termal Giyim).
+# sıra önemlidir: önce daha belirli olan eşleşir ("külotlu çorap" -> Külotlu Çorap, "termal çorap" -> Termal Giyim,
+# "sneaker çorap" -> Çorap).
 URUN_TIPLERI: dict[str, dict[str, Any]] = {
     "Termal Giyim": {"anahtar": ("termal", "içlik", "iclik"), "mevsim": _KIS},
     "Ev Ayakkabısı": {"anahtar": ("ev ayakkabı", "ev ayakkabi", "panduf", "ev botu"), "mevsim": _KIS},
+    "Külotlu Çorap": {"anahtar": ("külotlu çorap", "kulotlu corap"), "mevsim": _SOGUK},
+    "Çorap": {"anahtar": ("çorap", "corap", "çorabı", "corabi"), "mevsim": _HER},
     "Bot": {"anahtar": ("bot", "çizme", "cizme"), "mevsim": _KIS},
     "Spor Ayakkabı": {"anahtar": ("spor ayakkabı", "spor ayakkabi", "sneaker", "koşu ayakkabı", "outdoor ayakkabı",
                                   "outdoor ayakkabi", "trekking ayakkabı"), "mevsim": _HER},
     "Terlik": {"anahtar": ("terlik",), "mevsim": _HER},
     "Ayakkabı": {"anahtar": ("ayakkabı", "ayakkabi"), "mevsim": _HER},
-    "Külotlu Çorap": {"anahtar": ("külotlu çorap", "kulotlu corap"), "mevsim": _SOGUK},
-    "Çorap": {"anahtar": ("çorap", "corap"), "mevsim": _HER},
     "Pijama": {"anahtar": ("pijama",), "mevsim": _HER},
     "Gecelik": {"anahtar": ("gecelik",), "mevsim": _HER},
     "Korse": {"anahtar": ("korse",), "mevsim": _HER},
