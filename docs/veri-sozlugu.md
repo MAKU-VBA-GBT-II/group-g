@@ -111,3 +111,21 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 | `kontrol_tarihi` | Kanıtın ve `robots.txt` dosyasının kontrol edildiği tarih |
 | `toplama` | `aktif` veya nedeniyle birlikte `pasif: …` |
 | `katalog_sayfalari` | Okunacak katalog sayfaları, `\|` ile ayrılır |
+
+---
+
+## 6. Günlük Arama İlgisi (#136)
+
+`data/trend-gunluk.csv`: Google Trends Keşfet'ten (Türkiye, son 90 gün) alınan günlük sayılar. Dosya ilk gerçek veri eklendiğinde oluşur. Hesap `src/ajan1_trend.py` içindedir:
+
+**Artış = son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1**
+
+| Alan | Açıklama |
+|---|---|
+| `cekim_tarihi` | Verinin alındığı gün; aynı gün aynı ürün tipi ikinci kez eklenmez |
+| `urun_tipi` | Katalogdaki ürün tipi |
+| `arama` | Keşfet'te aranan kelime |
+| `tarih` | Sayının ait olduğu gün (çekim günü bitmediği için alınmaz) |
+| `ilgi` | 0–100 arası ilgi; `<1` değeri 0,5 yazılır. Farklı aramaların ham sayıları karşılaştırılmaz, artış yüzdeleri karşılaştırılır |
+
+35 günün biri eksikse artış hesaplanmaz. O gün veri gelmezse tarihi belli son kayıt kullanılır; o da yoksa artış boş kalır ve "trend verisi alınamadı" yazılır.
