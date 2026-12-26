@@ -20,7 +20,6 @@ import argparse
 import csv
 import json
 import re
-import statistics
 import sys
 import time
 import unicodedata
@@ -265,24 +264,6 @@ def hacim_puana_cevir(hacim_metni: str, sira_indeksi: int = 0) -> int:
         puan = 50
 
     return max(0, min(100, puan - min(sira_indeksi, 5)))
-
-
-def referans_cpa_hesapla(kategori: str, sentetik_yol: Path = SENTETIK_VERI_YOLU) -> float:
-    """Şirket sentetik verisinden kategori bazlı referans rakip CPA medyanını hesaplar."""
-    degerler: list[float] = []
-    sentetik_yol = _yol_coz(sentetik_yol)
-    if sentetik_yol.exists():
-        with sentetik_yol.open("r", encoding="utf-8", newline="") as f:
-            okuyucu = csv.DictReader(f)
-            for satir in okuyucu:
-                if satir.get("kategori") == kategori and satir.get("rakip_cpa_tl"):
-                    try:
-                        degerler.append(float(satir["rakip_cpa_tl"]))
-                    except ValueError:
-                        continue
-    if degerler:
-        return round(float(statistics.median(degerler)), 2)
-    return 65.00
 
 
 def _tarayici_baslat(playwright_obj: Any, gorunur: bool = False) -> Any:
@@ -579,7 +560,6 @@ def kayitlari_isle(
     hedef_bolge: str,
     trendler: list[dict[str, Any]],
     reklamlar: list[dict[str, Any]],
-    referans_cpa: float,
 ) -> list[dict[str, Any]]:
     """Ham Google Trends ve varsa Meta Ad Library kayıtlarını sözleşme şemasına işler."""
     if not reklamlar and not trendler:
@@ -594,7 +574,6 @@ def kayitlari_isle(
             if trendler
             else {"trend_kelime": slug_kelime(kategori), "trend_puani": 70}
         )
-        format_carpan = {"Video": 1.04, "Gorsel": 1.00, "Metin": 0.95}.get(rek["reklam_formati"], 1.00)
         islenmis.append(
             {
                 "reklam_id": f"RAD-{ay_damgasi}-{idx:03d}",
@@ -607,7 +586,6 @@ def kayitlari_isle(
                 "reklam_formati": rek["reklam_formati"],
                 "trend_kelime": eslesen_trend["trend_kelime"],
                 "trend_puani": int(eslesen_trend["trend_puani"]),
-                "tahmini_rakip_cpa_tl": round(referans_cpa * format_carpan, 2),
             }
         )
 
@@ -634,7 +612,6 @@ def kayitlari_isle(
                 "reklam_formati": "Metin",
                 "trend_kelime": t["trend_kelime"],
                 "trend_puani": int(t["trend_puani"]),
-                "tahmini_rakip_cpa_tl": round(referans_cpa, 2),
             }
         )
 
@@ -711,15 +688,12 @@ def red_plani_cikar(
             hata_turleri.add("bilinmeyen_kategori")
         if "bolge" in gerekce_kucuk or "bölge" in gerekce_kucuk:
             hata_turleri.add("bilinmeyen_bolge")
-        if "cpa" in gerekce_kucuk or "eşik" in gerekce_kucuk or "esik" in gerekce_kucuk:
-            hata_turleri.add("esik_asimi")
 
     guncel_kategori = kategori
     guncel_bolge = hedef_bolge
     guncel_limit = max(1, limit)
     guncel_bekleme = max(1.5, bekleme_sn)
     deneme_sayisi = 2
-    cpa_indirimi = 1.0
 
     if "bayat_veri" in hata_turleri or "gelecek_zaman" in hata_turleri or "uretim_zamani" in sorunlu_alan_adlari:
         deneme_sayisi = max(deneme_sayisi, 3)
@@ -753,10 +727,6 @@ def red_plani_cikar(
             eylemler.append(f"Bilinmeyen bölge '{guncel_bolge}' yerine '{secilen}' seçildi.")
             guncel_bolge = secilen
 
-    if "esik_asimi" in hata_turleri:
-        cpa_indirimi = 0.85
-        eylemler.append("CPA eşik uyarısı nedeniyle referans CPA katsayısı %15 düşürülerek optimize edildi.")
-
     if (red_zarfi or ozet_gerekce) and not eylemler:
         deneme_sayisi = max(deneme_sayisi, 3)
         eylemler.append("Red gerekçesi doğrultusunda canlı web verisi sıfırdan yeniden toplanacak.")
@@ -771,7 +741,6 @@ def red_plani_cikar(
         "limit": guncel_limit,
         "bekleme_sn": guncel_bekleme,
         "deneme_sayisi": deneme_sayisi,
-        "cpa_indirimi": cpa_indirimi,
         "eylemler": eylemler,
     }
 
@@ -805,7 +774,6 @@ def zarf_olustur_ve_dogrula(kategori: str, veriler: list[dict[str, Any]]) -> dic
         "reklam_formati",
         "trend_kelime",
         "trend_puani",
-        "tahmini_rakip_cpa_tl",
     ]
     iso_re = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 
@@ -859,18 +827,6 @@ def zarf_olustur_ve_dogrula(kategori: str, veriler: list[dict[str, Any]]) -> dic
                     "mesaj": "trend_puani 0-100 arası tam sayı olmalıdır.",
                 }
             )
-        cpa = kayit.get("tahmini_rakip_cpa_tl")
-        if not isinstance(cpa, (int, float)) or cpa <= 0:
-            sorunlar.append(
-                {
-                    "kayit_id": kid,
-                    "alan": "tahmini_rakip_cpa_tl",
-                    "hata_turu": "gecersiz_deger",
-                    "mesaj": "tahmini_rakip_cpa_tl sıfırdan büyük sayı olmalıdır.",
-                }
-            )
-        else:
-            kayit["tahmini_rakip_cpa_tl"] = round(float(cpa), 2)
 
     if sorunlar:
         return {
@@ -1000,7 +956,6 @@ def perakende_kayitlari_isle(
     ham: list[dict[str, Any]],
     hedef_bolge: str,
     hedef_perakendeci: str,
-    referans_cpa: float,
 ) -> list[dict[str, Any]]:
     """Perakende kayıtlarını Ajan 1 -> Ajan 2 sözleşmesine (zorunlu alanlar + #118 alanları) çevirir."""
     ay_damgasi = datetime.now(timezone.utc).strftime("%Y%m")
@@ -1025,7 +980,6 @@ def perakende_kayitlari_isle(
                 "reklam_formati": "Gorsel",
                 "trend_kelime": trend.get("trend_kelime") or perakende.ascii_slug(k["urun_tipi"]),
                 "trend_puani": int(trend.get("trend_puani", 0)) if canli else 40,
-                "tahmini_rakip_cpa_tl": round(referans_cpa, 2),
                 # #118 ortak alanları (PR #123 sözleşmesi)
                 "hedef_perakendeci": hedef_perakendeci,
                 "yerli_marka": k["yerli_marka"],
@@ -1257,8 +1211,7 @@ def calistir(
 
     if mod == "perakende" and perakende_sonuc is not None:
         return _perakende_zarfi_yaz(
-            perakende_sonuc, aktif_bolge, hedef_perakendeci, fiyat_min_tl, fiyat_max_tl,
-            round(referans_cpa_hesapla("Moda") * plan["cpa_indirimi"], 2), cikti_yolu,
+            perakende_sonuc, aktif_bolge, hedef_perakendeci, fiyat_min_tl, fiyat_max_tl, cikti_yolu,
         )
 
     if not trendler and not reklamlar:
@@ -1286,13 +1239,11 @@ def calistir(
         _zarf_yaz(zarf, cikti_yolu)
         return zarf
 
-    referans_cpa = round(referans_cpa_hesapla(aktif_kategori) * plan["cpa_indirimi"], 2)
     islenmis = kayitlari_isle(
         kategori=aktif_kategori,
         hedef_bolge=aktif_bolge,
         trendler=trendler,
         reklamlar=reklamlar,
-        referans_cpa=referans_cpa,
     )
     zarf = zarf_olustur_ve_dogrula(kategori=aktif_kategori, veriler=islenmis)
     _zarf_yaz(zarf, cikti_yolu)
@@ -1305,7 +1256,6 @@ def _perakende_zarfi_yaz(
     hedef_perakendeci: str,
     fiyat_min_tl: float,
     fiyat_max_tl: float,
-    referans_cpa: float,
     cikti_yolu: Path,
 ) -> dict[str, Any]:
     """Perakende sonucunu zarfa koyar; kayıt yoksa nedenini (segment/ağ/boş veri) red zarfıyla bildirir."""
@@ -1318,7 +1268,7 @@ def _perakende_zarfi_yaz(
         "elenen_urun_tipleri": sonuc["elenen_urun_tipleri"],
     }
     if sonuc["kayitlar"]:
-        veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge, hedef_perakendeci, referans_cpa)
+        veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge, hedef_perakendeci)
         zarf = {**zarf_olustur_ve_dogrula(kategori="Moda", veriler=veriler), **ek}
         _zarf_yaz(zarf, cikti_yolu)
         return zarf

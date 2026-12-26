@@ -10,7 +10,7 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 
 ## Ne İşe Yarar?
 - Üst zarf alanlarını (`durum`, `gonderen_ajan="ajan1"`, `hedef_ajan="ajan2"`, `zaman_damgasi`, `kategori`, `toplam_kayit`, `veriler`) oluşturur.
-- `veriler` dizisindeki her kayıt için 11 zorunlu alanın (`reklam_id`, `kaynak`, `uretim_zamani`, `kategori`, `hedef_bolge`, `reklam_baslik`, `reklam_metni`, `reklam_formati`, `trend_kelime`, `trend_puani`, `tahmini_rakip_cpa_tl`) varlığını ve tipini denetler.
+- `veriler` dizisindeki her kayıt için 10 zorunlu alanın (`reklam_id`, `kaynak`, `uretim_zamani`, `kategori`, `hedef_bolge`, `reklam_baslik`, `reklam_metni`, `reklam_formati`, `trend_kelime`, `trend_puani`) varlığını ve tipini denetler.
 - Her kayıt için `kaynak` ve ISO 8601 UTC biçimindeki (`YYYY-MM-DDTHH:MM:SSZ`) `uretim_zamani` zorunluluğunu kontrol eder.
 - Doğrulama başarısız olursa `docs/mesaj-bicimi.md` §4 biçiminde standart `durum: "red"` zarfı ve `sorunlu_alanlar` listesi üretir.
 - Geçerli JSON çıktısını UTF-8 kodlamasıyla `data/ajan1-cikti.json` (veya `--cikti` ile verilen yol) konumuna kaydeder.
@@ -36,8 +36,8 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 
 ## Reddetme Durumları
 1. **Boş Veri Listesi:** `veriler` boşsa `durum: "red"`, `hata_turu: "bos_veri"` döner.
-2. **Eksik Zorunlu Alan:** 11 zorunlu alandan biri `None` veya boş metinse `hata_turu: "eksik_alan"` ile reddedilir.
-3. **Biçim / Aralık Hatası:** `uretim_zamani` UTC ISO 8601 değilse, `trend_puani` `[0, 100]` dışındaysa veya `tahmini_rakip_cpa_tl <= 0` ise `durum: "red"` zarfı üretilir.
+2. **Eksik Zorunlu Alan:** 10 zorunlu alandan biri `None` veya boş metinse `hata_turu: "eksik_alan"` ile reddedilir.
+3. **Biçim / Aralık Hatası:** `uretim_zamani` UTC ISO 8601 değilse veya `trend_puani` `[0, 100]` dışındaysa `durum: "red"` zarfı üretilir.
 
 ## Kullanılan Dosyalar ve Kaynaklar
 - `src/ajan1_toplayici.py` — `zarf_olustur_ve_dogrula`, `_zarf_yaz`, `_yol_coz`, `calistir` fonksiyonları

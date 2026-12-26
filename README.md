@@ -6,13 +6,13 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 ## Çok Ajanlı Şirket Programı — Hızlı Başlangıç
 
-**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL), bölge, toplam bütçe ve CPA tavanı girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
+**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL) ve bölge girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
 
 | Ajan | Görev | Skill'ler |
 |---|---|---|
 | **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye (`category=2/16`) ve robots.txt izinli yerli marka sitelerinden (FLO, Koton) giyim–ayakkabı ürün/fiyat bandı toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
-| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 çıktısını şirketin kampanya verisiyle kategori bazlı CPA üzerinden birleştirir; yerli marka + somut ürün aktüel kampanya metni, TF-IDF benzerlik skoru ve CPA hesaplar | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
-| **Ajan 3 — Denetim ve Son Çıktı** | CPA tavanının yanında perakendeci–marka–fiyat segment uyumunu ve Ajan 1 / şirket CSV ham verisinden bağımsız metrik tutarlılığını denetler; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
+| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 çıktısını şirketin kampanya verisiyle birleştirir; ürünleri trend kanıtının gücüne ve fiyat bandına uygunluğa göre sıralar, yerli marka + somut ürün aktüel kampanya metni ve TF-IDF benzerlik skoru üretir | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
+| **Ajan 3 — Denetim ve Son Çıktı** | Trend gerekçesini, fiyat bandını, marka–perakendeci uyumunu ve Ajan 1 / şirket CSV ham verisiyle tutarlılığı denetler; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
 
 Red zarfı gelirse Çekirdek işi ilgili ajana **geri gönderir** (en fazla 2 tur; sınır aşılınca çökmeden `ust_sinir_asildi` ile durur). Tüm araç izleri `runs/<oturum-id>/session.jsonl` birleşik oturum kaydına yazılır. Ortak mesaj biçimi: [`docs/mesaj-bicimi.md`](docs/mesaj-bicimi.md) · Ajan/skill listesi: [`AGENTS.md`](AGENTS.md).
 
@@ -70,6 +70,8 @@ Aynı iş hem **Google Antigravity (`agy acp`)** hem de **Claude Code (`npx -y @
 - **Claude Code (`claude-agent-acp`) — yeni yerli perakendeci aktüel akışı + 4/4 bağımsız denetim + geri gönderme (`A101`, `150–1500 TL`):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/)
 - **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüsü:** [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
 - **Antigravity (`agy acp`) — geri gönderme döngüsü:** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
+
+Aşağıdaki koşu 22 Aralık 2026 tarihlidir ve o gün geçerli olan CPA tavanı kuralını içerir. Bu kural [#131](https://github.com/MAKU-VBA-GBT-II/group-g/issues/131) ile kaldırıldı; yeni kurallı canlı koşu eklendiğinde örnek güncellenecektir.
 
 ```text
 Ajan 1 [A101 150–1500 TL: Polaris Kışlık Bot, Kinetix Polar Üst, Koton Pijama]
