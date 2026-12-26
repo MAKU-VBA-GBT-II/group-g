@@ -35,7 +35,7 @@ Bu doküman, PrimeBee (Grup G) dijital pazarlama şirketinin geliştirdiği ACP 
 | `harcama_tl` | Ondalık (Float) | $\text{harcama\_tl} > 0.00$, CSV'de tam **2 ondalık basamak** | TL | `5550.00` | Kanal için harcanan bütçe |
 | `gelir_tl` | Ondalık (Float) | $\text{gelir\_tl} \ge 0.00$, CSV'de tam **2 ondalık basamak**; `donusum == 0` ise zorunlu `0.00` | TL | `27300.00` | Kampanyadan elde edilen brüt ciro |
 | `rakip_cpa_tl` | Ondalık (Float) | Açık pazar referans edinme maliyeti ($35.00 - 110.00$), tam 2 ondalık basamak | TL | `62.50` | Rakiplerin sektördeki ortalama müşteri edinme maliyeti |
-| `simule_cpa_tl` | Ondalık (Float) | Kampanyanın fiili edinme maliyeti ($\text{harcama\_tl} / \text{donusum}$), tam 2 ondalık basamak | TL | `71.20` | Ajan 3'ün denetleyeceği simüle edilen CPA değeri |
+| `simule_cpa_tl` | Ondalık (Float) | Kampanyanın fiili edinme maliyeti ($\text{harcama\_tl} / \text{donusum}$), tam 2 ondalık basamak | TL | `71.20` | Yalnız bu CSV'nin geçmiş kampanya sütunudur; ajan çıktılarında yer almaz (#131) |
 
 ---
 
@@ -51,7 +51,7 @@ Simülasyon betiği (`src/simulasyon.py`), Duyuru 10 gereksinimleri uyarınca d�
 | `--kategoriler` | `list[str]` | 5 ana kategori | Örn: `--kategoriler Moda Kozmetik` | Dışarıdan belirlenebilen hedef ürün/sektör listesi. |
 | `--bolgeler` | `list[str]` | 5 bölge | Örn: `--bolgeler TR-Marmara TR-Ege` | Dışarıdan belirlenebilen coğrafi bölge listesi. |
 | `--butce_araligi` | `float float` | Kanal sınırları | Örn: `--butce_araligi 1000 15000` | Simülasyon için asgari ve azami harcama aralığı. |
-| `--hedef_cpa_max` | `float` | Sınırsız | Örn: `--hedef_cpa_max 90.00` | Ajan 3 için kabul edilebilir üst CPA eşiği (TL). |
+| `--hedef_cpa_max` | `float` | Sınırsız | Örn: `--hedef_cpa_max 90.00` | Yalnız simülasyon betiğinin eski parametresi; üretilen veriyi değiştirmez. Ajan zincirinde CPA tavanı yoktur (#131). |
 | `--baslangic_tarihi` | `str` | `2025-10-06` | `YYYY-MM-DD` (Pazartesi) | Simülasyon başlangıç haftası tarihi. |
 | `--cikti` | `Path` | `data/kampanya-simulasyon-g3.csv` | `.csv` dosya yolu | Çıktı dosyasının kaydedileceği konum. |
 
@@ -93,3 +93,21 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 | **Kaynak** | Google Trends zaman serisi grafiği ("Zaman içindeki ilgi") | `src/ajan1_toplayici.py` içinde kaba `arama_hacmi` metninden **bizim türettiğimiz** sıralama puanı (Ajan 1 → Ajan 2 zarfındaki tek sayısal trend alanı) |
 | **Hesaplama mantığı** | Seçilen dönem ve bölgedeki en yüksek arama payı `100` kabul edilir; diğer noktalar buna oranlanır. | Kaba hacim basamağına sabit taban puan atanır (`<500`: 50, `500+`: 58, `5 B+`: 64, `10 B+`: 72, `50 B+`: 80, `100 B+`: 88, `500 B+`: 95) ve liste sırasına göre `min(sira_indeksi, 5)` düşülür. Hacim metninde sayı okunamazsa yalnızca sıraya bağlı `max(30, 90 − 8·sıra)` kullanılır; perakende modundaki `trend_kanit: "mevsimsel"` kayıtlarda ise sabit **`40`** atanır. |
 | **Yorum** | Zaman içinde göreli zirve karşılaştırması | Ajan 1 → Ajan 2 sözleşmesinde (`0–100` tam sayı) kaba hacim eşiklerini veya mevsimsel önceliği sayısal olarak sıralamaya yarayan **türetilmiş öncelik skoru** (Google indeksi değildir) |
+
+---
+
+## 5. Yerli Üretici Listesi (#135)
+
+`data/yerli-ureticiler.csv`: Ajan 1'in ürün topladığı, Ajan 3'ün de üreticiyi doğruladığı ortak liste (UTF-8, virgül ayraçlı).
+
+| Alan | Açıklama |
+|---|---|
+| `uretici` | Üretici / marka adı (benzersiz) |
+| `site` | Katalog sitesinin alan adı |
+| `urun_grubu` | Ana ürün grubu |
+| `kanit_url` | Üretici olduğunu anlatan sayfa |
+| `kanit_notu` | O sayfada ne yazdığının kısa özeti (firmanın kendi beyanıdır) |
+| `robots_durumu` | `robots.txt` durumu ve varsa yasak adres türü |
+| `kontrol_tarihi` | Kanıtın ve `robots.txt` dosyasının kontrol edildiği tarih |
+| `toplama` | `aktif` veya nedeniyle birlikte `pasif: …` |
+| `katalog_sayfalari` | Okunacak katalog sayfaları, `\|` ile ayrılır |

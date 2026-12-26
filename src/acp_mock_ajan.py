@@ -14,6 +14,8 @@ Desteklenen test akışları:
 2. Hafta 2 üç ajanlı orkestrasyon testleri ([PRIMEBEE-AJAN1], [PRIMEBEE-AJAN2], [PRIMEBEE-AJAN3]):
    - Ajan 1: sözleşmeye uygun taze test verisi üretir (veya PRIMEBEE_MOCK_MODE=ajan2_red_sonra_onay
      modunda ilk turda kasıtlı eksik/bayat veri yazıp red sonrası düzeltir).
+   - PRIMEBEE_MOCK_MODE=ajan3_bant_disi_sonra_onay: ilk turda Ajan 2 çıktısındaki bir ürünü fiyat
+     bandı dışına taşır; Ajan 3 reddeder, ikinci turda Ajan 2'nin değiştirilmemiş çıktısı onaylanır.
    - Ajan 2 ve Ajan 3: gerçek src/ajan2_calistir.py ve src/ajan3_calistir.py betiklerini
      izin onayı alarak çalıştırır.
 """
@@ -130,7 +132,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Metin",
                     "trend_kelime": "kis-sezonu",
                     "trend_puani": None,
-                    "tahmini_rakip_cpa_tl": 65.00,
                 }
             ],
         }
@@ -164,7 +165,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "corap",
                     "trend_puani": 40,
-                    "tahmini_rakip_cpa_tl": 74.31,
                     "hedef_perakendeci": perakendeci,
                     "yerli_marka": "Koton",
                     "urun_tipi": "Çorap",
@@ -187,7 +187,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "termal-corap",
                     "trend_puani": 40,
-                    "tahmini_rakip_cpa_tl": 68.50,
                     "hedef_perakendeci": perakendeci,
                     "yerli_marka": "Penti",
                     "urun_tipi": "Termal Çorap",
@@ -221,7 +220,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "kis-sezonu",
                     "trend_puani": 88,
-                    "tahmini_rakip_cpa_tl": 64.50,
                 },
                 {
                     "reklam_id": "RAD-TEST-002",
@@ -234,7 +232,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Metin",
                     "trend_kelime": "termal-iclik",
                     "trend_puani": 76,
-                    "tahmini_rakip_cpa_tl": 59.00,
                 },
                 {
                     "reklam_id": "RAD-TEST-003",
@@ -247,7 +244,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "kislik-bot",
                     "trend_puani": 82,
-                    "tahmini_rakip_cpa_tl": 68.20,
                 },
             ],
         }
@@ -255,6 +251,14 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     cikti_yol.parent.mkdir(parents=True, exist_ok=True)
     cikti_yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return True, f"Ajan 1 test çıktısı yazıldı: {cikti_yol} (tur={tur}, bozuk={bozuk_uret})"
+
+
+def _ilk_oneriyi_bant_disina_cek(komut: str) -> None:
+    """Test modu: Ajan 2 çıktısındaki ilk ürünün fiyatını bant dışına taşır; Ajan 3 bunu reddetmelidir."""
+    yol = Path(_cikti_yolunu_cikar(komut))
+    zarf = json.loads(yol.read_text(encoding="utf-8"))
+    zarf["onerilen_kampanyalar"][0]["aktuel_fiyat_bandi_tl"] = "90.000–95.000 TL"
+    yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def _gercek_python_komutunu_calistir(komut: str) -> tuple[bool, str]:
@@ -433,6 +437,9 @@ def run_acp_agent() -> None:
                         cmd_success, cmd_stdout = _ajan1_mock_yaz(cmd, tur, red_turu)
                     elif mod in ("ajan2", "ajan3"):
                         cmd_success, cmd_stdout = _gercek_python_komutunu_calistir(cmd)
+                        bant_disi = os.environ.get("PRIMEBEE_MOCK_MODE") == "ajan3_bant_disi_sonra_onay"
+                        if mod == "ajan2" and cmd_success and bant_disi and red_turu == 0:
+                            _ilk_oneriyi_bant_disina_cek(cmd)
                     else:
                         run_res = subprocess.run(
                             cmd,

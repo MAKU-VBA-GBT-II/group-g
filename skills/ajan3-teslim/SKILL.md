@@ -1,35 +1,24 @@
 ---
 name: ajan3-teslim
-description: Ajan 3 nihai onay raporunu veya docs/mesaj-bicimi.md §4 biçimindeki red zarfını UTF-8 JSON olarak teslim eder.
+description: Ajan 3 onay raporunu veya docs/mesaj-bicimi.md §4 biçimindeki red zarfını UTF-8 JSON olarak teslim eder.
 ---
 
 # Ajan 3 - Teslim
 
-## Amaç
-Denetim sonucunu iki ondalık hassasiyetli, UTF-8 ve doğrulanabilir JSON dosyaları olarak repoya teslim eder.
-
 ## Çıktılar
-- Onay: `data/ajan3-onay.json`
-- Red: `data/ajan3-red.json`
+- Onay: `--cikti` (varsayılan `data/ajan3-onay.json`), `hedef_ajan=kullanici`
+- Red: `--red-cikti` (varsayılan `data/ajan3-red.json`), `hedef_ajan=ajan2`
 
 ## Çalıştırma
 ```bash
-"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi data/ajan2-uretilen.json
+"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi <ajan2 çıktısı> --ajan1 <ajan1 çıktısı> --cikti <onay dosyası> --red-cikti <red dosyası>
 ```
 
-Windows, macOS ve Linux'ta `.venv` içindeki Python yorumlayıcısını kullanın; sabit kullanıcı yolu veya OS'e özgü ayırıcı/komut kullanmayın.
-Komut depo kökünden çalıştırılır; göreli dosya yolları depo köküne göre çözülür. `--simdi` yalnızca sabit zamanlı testlerde kullanılır, canlı Ajan 2 çıktısı için kullanılmaz. İstenirse çıktı yolları açıkça verilebilir:
-```bash
-"<.venv Python yorumlayıcısı>" src/ajan3_calistir.py --girdi data/ajan2-uretilen.json --cikti data/ajan3-onay.json --red-cikti data/ajan3-red.json
-```
+Windows, macOS ve Linux'ta `.venv` içindeki Python yorumlayıcısını kullanın; sabit kullanıcı yolu, `python`/`python3` varsayımı veya işletim sistemine özel ayraç kullanmayın. Komut depo kökünden çalıştırılır; göreli yollar depo köküne göre çözülür. `--simdi` yalnızca sabit saatli testler içindir.
 
 ## Teslim Kuralları
-- JSON geçerli ve okunabilir olmalıdır.
-- TL ve benzerlik alanları metinler/dosyalar üzerinde 2 ondalık basamak içerir.
-- Red zarfı `durum`, `gonderen_ajan=ajan3`, `hedef_ajan=ajan2`, `zaman_damgasi`, `gerekce` ve `sorunlu_alanlar` alanlarını eksiksiz taşır.
+- Fiyat ve yüzde alanları 2 ondalık basamakla yazılır.
+- Red zarfı `durum`, `gonderen_ajan`, `hedef_ajan`, `zaman_damgasi`, `gerekce` ve `sorunlu_alanlar` alanlarını eksiksiz taşır.
+- Ürün denetimindeki `hata_turu` değerleri: `segment_uyumsuzlugu`, `ham_veri_uyumsuzlugu`, `trend_kaniti_yok`, `eksik_alan`, `gecersiz_deger`, `yinelenen_kayit`.
+- Onayda `nihai_rapor.denetimler` hangi denetimlerin çalıştığını gösterir: `segment_uyumu`, `katalog_eslesmesi`, `trend_kaniti` (`gecti` veya `calistirilmadi`).
 - Gerçek kişi veya PII eklenmez.
-- `hata_turu` değerleri: `esik_asimi`, `segment_uyumsuzlugu`, `ham_veri_uyumsuzlugu`, `eksik_alan`, `gecersiz_deger`. Tüm ihlaller tek red zarfında toplanır; yalnızca CPA ihlali varsa `gerekce` §4.3'teki metinle birebir aynıdır.
-- Onay zarfında `nihai_rapor.denetimler` hangi denetimlerin çalıştığını gösterir: `cpa_tavani`, `segment_uyumu`, `ham_veri_sirket_csv`, `ham_veri_ajan1` (`gecti` veya girdi verilmediyse `calistirilmadi`).
-
-## Örnek Girdi/Çıktı
-Girdi `CMP-OPT-03` için 123.46/80.00 değerini taşırsa çıktı `durum:red` ve `hata_turu:esik_asimi` döner.

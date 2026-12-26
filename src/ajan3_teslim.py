@@ -3,17 +3,14 @@ import json
 import re
 from pathlib import Path
 
-ONDALIK_ALANLAR = {
-    "benzerlik_skoru", "planlanan_harcama_tl", "simule_cpa_tl",
-    "hedef_cpa_max", "mevcut_deger", "beklenen_ust_sinir", "yeniden_hesaplanan",
-}
+ONDALIK_ALANLAR = {"fiyat_tl", "trend_artis_yuzdesi", "mevcut_deger", "yeniden_hesaplanan"}
 
 
 def hazirla(nesne):
     if isinstance(nesne, dict):
         sonuc = {}
         for anahtar, deger in nesne.items():
-            if anahtar in ONDALIK_ALANLAR and isinstance(deger, (int, float)):
+            if anahtar in ONDALIK_ALANLAR and isinstance(deger, (int, float)) and not isinstance(deger, bool):
                 sonuc[anahtar] = f"@@{float(deger):.2f}@"
             else:
                 sonuc[anahtar] = hazirla(deger)
