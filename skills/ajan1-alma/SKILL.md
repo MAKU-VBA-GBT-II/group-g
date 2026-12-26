@@ -19,7 +19,10 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 ## Perakende Modu (#118, varsayılan)
 - Google Trends'te `category=2` (Güzellik ve Moda), `category=16` (Alışveriş) ve genel listeyi okur. Kategori numaraları canlı sayfa etiketiyle doğrulanmıştır; `category=18` Teknoloji'dir, Alışveriş değildir.
 - Trendleri `src/ajan1_perakende.py` → `trendleri_suz` ile süzer: giyim–ayakkabı ürün tipine eşleşmeyenler (`kapsam_disi`), maç/spor gündemi (`spor_gundem`) ve lüks marka içerenler (`luks_marka`, ör. 'hermes çanta fiyatları') elenir.
-- Yerli marka fiyatlarını yalnız robots.txt izinli ve elle doğrulanmış kategori sayfalarından okur: `flo.com.tr` (`/bot`, `/polar`, `/yelek`, `/esofman`, `/sneaker`) ve `koton.com`. lcw.com ve a101.com.tr bot koruması gösterdiği için `erisim_engeli` olarak atlanır (koruma **aşılmaz**); defacto.com.tr ve penti.com robots.txt'i okunamadığı için taranmaz.
+- Ürünleri mağazalardan değil, `data/yerli-ureticiler.csv` listesindeki yerli üreticilerin kataloglarından okur (#135). Listede her üreticinin sitesi, üretici olduğunun kanıtı, `robots.txt` durumu ve katalog sayfaları vardır.
+- Her katalog sayfasından önce o sitenin `robots.txt` dosyasını kontrol eder; filtreli ve sayfa numaralı (`?`) adresleri kullanmaz. Bot koruması gösteren site atlanır, koruma **aşılmaz**.
+- Açılmayan site programı durdurmaz; diğer üreticilerle devam edilir ve eksik üretici nedeniyle birlikte `eksik_kaynaklar` alanına yazılır.
+- Yeni üretici eklemek için CSV'ye satır eklemek yeterlidir; Ajan 3 de aynı dosyayı okur.
 
 ## Güvenlik, robots.txt ve KVKK Kuralları
 1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez. Örneğin `facebook.com/robots.txt` üzerinde `User-agent: *` için `Disallow: /` bulunduğu için Meta Ad Library varsayılan canlı akışta taranmaz (`--meta-etkin` verilse dahi `robots.txt` engeliyle atlanır).

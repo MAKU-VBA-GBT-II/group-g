@@ -93,3 +93,21 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 | **Kaynak** | Google Trends zaman serisi grafiği ("Zaman içindeki ilgi") | `src/ajan1_toplayici.py` içinde kaba `arama_hacmi` metninden **bizim türettiğimiz** sıralama puanı (Ajan 1 → Ajan 2 zarfındaki tek sayısal trend alanı) |
 | **Hesaplama mantığı** | Seçilen dönem ve bölgedeki en yüksek arama payı `100` kabul edilir; diğer noktalar buna oranlanır. | Kaba hacim basamağına sabit taban puan atanır (`<500`: 50, `500+`: 58, `5 B+`: 64, `10 B+`: 72, `50 B+`: 80, `100 B+`: 88, `500 B+`: 95) ve liste sırasına göre `min(sira_indeksi, 5)` düşülür. Hacim metninde sayı okunamazsa yalnızca sıraya bağlı `max(30, 90 − 8·sıra)` kullanılır; perakende modundaki `trend_kanit: "mevsimsel"` kayıtlarda ise sabit **`40`** atanır. |
 | **Yorum** | Zaman içinde göreli zirve karşılaştırması | Ajan 1 → Ajan 2 sözleşmesinde (`0–100` tam sayı) kaba hacim eşiklerini veya mevsimsel önceliği sayısal olarak sıralamaya yarayan **türetilmiş öncelik skoru** (Google indeksi değildir) |
+
+---
+
+## 5. Yerli Üretici Listesi (#135)
+
+`data/yerli-ureticiler.csv`: Ajan 1'in ürün topladığı, Ajan 3'ün de üreticiyi doğruladığı ortak liste (UTF-8, virgül ayraçlı).
+
+| Alan | Açıklama |
+|---|---|
+| `uretici` | Üretici / marka adı (benzersiz) |
+| `site` | Katalog sitesinin alan adı |
+| `urun_grubu` | Ana ürün grubu |
+| `kanit_url` | Üretici olduğunu anlatan sayfa |
+| `kanit_notu` | O sayfada ne yazdığının kısa özeti (firmanın kendi beyanıdır) |
+| `robots_durumu` | `robots.txt` durumu ve varsa yasak adres türü |
+| `kontrol_tarihi` | Kanıtın ve `robots.txt` dosyasının kontrol edildiği tarih |
+| `toplama` | `aktif` veya nedeniyle birlikte `pasif: …` |
+| `katalog_sayfalari` | Okunacak katalog sayfaları, `\|` ile ayrılır |

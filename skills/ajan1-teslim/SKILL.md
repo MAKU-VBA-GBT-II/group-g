@@ -31,8 +31,8 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş piyasa ve rekl
 - `toplam_kayit` değeri `len(veriler)` ile birebir eşleşmelidir.
 
 ## Perakende Modu Teslim (#118)
-- Zarf, `docs/mesaj-bicimi.md` §2.1 zorunlu alanlarına ek olarak §2.3'teki alanları taşır (`hedef_perakendeci`, `aktuel_fiyat_min_tl/max_tl`, `elenen_trendler`, `elenen_urun_tipleri`).
-- Bant içinde yerli marka ürünü yoksa `segment_uyumsuzlugu` gerekçeli red zarfı yazılır.
+- Zarf, `docs/mesaj-bicimi.md` §2.1 zorunlu alanlarına ek olarak §2.3'teki alanları taşır (`hedef_perakendeci`, `aktuel_fiyat_min_tl/max_tl`, `elenen_trendler`, `katalog_urunleri`, `eksik_kaynaklar`).
+- Bant içinde üretici ürünü yoksa `segment_uyumsuzlugu` gerekçeli red zarfı yazılır.
 
 ## Reddetme Durumları
 1. **Boş Veri Listesi:** `veriler` boşsa `durum: "red"`, `hata_turu: "bos_veri"` döner.

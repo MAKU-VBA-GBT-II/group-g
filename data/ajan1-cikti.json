@@ -2,104 +2,378 @@
   "durum": "onay",
   "gonderen_ajan": "ajan1",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-12-18T15:48:05Z",
+  "zaman_damgasi": "2026-12-26T11:07:38Z",
   "kategori": "Moda",
-  "toplam_kayit": 1,
+  "toplam_kayit": 10,
   "veriler": [
     {
       "reklam_id": "RAD-202612-001",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-18T15:47:31Z",
+      "uretim_zamani": "2026-12-26T11:06:42Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
-      "reklam_baslik": "Koton Çorap — A101 aktüel ürün adayı",
-      "reklam_metni": "Koton Çorap ürünleri www.koton.com üzerinde 200–580 TL aralığında listeleniyor (örnek: Kadın Mat Görünümlü 40 Den Külotlu Çorap, 199.99 TL). Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 18.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_baslik": "Anıl Termal Giyim — A101 aktüel ürün adayı",
+      "reklam_metni": "Erkek Modal Uzun Kol İçlik (2955), Anıl kataloğunda 750 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "termal-giyim",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Anıl",
+      "urun_tipi": "Termal Giyim",
+      "aktuel_fiyat_min_tl": 749.9,
+      "aktuel_fiyat_max_tl": 749.9,
+      "aktuel_fiyat_bandi_tl": "750–750 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Erkek Modal Uzun Kol İçlik (2955)",
+          "fiyat_tl": 749.9
+        }
+      ],
+      "uretici": "Anıl",
+      "urun_adi": "Erkek Modal Uzun Kol İçlik (2955)",
+      "fiyat_tl": 749.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/erkek-modal-uzun-kol-iclik-4569"
+    },
+    {
+      "reklam_id": "RAD-202612-002",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:06:49Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Bross Çorap — A101 aktüel ürün adayı",
+      "reklam_metni": "Kadın Havlu Soket Çorap 3'lü Düz, Bross kataloğunda 350 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
       "reklam_formati": "Gorsel",
       "trend_kelime": "corap",
       "trend_puani": 40,
       "hedef_perakendeci": "A101",
-      "yerli_marka": "Koton",
+      "yerli_marka": "Bross",
       "urun_tipi": "Çorap",
-      "aktuel_fiyat_min_tl": 199.99,
-      "aktuel_fiyat_max_tl": 579.99,
-      "aktuel_fiyat_bandi_tl": "200–580 TL",
-      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 18.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "aktuel_fiyat_min_tl": 349.9,
+      "aktuel_fiyat_max_tl": 349.9,
+      "aktuel_fiyat_bandi_tl": "350–350 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
       "trend_kanit": "mevsimsel",
       "ornek_urunler": [
         {
-          "ad": "Kadın Mat Görünümlü 40 Den Külotlu Çorap",
-          "fiyat_tl": 199.99
-        },
-        {
-          "ad": "Kadın 15 Den Mat Dokulu Kaçmaz Külotlu Çorap",
-          "fiyat_tl": 249.99
-        },
-        {
-          "ad": "Kadın 15 Den Parlak Külotlu Çorap",
-          "fiyat_tl": 249.99
+          "ad": "Kadın Havlu Soket Çorap 3'lü Düz",
+          "fiyat_tl": 349.9
         }
       ],
-      "urun_kaynak_url": "https://www.koton.com/kadin-corap/",
-      "bant_ici_urun_sayisi": 17
+      "uretici": "Bross",
+      "urun_adi": "Kadın Havlu Soket Çorap 3'lü Düz",
+      "fiyat_tl": 349.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-duz"
+    },
+    {
+      "reklam_id": "RAD-202612-003",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:06:53Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Ceyo Terlik — A101 aktüel ürün adayı",
+      "reklam_metni": "Ceyo Kadın Terlik RAMONA-24 (35-41), Ceyo kataloğunda 1.300 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "terlik",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Ceyo",
+      "urun_tipi": "Terlik",
+      "aktuel_fiyat_min_tl": 1300.0,
+      "aktuel_fiyat_max_tl": 1300.0,
+      "aktuel_fiyat_bandi_tl": "1.300–1.300 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Ceyo Kadın Terlik RAMONA-24 (35-41)",
+          "fiyat_tl": 1300.0
+        }
+      ],
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik RAMONA-24 (35-41)",
+      "fiyat_tl": 1300.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-24-35-41"
+    },
+    {
+      "reklam_id": "RAD-202612-004",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:06:58Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Cottonhill Pijama — A101 aktüel ürün adayı",
+      "reklam_metni": "Yılbaşı Kırmızı Yumuşak Dokulu Puantiyeli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı, Cottonhill kataloğunda 659 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "pijama",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Cottonhill",
+      "urun_tipi": "Pijama",
+      "aktuel_fiyat_min_tl": 659.0,
+      "aktuel_fiyat_max_tl": 659.0,
+      "aktuel_fiyat_bandi_tl": "659–659 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Yılbaşı Kırmızı Yumuşak Dokulu Puantiyeli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+          "fiyat_tl": 659.0
+        }
+      ],
+      "uretici": "Cottonhill",
+      "urun_adi": "Yılbaşı Kırmızı Yumuşak Dokulu Puantiyeli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7419"
+    },
+    {
+      "reklam_id": "RAD-202612-005",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:07:15Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Dagi Termal Giyim — A101 aktüel ürün adayı",
+      "reklam_metni": "Ekru Kadın Termal Içlik Atlet, Dagi kataloğunda 450 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "termal-giyim",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Dagi",
+      "urun_tipi": "Termal Giyim",
+      "aktuel_fiyat_min_tl": 449.93,
+      "aktuel_fiyat_max_tl": 449.93,
+      "aktuel_fiyat_bandi_tl": "450–450 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Ekru Kadın Termal Içlik Atlet",
+          "fiyat_tl": 449.93
+        }
+      ],
+      "uretici": "Dagi",
+      "urun_adi": "Ekru Kadın Termal Içlik Atlet",
+      "fiyat_tl": 449.93,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/ekru-kadin-termal-iclik-atlet-b0169340_ek"
+    },
+    {
+      "reklam_id": "RAD-202612-006",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:07:18Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Emay Korse — A101 aktüel ürün adayı",
+      "reklam_metni": "SİYAH MI Emay 2016 Klasık Slıp Korse, Emay kataloğunda 400 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "korse",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Emay",
+      "urun_tipi": "Korse",
+      "aktuel_fiyat_min_tl": 400.0,
+      "aktuel_fiyat_max_tl": 400.0,
+      "aktuel_fiyat_bandi_tl": "400–400 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "SİYAH MI Emay 2016 Klasık Slıp Korse",
+          "fiyat_tl": 400.0
+        }
+      ],
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2016 Klasık Slıp Korse",
+      "fiyat_tl": 400.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2016-klasik-slip-korse"
+    },
+    {
+      "reklam_id": "RAD-202612-007",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:07:31Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Twigy Ev Ayakkabısı — A101 aktüel ürün adayı",
+      "reklam_metni": "Angel Kadın Peluş Ev Ayakkabısı Bej 37/41, Twigy kataloğunda 1.300 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "ev-ayakkabisi",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Twigy",
+      "urun_tipi": "Ev Ayakkabısı",
+      "aktuel_fiyat_min_tl": 1299.9,
+      "aktuel_fiyat_max_tl": 1299.9,
+      "aktuel_fiyat_bandi_tl": "1.300–1.300 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Angel Kadın Peluş Ev Ayakkabısı Bej 37/41",
+          "fiyat_tl": 1299.9
+        }
+      ],
+      "uretici": "Twigy",
+      "urun_adi": "Angel Kadın Peluş Ev Ayakkabısı Bej 37/41",
+      "fiyat_tl": 1299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/angel-kadin-pelus-ev-ayakkabisi-bej-37-41/"
+    },
+    {
+      "reklam_id": "RAD-202612-008",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:07:38Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Yeni İnci Gecelik — A101 aktüel ürün adayı",
+      "reklam_metni": "Viskon Gecelik, Yeni İnci kataloğunda 1.260 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "gecelik",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Yeni İnci",
+      "urun_tipi": "Gecelik",
+      "aktuel_fiyat_min_tl": 1260.0,
+      "aktuel_fiyat_max_tl": 1260.0,
+      "aktuel_fiyat_bandi_tl": "1.260–1.260 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Viskon Gecelik",
+          "fiyat_tl": 1260.0
+        }
+      ],
+      "uretici": "Yeni İnci",
+      "urun_adi": "Viskon Gecelik",
+      "fiyat_tl": 1260.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/viskon-gecelik-cicek-desenli"
+    },
+    {
+      "reklam_id": "RAD-202612-009",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:06:46Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Anıl Pijama — A101 aktüel ürün adayı",
+      "reklam_metni": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307, Anıl kataloğunda 1.355 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "pijama",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Anıl",
+      "urun_tipi": "Pijama",
+      "aktuel_fiyat_min_tl": 1354.9,
+      "aktuel_fiyat_max_tl": 1354.9,
+      "aktuel_fiyat_bandi_tl": "1.355–1.355 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307",
+          "fiyat_tl": 1354.9
+        }
+      ],
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307",
+      "fiyat_tl": 1354.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11307-pamuklu-kislik-uzun-kol-kadin-pijama-takim"
+    },
+    {
+      "reklam_id": "RAD-202612-010",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-26T11:07:05Z",
+      "kategori": "Moda",
+      "hedef_bolge": "TR-Marmara",
+      "reklam_baslik": "Cottonhill Külotlu Çorap — A101 aktüel ürün adayı",
+      "reklam_metni": "İnce 10 Denye Siyah-Ten 2li Külotlu Çorap, Cottonhill kataloğunda 299 TL fiyatla listeleniyor. Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "reklam_formati": "Gorsel",
+      "trend_kelime": "kulotlu-corap",
+      "trend_puani": 40,
+      "hedef_perakendeci": "A101",
+      "yerli_marka": "Cottonhill",
+      "urun_tipi": "Külotlu Çorap",
+      "aktuel_fiyat_min_tl": 299.0,
+      "aktuel_fiyat_max_tl": 299.0,
+      "aktuel_fiyat_bandi_tl": "299–299 TL",
+      "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; 26.12.2026 itibarıyla mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
+      "trend_kanit": "mevsimsel",
+      "ornek_urunler": [
+        {
+          "ad": "İnce 10 Denye Siyah-Ten 2li Külotlu Çorap",
+          "fiyat_tl": 299.0
+        }
+      ],
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 10 Denye Siyah-Ten 2li Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-10-denye-siyah-ten-2li-kulotlu-corap-7104"
     }
   ],
   "mod": "perakende",
   "hedef_perakendeci": "A101",
   "aktuel_fiyat_min_tl": 150.0,
-  "aktuel_fiyat_max_tl": 750.0,
+  "aktuel_fiyat_max_tl": 1500.0,
   "elenen_trendler": [
     {
-      "trend": "çanta",
-      "neden": "luks_marka",
-      "detay": "Hedef fiyat bandı dışı lüks marka: hermes"
-    },
-    {
-      "trend": "17 aralık a101 aktüel",
+      "trend": "a.101",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "apple",
+      "trend": "para cezası",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "atalanta bc",
+      "trend": "bonservis",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "real ávila - real madrid",
+      "trend": "emekli maaşı",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "refah",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "deniz baysal annesi",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "tanju özcan",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "fatih gühan",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "halk tv",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "trabzonspor transfer",
       "neden": "spor_gundem",
       "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
     },
     {
-      "trend": "vali",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "matviy ponomarenko",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "jandarma pertem",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "karakuyu dizisi nerede çekiliyor",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "zuhal topal",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "rüzgâr",
+      "trend": "sınav",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
@@ -109,107 +383,1607 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "toki",
+      "trend": "atlético madrid",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "zehra güneş",
+      "trend": "masterchef 5. ceketi kim kazandı",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+    },
+    {
+      "trend": "cemil tugay",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "elektrik tüketimi",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "güneşli günler",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "melis civelek",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "marco asensio",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "doğukan güngör",
+      "trend": "sinan ateş",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     }
   ],
-  "elenen_urun_tipleri": [
+  "katalog_urunleri": [
     {
-      "urun_tipi": "Kışlık Bot",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.flo.com.tr/bot",
-        "toplam": 24,
-        "yerli": 13,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 1799.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Erkek Termal Uzun Kol Üst İçlik ve Alt İçlik Takım (6518)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 1619.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/erkek-termal-uzun-kol-ust-iclik-ve-alt-iclik-takim-6518",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
     },
     {
-      "urun_tipi": "Polar Üst",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.flo.com.tr/polar",
-        "toplam": 12,
-        "yerli": 11,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 899.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Erkek Modal Uzun Kol İçlik (2955)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 749.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/erkek-modal-uzun-kol-iclik-4569",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
     },
     {
-      "urun_tipi": "Pijama Takımı",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.koton.com/kadin-pijama-takim/",
-        "toplam": 24,
-        "yerli": 24,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 799.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Erkek Termal Uzun Kol V Yaka İçlik (2553)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 674.91,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/erkek-termal-uzun-kol-v-yaka-iclik-4163",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
     },
     {
-      "urun_tipi": "Kazak / Süveter",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.koton.com/erkek-kazak-suveter/",
-        "toplam": 15,
-        "yerli": 15,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 999.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Uniseks Erkek/Kız Çocuk Termal Kısa Kol İçlik (2539)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 568.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/uniseks-erkek/kiz-cocuk-termal-kisa-kol-iclik-2539",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
     },
     {
-      "urun_tipi": "Şişme Yelek",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.koton.com/kadin-yelek/",
-        "toplam": 19,
-        "yerli": 19,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 999.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Uniseks Erkek/Kız Çocuk Termal Uzun Kol İçlik (2536)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 568.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/uniseks-erkek-kiz-cocuk-termal-uzun-kol-iclik-4138",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
     },
     {
-      "urun_tipi": "Eşofman Takımı",
-      "neden": "fiyat_bandi_disi",
-      "ozet": {
-        "url": "https://www.flo.com.tr/esofman",
-        "toplam": 2,
-        "yerli": 2,
-        "bant_ici": 0,
-        "en_dusuk_fiyat": 769.99
-      }
+      "uretici": "Anıl",
+      "urun_adi": "Erkek Termal Kısa Kol İçlik (2523)",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 560.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/erkek-termal-kisa-kol-iclik-4120",
+      "toplama_zamani": "2026-12-26T11:06:42Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Uzun Kol Sweatshirt Pijama Takımı 11579",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1910.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/kadin-uzun-kol-t-shirt-ve-pantolon-takim-14174",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl 11498 Kadın Viscose Çizgili Gömlek Pantolon Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1984.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11498-kadin-viscose-cizgili-gomlek-pantolon-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Kare Desenli Pijama Takımı Sıcak ve Rahat Ev Konforu 11317",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1547.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11317-kadin-pamuklu-kislik-kare-desenli-uzun-kol-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1354.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11307-pamuklu-kislik-uzun-kol-kadin-pijama-takim",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Uzun Kollu Pamuklu Kışlık Pijama Takımı Yumuşak ve Rahat Ev Şıklığı 11253",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1572.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11253-kadin-uzun-kol-pamuklu-kislik-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Kare Desenli Pamuklu Gömlek Pijama Takımı – Rahat, Şık ve Zamansız Ev Konforu 11252",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1984.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11252-kadin-kare-desenli-pamuklu-gomlek-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Pamuklu Uzun Kollu Kare Desenli Gömlek ve Pantolon Takım – Kışlık Pijama Takımı 11238",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1973.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11238-kadin-pamuklu-uzun-kol-gomlek-ve-pantolon-takim",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Anıl",
+      "urun_adi": "Anıl 11221 Kadın Uzun Kol V Yaka Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1372.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/anil-11221-kadin-uzun-kol-v-yaka-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:06:46Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Havlu Soket Çorap 3'lü Düz",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 349.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-duz",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Lastiksiz Soket Çorap 4 Adet",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 349.89,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-lastiksiz-soket-corap-4-adet",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Dizüstü Çorap 3'lü Pirinçörgü Desen",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 249.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-dizustu-corap-3lu-pirincorgu-desen",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Soket Çorap 3'lü Seramica Model",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-soket-corap-3lu-seramica-model",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Soket Çorap 3'lü Çemberli Puanlı",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-soket-corap-3lu-cemberli-puanli",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Havlu Soket Çorap 3'lü Etnik Desen",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 369.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-etnik-desen",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Havlu Soket Çorap 3'lü İskandinav Desen",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 369.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-iskandinav-desen",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Havlu Soket Çorap 3'lü Kar Taneli",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 369.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-kar-taneli",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Simli Soket Çorap 3'lü",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 229.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-simli-soket-corap-3lu",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Bross",
+      "urun_adi": "Kadın Lastiksiz Soket Çorap 3'lü Çiçekli Pembe",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 369.89,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://bross.com.tr/kadin-lastiksiz-soket-corap-3lu-cicekli-pembe",
+      "toplama_zamani": "2026-12-26T11:06:49Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "CEYO PANTERA (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 4500.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-pantera-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "CEYO 9932-40 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1850.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-erkek-terlik-9932-40-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "CEYO ASPEN (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 5000.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-cocuk-terlik-aspen-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "CEYO 9866-59 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1950.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-cocuk-terlik-9866-59-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Ayakkabı 9940 (36-40)",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4600.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-ayakkabi-9940-36-40",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik RAMONA-24 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1300.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-24-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik RAMONA-25 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1300.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-25-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik 9946-24 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 3000.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9946-24-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik RAMONA-3 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1250.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-3-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik 9932-8 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 2100.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9932-8-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik 9932 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1950.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9932-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Ceyo",
+      "urun_adi": "Ceyo Kadın Terlik 9866-17 (35-41)",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1900.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9866-17-35-41",
+      "toplama_zamani": "2026-12-26T11:06:53Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Yılbaşı Kırmızı Yumuşak Dokulu Puantiyeli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7419",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Vizon Çiçek Desenli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7411",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Krem Kalp Desenli Yumuşak Kadife Dokulu Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7427",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Kahverengi Rib Dokulu Bol Paça V Yaka Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7372",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Vizon Rib Dokulu Uzun Kollu Bol Paça Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7376",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Yılbaşı Yumuşak Dokulu Kurdele Desenli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7425",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Krem Kalp Desenli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7410",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Lacivert Kalp Desenli Yumuşak Kadife Dokulu Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7428",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Antrasit Rib Dokulu Bol Paça V Yaka Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7371",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Kahverengi Rib Dokulu Uzun Kollu Bol Paça Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7375",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Yılbaşı Krem Yumuşak Dokulu Kalp Desenli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7426",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Yeşil Çiçek Desenli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7415",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Siyah Kalp Desenli Yumuşak Kadife Dokulu Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7429",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Vizon Rib Dokulu Bol Paça V Yaka Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7373",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Antrasit Rib Dokulu Uzun Kollu Bol Paça Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7374",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Gül Kurusu Ayıcık Desenli Ekose Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection |Kahverengi Rib Dokulu Vücuda Oturan Bol Paça Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 899.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-pijama-takimi-ch3030-7381",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Miora Collection | Siyah Yumuşak Dokulu Gömlek Yaka Önden Düğmeli Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1249.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/cloudsoft-interlok-dugmeli-kadin-pijama-takimi-ch3-7441",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Kahverengi Rib Dokulu Önden Bağlamalı Viskon 3lü Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1049.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-3lu-pijama-takimi-ch3029-7378",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Vizon Yüksek Bel Bol Paça Rib Dokulu Viskon Hamile Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1149.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-hamile-pijama-takimi-ch3025-7370",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Lacivert Kurdele Desenli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7408",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Miora Collection | Kahverengi Yumuşak Dokulu Gömlek Yaka Önden Düğmeli Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1249.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/cloudsoft-interlok-dugmeli-kadin-pijama-takimi-ch3-7440",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Siyah Puantiyeli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7406",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Antrasit Rib Dokulu Önden Bağlamalı Viskon 3lü Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1049.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-3lu-pijama-takimi-ch3029-7377",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Lacivert Ayıcık Desenli Yumuşak Kadife Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 679.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/desenli-klasik-yaka-dugmeli-uzun-kol-pijama-takimi-7402",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Vizon Rib Dokulu Vücuda Oturan Bol Paça Viskon Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 899.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-pijama-takimi-ch3030-7382",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Krem Yumuşak Kadife Dokulu Kiraz Desenli Düğmeli Gömlek Yaka Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 749.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7420",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Serene Collection | Kahverengi Yüksek Bel Bol Paça Rib Dokulu Viskon Hamile Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1149.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/kaskorse-hamile-pijama-takimi-ch3025-7369",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Siyah Kalp Desenli Yumuşak Kadife Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 679.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/desenli-klasik-yaka-dugmeli-uzun-kol-pijama-takimi-7403",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Kahverengi Kurdele Desenli Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 659.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7412",
+      "toplama_zamani": "2026-12-26T11:06:58Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 10 Denye Siyah-Ten 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-10-denye-siyah-ten-2li-kulotlu-corap-7104",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Siyah Kaçmaz Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/siyah-kacmaz-kulotlu-corap-7112",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah-Nude 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-nude-2li-kulotlu-corap-7101",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Ten Kaçmaz Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ten-kacmaz-kulotlu-corap-7114",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Açık Ten 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-acik-ten-2li-kulotlu-corap-7094",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "50 Denye Siyah 2 Beden Toparlayıcı Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 323.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/50-denye-siyah-2-beden-toparlayici-kulotlu-corap-7105",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Nokta Desenli Siyah 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-nokta-desenli-siyah-2li-kulotlu-cor-7092",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "50 Denye Ten 2 Beden Toparlayıcı Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/50-denye-ten-2-beden-toparlayici-kulotlu-corap-7107",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 299.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-2li-kulotlu-corap-7098",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah Kurdele ve Yıldız Desenli 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 279.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kurdele-ve-yildiz-desenli-2li-7110",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Ten 2li Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 289.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-ten-2li-kulotlu-corap-7102",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Siyah Standart Beden Balerin Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 166.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/balerin-babet-corap-ch2533-7008",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Ten Standart Beden Yoga Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 149.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/yoga-babet-corap-ch2534-7012",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Lazer Kesim Penye Babet Çorap Siyah-Ten 2li Paket",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 349.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/lazer-kesim-penye-babet-corap-siyah-ten-2li-paket-7037",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Ten Standart Beden Balerin Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 176.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/balerin-babet-corap-ch2533-7009",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Krem Standart Beden Balerin Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 149.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/krem-standart-beden-balerin-babet-corap-7115",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Siyah Lazer Kesim Penye Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 149.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/lazer-penye-babet-corap-ch2537-7017",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Ten Lazer Kesim Penye Babet Çorap",
+      "urun_tipi": "Çorap",
+      "fiyat_tl": 199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/lazer-penye-babet-corap-ch2537-7018",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Siyah Lazer Kesim Penye Sneaker Babet Çorap",
+      "urun_tipi": "Spor Ayakkabı",
+      "fiyat_tl": 179.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/lazer-penye-snaker-babet-corap-ch2538-7019",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "Premium - Ten Lazer Kesim Penye Sneaker Babet Çorap",
+      "urun_tipi": "Spor Ayakkabı",
+      "fiyat_tl": 179.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/lazer-penye-snaker-babet-corap-ch2538-7020",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Nokta Desenli Siyah 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-nokta-desenli-siyah-2li-buyuk-beden-7091",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah-Nude 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-nude-2li-buyuk-beden-kulotlu-7093",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah-Kestane 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kestane-2li-buyuk-beden-kulot-7095",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Ten 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-ten-2li-buyuk-beden-kulotlu-corap-7096",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-2li-buyuk-beden-kulotlu-corap-7099",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Açık Ten 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-acik-ten-2li-buyuk-beden-kulotlu-co-7100",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 10 Denye Siyah-Ten 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-10-denye-siyah-ten-2li-buyuk-beden-kulotlu-c-7103",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "50 Denye Ten 2 Beden Toparlayıcı Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/50-denye-ten-2-beden-toparlayici-buyuk-beden-kulot-7106",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "50 Denye Siyah 2 Beden Toparlayıcı Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/50-denye-siyah-2-beden-toparlayici-buyuk-beden-kul-7108",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Cottonhill",
+      "urun_adi": "İnce 15 Denye Siyah Kurdele ve Yıldız Desenli 2li Büyük Beden Külotlu Çorap",
+      "urun_tipi": "Külotlu Çorap",
+      "fiyat_tl": 339.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kurdele-ve-yildiz-desenli-2li-7109",
+      "toplama_zamani": "2026-12-26T11:07:05Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Kırmızı Ekose Termal Gömlek Pantolon Takım",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 2499.98,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/kirmizi-ekose-termal-gomlek-pantolon-takim-26ww17325dd_333",
+      "toplama_zamani": "2026-12-26T11:07:09Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Ekru Kadın Termal Içlik Atlet",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 449.93,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/ekru-kadin-termal-iclik-atlet-b0169340_ek",
+      "toplama_zamani": "2026-12-26T11:07:15Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Ekru Kadın Termal Atlet",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 1299.95,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/ekru-kadin-termal-atlet-b0168733_ek",
+      "toplama_zamani": "2026-12-26T11:07:15Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Siyah Kadın Termal Kısa Kollu Üst",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 1299.95,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/siyah-kadin-termal-kisa-kollu-ust-b0168731_sy",
+      "toplama_zamani": "2026-12-26T11:07:15Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Siyah Kadın Termal Tek Alt",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 1499.95,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/siyah-kadin-termal-tek-alt-b0168734_sy",
+      "toplama_zamani": "2026-12-26T11:07:15Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2016 Klasık Slıp Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 400.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2016-klasik-slip-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2023 Göğsü Açık Body Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 730.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2023-gogsu-acik-body-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2011 Paçalı Boy Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 740.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2011-pacali-boy-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2044 Yüksek Bel Double Uzun Paçalı Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 690.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2044-yuksek-bel-double-uzun-pacali-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 5060 Göğsü Açık Elbise Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 660.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-5060-gogsu-acik-elbise-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2040 Anti Selülit Boxer Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 595.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2040-anti-selulit-boxer-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2045 Anti Selülit Tayt Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 920.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2045-anti-selulit-tayt-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2071 İnce Paçalı Boy Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 670.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2071-ince-pacali-boy-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2076 Göğüsü Açık String Body Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 730.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2076-gogusu-acik-string-body-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2080 Yüksek Bel Çıtçıtlı Slip Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 550.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2080-yuksek-bel-citcitli-slip-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 3200 Pantolon Altı Soft Double Boxer Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 430.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-3200-pantolon-alti-soft-double-boxer-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 5014 Göğsü Açık Yarım Kollu Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 720.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-5014-gogsu-acik-yarim-kollu-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 7026 Yüksek Bel Paçalı Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 415.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-7026-yuksek-bel-pacali-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2005 Bel Korseli Pop Up",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 435.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/pop-up-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2006 Yüksek Bel Uzun Paçalı Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 530.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2006-yuksek-bel-uzun-pacali-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2007 Yüksek Bel Paçalı Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 490.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2007-yuksek-bel-pacali-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2008 Yüksek Bel Slıp Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 470.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2008-yuksek-bel-slip-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2012 Body Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 710.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2012-body-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2013 Göğsü Açık Paçalı Boy Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 810.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2013-gogsu-acik-pacali-boy-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2017 Düşük Bel Double Pantalon Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 450.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2017-dusuk-bel-double-pantalon-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI Emay 2019 Double Yüksek Bel Çıtçıtlı Slip Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 615.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2019-double-yuksek-bel-citcitli-slip-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "BEYAZ MI Emay 2022 Pantolon Double Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 410.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2022-pantolon-double-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "TEN MI Emay 2024 Ergonomik Bel Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 355.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/ten-mi-emay-2024-ergonomik-bel-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Emay",
+      "urun_adi": "SİYAH MI 2037 Yüksek Bel Uzun Paçalı Özel Korse",
+      "urun_tipi": "Korse",
+      "fiyat_tl": 580.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.emaykorse.com/siyah-mi-2037-yuksek-bel-uzun-pacali-ozel-korse",
+      "toplama_zamani": "2026-12-26T11:07:18Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Wind Max 3 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/kahverengi-wind-max-3-erkek-su-gecirmez-ayakkabi-7389/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Apex 3 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4799.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/sari-apex-3-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Explore Max 5 Erkek Su Geçirmez Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 3999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/fume-explore-max-5-erkek-su-gecirmez-bot/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Urbex Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 3999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/siyah-urbex-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Wind 3 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 3999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/kahverengi-wind-max-3-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Safari 4 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4799.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/siyah-safari-4-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Armor 3 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4799.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/siyah-armor-3-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Aventor 2 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/fume-aventor-2-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Explore 5 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 3999.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/fume-explore-5-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Crux 2 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4899.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/gri-crux-2-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Safari 3 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4799.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/haki-safari-3-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Armor 2 Erkek Su Geçirmez Ayakkabı",
+      "urun_tipi": "Ayakkabı",
+      "fiyat_tl": 4799.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/siyah-armor-2-erkek-su-gecirmez-ayakkabi/",
+      "toplama_zamani": "2026-12-26T11:07:22Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Erkek Eşofman Takımı 26B-1040",
+      "urun_tipi": "Eşofman",
+      "fiyat_tl": 4199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/lescon-26b-1040-esofman-takimilacivert/",
+      "toplama_zamani": "2026-12-26T11:07:26Z"
+    },
+    {
+      "uretici": "Lescon",
+      "urun_adi": "Erkek Eşofman Takımı 26B-1043",
+      "urun_tipi": "Eşofman",
+      "fiyat_tl": 4199.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.lescon.com.tr/mavi-erkek-esofman-takimi-26b-1043/",
+      "toplama_zamani": "2026-12-26T11:07:26Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Joya Tokalı Peluş Kadın Ev Ayakkabısı Yeşil 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1609.93,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-yesil-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Joya Tokalı Peluş Kadın Ev Ayakkabısı Koyu Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-koyu-bej-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Joya Tokalı Peluş Kadın Ev Ayakkabısı Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-bej-37-41-1/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Comfy Kadın Ev Ayakkabısı Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1899.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-bej-37-41-1/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Comfy Kadın Ev Ayakkabısı Yeşil 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1899.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-yesil-37-41-1/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Angel Kadın Peluş Ev Ayakkabısı Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/angel-kadin-pelus-ev-ayakkabisi-bej-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Angel Kadın Peluş Ev Ayakkabısı Siyah 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/angel-kadin-pelus-ev-ayakkabisi-siyah-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Niki Kadın Peluş Ev Ayakkabısı Koyu Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/niki-kadin-pelus-ev-ayakkabisi-koyu-bej-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Niki Kadın Peluş Ev Ayakkabısı Kahverengi 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/niki-kadin-pelus-ev-ayakkabisi-kahverengi-37-41-1/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Badem Kadın, Garson Boy Ev Ayakkabısı Kahverengi 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 896.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/badem-kadin-garson-boy-ev-ayakkabisi-kahverengi-37-41-1/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Barbara Kadın Ev Ayakkabısı Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/barbara-kadin-ev-ayakkabisi-bej-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Comfy Kadın Ev Ayakkabısı Kahverengi 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1899.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-kahverengi-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Carina Kadın Ev Ayakkabısı Yeşil 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1586.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/carina-kadin-ev-ayakkabisi-yesil-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Barbara Kadın Ev Ayakkabısı Siyah 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/barbara-kadin-ev-ayakkabisi-siyah-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Nicole Kadın Ev Ayakkabısı Bej 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-bej-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Nicole Kadın Ev Ayakkabısı Gri 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-gri-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Nicole Kadın Ev Ayakkabısı Vizon 37/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-vizon-37-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Comfy Kadın Ev Ayakkabısı Gri 36/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 1899.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-gri-36-41-4/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Leopard Kadın Ev Ayakkabısı Leopar 36/41",
+      "urun_tipi": "Ev Ayakkabısı",
+      "fiyat_tl": 689.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/leopard-kadin-ev-ayakkabisi-leopar-36-41/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Twigy",
+      "urun_adi": "Olin Çift Bantlı Kadın Terlik Taba 36/40",
+      "urun_tipi": "Terlik",
+      "fiyat_tl": 1999.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.twigy.com/olin-cift-bantli-kadin-terlik-taba-36-40/",
+      "toplama_zamani": "2026-12-26T11:07:31Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Bobo Kürklü Kız Okul Öncesi Taba Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2499.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-bobo-kurklu-kiz-okul-oncesi-taba-bot-p-946-p26k-206-26",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Bobo Kürklü Kız Okul Öncesi Siyah Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2499.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-bobo-kurklu-kiz-okul-oncesi-siyah-bot-p-946-p26k-206-02",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Cure Havalı Taban Kız Okul Öncesi Pudra Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2499.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-cure-havali-taban-kiz-okul-oncesi-pudra-bot-p-946-p26k-207-114",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Dibala Kürklü Kız Okul Öncesi Pudra Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-pudra-bot-p-946-p26k-211-114",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Dibala Kürklü Kız Okul Öncesi Camel Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-camel-bot-p-946-p26k-211-09",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Dibala Kürklü Kız Okul Öncesi Siyah Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2299.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-siyah-bot-p-946-p26k-211-02",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Nikel Kürklü Kız Okul Öncesi Camel Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2199.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-nikel-kurklu-kiz-okul-oncesi-camel-bot-p-946-p26k-235-09",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Nikel Kürklü Kız Okul Öncesi Pudra Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 2199.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-nikel-kurklu-kiz-okul-oncesi-pudra-bot-p-946-p26k-235-114",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Pedri Işıklı Kız Okul Öncesi Pudra Bot",
+      "urun_tipi": "Bot",
+      "fiyat_tl": 1999.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.vicco.com.tr/vicco-pedri-isikli-kiz-okul-oncesi-pudra-bot-p-946-p26k-240-114",
+      "toplama_zamani": "2026-12-26T11:07:34Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "2'li Süprem Likralı Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 2104.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/2li-suprem-likrali-kadin-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "2'li Polyamide Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 4396.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/2li-polyamide-kadin-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "2'li Viskon Polar Kadın Pijama Takımı",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1799.8,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/2li-viskon-polar-kadin-pijama-takimi",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "VİSKON 2 Lİ PİJAMA TAKIM",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1799.8,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/viskon-2-li-takim-bpj1695",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "Viskon Gecelik",
+      "urun_tipi": "Gecelik",
+      "fiyat_tl": 1260.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/viskon-gecelik-cicek-desenli",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "Viskon Kadın Gecelik",
+      "urun_tipi": "Gecelik",
+      "fiyat_tl": 1799.8,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/viskon-kadin-gecelik-1646",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    },
+    {
+      "uretici": "Yeni İnci",
+      "urun_adi": "PAMUKLU PİJAMA TAKIMI 3002",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 3598.0,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.yeniinci.com/pamuklu-pijama-takimi-3002",
+      "toplama_zamani": "2026-12-26T11:07:38Z"
+    }
+  ],
+  "eksik_kaynaklar": [
+    {
+      "uretici": "Jump",
+      "neden": "pasif: ürün listesi otomatik tarayıcıda boş geliyor"
     }
   ]
 }
