@@ -2,14 +2,14 @@
   "durum": "onay",
   "gonderen_ajan": "ajan1",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-12-26T11:07:38Z",
+  "zaman_damgasi": "2026-12-26T13:07:48Z",
   "kategori": "Moda",
   "toplam_kayit": 10,
   "veriler": [
     {
       "reklam_id": "RAD-202612-001",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:06:42Z",
+      "uretim_zamani": "2026-12-26T13:06:48Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Anıl Termal Giyim — A101 aktüel ürün adayı",
@@ -40,7 +40,7 @@
     {
       "reklam_id": "RAD-202612-002",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:06:49Z",
+      "uretim_zamani": "2026-12-26T13:06:56Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Bross Çorap — A101 aktüel ürün adayı",
@@ -71,7 +71,7 @@
     {
       "reklam_id": "RAD-202612-003",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:06:53Z",
+      "uretim_zamani": "2026-12-26T13:07:00Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Ceyo Terlik — A101 aktüel ürün adayı",
@@ -102,7 +102,7 @@
     {
       "reklam_id": "RAD-202612-004",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:06:58Z",
+      "uretim_zamani": "2026-12-26T13:07:05Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Cottonhill Pijama — A101 aktüel ürün adayı",
@@ -133,7 +133,7 @@
     {
       "reklam_id": "RAD-202612-005",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:07:15Z",
+      "uretim_zamani": "2026-12-26T13:07:22Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Dagi Termal Giyim — A101 aktüel ürün adayı",
@@ -164,7 +164,7 @@
     {
       "reklam_id": "RAD-202612-006",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:07:18Z",
+      "uretim_zamani": "2026-12-26T13:07:25Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Emay Korse — A101 aktüel ürün adayı",
@@ -195,7 +195,7 @@
     {
       "reklam_id": "RAD-202612-007",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:07:31Z",
+      "uretim_zamani": "2026-12-26T13:07:41Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Twigy Ev Ayakkabısı — A101 aktüel ürün adayı",
@@ -226,7 +226,7 @@
     {
       "reklam_id": "RAD-202612-008",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:07:38Z",
+      "uretim_zamani": "2026-12-26T13:07:47Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Yeni İnci Gecelik — A101 aktüel ürün adayı",
@@ -257,7 +257,7 @@
     {
       "reklam_id": "RAD-202612-009",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:06:46Z",
+      "uretim_zamani": "2026-12-26T13:06:53Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Anıl Pijama — A101 aktüel ürün adayı",
@@ -288,7 +288,7 @@
     {
       "reklam_id": "RAD-202612-010",
       "kaynak": "Marka Sitesi",
-      "uretim_zamani": "2026-12-26T11:07:05Z",
+      "uretim_zamani": "2026-12-26T13:07:12Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
       "reklam_baslik": "Cottonhill Külotlu Çorap — A101 aktüel ürün adayı",
@@ -328,11 +328,6 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "para cezası",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
       "trend": "bonservis",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
@@ -353,12 +348,12 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "tanju özcan",
+      "trend": "atlético madrid",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "fatih gühan",
+      "trend": "aston villa - leeds united",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
@@ -368,9 +363,9 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "trabzonspor transfer",
-      "neden": "spor_gundem",
-      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
+      "trend": "fatih gühan",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
       "trend": "sınav",
@@ -378,17 +373,12 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
-      "trend": "infaz",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+      "trend": "trabzonspor transfer",
+      "neden": "spor_gundem",
+      "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
     },
     {
-      "trend": "atlético madrid",
-      "neden": "kapsam_disi",
-      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
-    },
-    {
-      "trend": "masterchef 5. ceketi kim kazandı",
+      "trend": "galatasaray - türk telekom",
       "neden": "spor_gundem",
       "detay": "Spor/maç gündemi; giyim–ayakkabı ürün talebi değil"
     },
@@ -398,7 +388,17 @@
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     },
     {
+      "trend": "arda ünyay",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
       "trend": "sinan ateş",
+      "neden": "kapsam_disi",
+      "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
+    },
+    {
+      "trend": "süper kupa final",
       "neden": "kapsam_disi",
       "detay": "Giyim–ayakkabı ürün tipine eşleşmedi"
     }
@@ -411,7 +411,7 @@
       "fiyat_tl": 1619.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/erkek-termal-uzun-kol-ust-iclik-ve-alt-iclik-takim-6518",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -420,7 +420,7 @@
       "fiyat_tl": 749.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/erkek-modal-uzun-kol-iclik-4569",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -429,7 +429,7 @@
       "fiyat_tl": 674.91,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/erkek-termal-uzun-kol-v-yaka-iclik-4163",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -438,7 +438,7 @@
       "fiyat_tl": 568.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/uniseks-erkek/kiz-cocuk-termal-kisa-kol-iclik-2539",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -447,7 +447,7 @@
       "fiyat_tl": 568.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/uniseks-erkek-kiz-cocuk-termal-uzun-kol-iclik-4138",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -456,7 +456,7 @@
       "fiyat_tl": 560.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/erkek-termal-kisa-kol-iclik-4120",
-      "toplama_zamani": "2026-12-26T11:06:42Z"
+      "toplama_zamani": "2026-12-26T13:06:48Z"
     },
     {
       "uretici": "Anıl",
@@ -465,7 +465,7 @@
       "fiyat_tl": 1910.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/kadin-uzun-kol-t-shirt-ve-pantolon-takim-14174",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -474,7 +474,7 @@
       "fiyat_tl": 1984.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11498-kadin-viscose-cizgili-gomlek-pantolon-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -483,7 +483,7 @@
       "fiyat_tl": 1547.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11317-kadin-pamuklu-kislik-kare-desenli-uzun-kol-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -492,7 +492,7 @@
       "fiyat_tl": 1354.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11307-pamuklu-kislik-uzun-kol-kadin-pijama-takim",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -501,7 +501,7 @@
       "fiyat_tl": 1572.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11253-kadin-uzun-kol-pamuklu-kislik-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -510,7 +510,7 @@
       "fiyat_tl": 1984.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11252-kadin-kare-desenli-pamuklu-gomlek-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -519,7 +519,7 @@
       "fiyat_tl": 1973.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11238-kadin-pamuklu-uzun-kol-gomlek-ve-pantolon-takim",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Anıl",
@@ -528,7 +528,7 @@
       "fiyat_tl": 1372.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.anil.com.tr/anil-11221-kadin-uzun-kol-v-yaka-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:06:46Z"
+      "toplama_zamani": "2026-12-26T13:06:53Z"
     },
     {
       "uretici": "Bross",
@@ -537,7 +537,7 @@
       "fiyat_tl": 349.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-duz",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -546,7 +546,7 @@
       "fiyat_tl": 349.89,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-lastiksiz-soket-corap-4-adet",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -555,7 +555,7 @@
       "fiyat_tl": 249.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-dizustu-corap-3lu-pirincorgu-desen",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -564,7 +564,7 @@
       "fiyat_tl": 299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-soket-corap-3lu-seramica-model",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -573,7 +573,7 @@
       "fiyat_tl": 299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-soket-corap-3lu-cemberli-puanli",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -582,7 +582,7 @@
       "fiyat_tl": 369.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-etnik-desen",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -591,7 +591,7 @@
       "fiyat_tl": 369.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-iskandinav-desen",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -600,7 +600,7 @@
       "fiyat_tl": 369.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-havlu-soket-corap-3lu-kar-taneli",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -609,7 +609,7 @@
       "fiyat_tl": 229.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-simli-soket-corap-3lu",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Bross",
@@ -618,7 +618,7 @@
       "fiyat_tl": 369.89,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://bross.com.tr/kadin-lastiksiz-soket-corap-3lu-cicekli-pembe",
-      "toplama_zamani": "2026-12-26T11:06:49Z"
+      "toplama_zamani": "2026-12-26T13:06:56Z"
     },
     {
       "uretici": "Ceyo",
@@ -627,7 +627,7 @@
       "fiyat_tl": 4500.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-pantera-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -636,7 +636,7 @@
       "fiyat_tl": 1850.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-erkek-terlik-9932-40-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -645,7 +645,7 @@
       "fiyat_tl": 5000.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-cocuk-terlik-aspen-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -654,7 +654,7 @@
       "fiyat_tl": 1950.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-cocuk-terlik-9866-59-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -663,7 +663,7 @@
       "fiyat_tl": 4600.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-ayakkabi-9940-36-40",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -672,7 +672,7 @@
       "fiyat_tl": 1300.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-24-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -681,7 +681,7 @@
       "fiyat_tl": 1300.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-25-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -690,7 +690,7 @@
       "fiyat_tl": 3000.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9946-24-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -699,7 +699,7 @@
       "fiyat_tl": 1250.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-ramona-3-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -708,7 +708,7 @@
       "fiyat_tl": 2100.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9932-8-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -717,7 +717,7 @@
       "fiyat_tl": 1950.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9932-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Ceyo",
@@ -726,7 +726,7 @@
       "fiyat_tl": 1900.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://ceyo.com.tr/ceyo-kadin-terlik-9866-17-35-41",
-      "toplama_zamani": "2026-12-26T11:06:53Z"
+      "toplama_zamani": "2026-12-26T13:07:00Z"
     },
     {
       "uretici": "Cottonhill",
@@ -735,7 +735,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7419",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -744,7 +744,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7411",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -753,7 +753,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7427",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -762,7 +762,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7372",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -771,7 +771,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7376",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -780,7 +780,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7425",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -789,7 +789,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7410",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -798,7 +798,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7428",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -807,7 +807,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7371",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -816,7 +816,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7375",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -825,7 +825,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7426",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -834,7 +834,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7415",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -843,7 +843,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7429",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -852,7 +852,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-v-yakali-bol-pijama-takimi-ch3026-7373",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -861,7 +861,7 @@
       "fiyat_tl": 1199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-bisiklet-yaka-pijama-takimi-ch3027-7374",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -870,7 +870,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -879,7 +879,7 @@
       "fiyat_tl": 899.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-pijama-takimi-ch3030-7381",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -888,7 +888,7 @@
       "fiyat_tl": 1249.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/cloudsoft-interlok-dugmeli-kadin-pijama-takimi-ch3-7441",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -897,7 +897,7 @@
       "fiyat_tl": 1049.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-3lu-pijama-takimi-ch3029-7378",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -906,7 +906,7 @@
       "fiyat_tl": 1149.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-hamile-pijama-takimi-ch3025-7370",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -915,7 +915,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7408",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -924,7 +924,7 @@
       "fiyat_tl": 1249.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/cloudsoft-interlok-dugmeli-kadin-pijama-takimi-ch3-7440",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -933,7 +933,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7406",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -942,7 +942,7 @@
       "fiyat_tl": 1049.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-3lu-pijama-takimi-ch3029-7377",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -951,7 +951,7 @@
       "fiyat_tl": 679.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/desenli-klasik-yaka-dugmeli-uzun-kol-pijama-takimi-7402",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -960,7 +960,7 @@
       "fiyat_tl": 899.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-pijama-takimi-ch3030-7382",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -969,7 +969,7 @@
       "fiyat_tl": 749.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/suet-milan-desenli-gomlek-yaka-pijama-takimi-ch154-7420",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -978,7 +978,7 @@
       "fiyat_tl": 1149.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/kaskorse-hamile-pijama-takimi-ch3025-7369",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -987,7 +987,7 @@
       "fiyat_tl": 679.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/desenli-klasik-yaka-dugmeli-uzun-kol-pijama-takimi-7403",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -996,7 +996,7 @@
       "fiyat_tl": 659.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch153-7412",
-      "toplama_zamani": "2026-12-26T11:06:58Z"
+      "toplama_zamani": "2026-12-26T13:07:05Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1005,7 +1005,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-10-denye-siyah-ten-2li-kulotlu-corap-7104",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1014,7 +1014,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/siyah-kacmaz-kulotlu-corap-7112",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1023,7 +1023,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-nude-2li-kulotlu-corap-7101",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1032,7 +1032,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ten-kacmaz-kulotlu-corap-7114",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1041,7 +1041,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-acik-ten-2li-kulotlu-corap-7094",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1050,7 +1050,7 @@
       "fiyat_tl": 323.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/50-denye-siyah-2-beden-toparlayici-kulotlu-corap-7105",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1059,7 +1059,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-nokta-desenli-siyah-2li-kulotlu-cor-7092",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1068,7 +1068,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/50-denye-ten-2-beden-toparlayici-kulotlu-corap-7107",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1077,7 +1077,7 @@
       "fiyat_tl": 299.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-2li-kulotlu-corap-7098",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1086,7 +1086,7 @@
       "fiyat_tl": 279.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kurdele-ve-yildiz-desenli-2li-7110",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1095,7 +1095,7 @@
       "fiyat_tl": 289.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-ten-2li-kulotlu-corap-7102",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1104,7 +1104,7 @@
       "fiyat_tl": 166.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/balerin-babet-corap-ch2533-7008",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1113,7 +1113,7 @@
       "fiyat_tl": 149.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/yoga-babet-corap-ch2534-7012",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1122,7 +1122,7 @@
       "fiyat_tl": 349.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/lazer-kesim-penye-babet-corap-siyah-ten-2li-paket-7037",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1131,7 +1131,7 @@
       "fiyat_tl": 176.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/balerin-babet-corap-ch2533-7009",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1140,7 +1140,7 @@
       "fiyat_tl": 149.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/krem-standart-beden-balerin-babet-corap-7115",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1149,7 +1149,7 @@
       "fiyat_tl": 149.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/lazer-penye-babet-corap-ch2537-7017",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1158,25 +1158,25 @@
       "fiyat_tl": 199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/lazer-penye-babet-corap-ch2537-7018",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
       "urun_adi": "Premium - Siyah Lazer Kesim Penye Sneaker Babet Çorap",
-      "urun_tipi": "Spor Ayakkabı",
+      "urun_tipi": "Çorap",
       "fiyat_tl": 179.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/lazer-penye-snaker-babet-corap-ch2538-7019",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
       "urun_adi": "Premium - Ten Lazer Kesim Penye Sneaker Babet Çorap",
-      "urun_tipi": "Spor Ayakkabı",
+      "urun_tipi": "Çorap",
       "fiyat_tl": 179.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/lazer-penye-snaker-babet-corap-ch2538-7020",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1185,7 +1185,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-nokta-desenli-siyah-2li-buyuk-beden-7091",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1194,7 +1194,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-nude-2li-buyuk-beden-kulotlu-7093",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1203,7 +1203,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kestane-2li-buyuk-beden-kulot-7095",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1212,7 +1212,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-ten-2li-buyuk-beden-kulotlu-corap-7096",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1221,7 +1221,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-2li-buyuk-beden-kulotlu-corap-7099",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1230,7 +1230,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-acik-ten-2li-buyuk-beden-kulotlu-co-7100",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1239,7 +1239,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-10-denye-siyah-ten-2li-buyuk-beden-kulotlu-c-7103",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1248,7 +1248,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/50-denye-ten-2-beden-toparlayici-buyuk-beden-kulot-7106",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1257,7 +1257,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/50-denye-siyah-2-beden-toparlayici-buyuk-beden-kul-7108",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Cottonhill",
@@ -1266,7 +1266,7 @@
       "fiyat_tl": 339.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.cottonhill.com.tr/ince-15-denye-siyah-kurdele-ve-yildiz-desenli-2li-7109",
-      "toplama_zamani": "2026-12-26T11:07:05Z"
+      "toplama_zamani": "2026-12-26T13:07:12Z"
     },
     {
       "uretici": "Dagi",
@@ -1275,7 +1275,7 @@
       "fiyat_tl": 2499.98,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.dagi.com.tr/products/kirmizi-ekose-termal-gomlek-pantolon-takim-26ww17325dd_333",
-      "toplama_zamani": "2026-12-26T11:07:09Z"
+      "toplama_zamani": "2026-12-26T13:07:16Z"
     },
     {
       "uretici": "Dagi",
@@ -1284,7 +1284,7 @@
       "fiyat_tl": 449.93,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.dagi.com.tr/products/ekru-kadin-termal-iclik-atlet-b0169340_ek",
-      "toplama_zamani": "2026-12-26T11:07:15Z"
+      "toplama_zamani": "2026-12-26T13:07:22Z"
     },
     {
       "uretici": "Dagi",
@@ -1293,7 +1293,7 @@
       "fiyat_tl": 1299.95,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.dagi.com.tr/products/ekru-kadin-termal-atlet-b0168733_ek",
-      "toplama_zamani": "2026-12-26T11:07:15Z"
+      "toplama_zamani": "2026-12-26T13:07:22Z"
     },
     {
       "uretici": "Dagi",
@@ -1302,7 +1302,7 @@
       "fiyat_tl": 1299.95,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.dagi.com.tr/products/siyah-kadin-termal-kisa-kollu-ust-b0168731_sy",
-      "toplama_zamani": "2026-12-26T11:07:15Z"
+      "toplama_zamani": "2026-12-26T13:07:22Z"
     },
     {
       "uretici": "Dagi",
@@ -1311,7 +1311,16 @@
       "fiyat_tl": 1499.95,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.dagi.com.tr/products/siyah-kadin-termal-tek-alt-b0168734_sy",
-      "toplama_zamani": "2026-12-26T11:07:15Z"
+      "toplama_zamani": "2026-12-26T13:07:22Z"
+    },
+    {
+      "uretici": "Dagi",
+      "urun_adi": "Siyah Kadın Termal Uzun Kollu Üst",
+      "urun_tipi": "Termal Giyim",
+      "fiyat_tl": 1499.95,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.dagi.com.tr/products/siyah-kadin-termal-uzun-kollu-ust-b0168732_sy",
+      "toplama_zamani": "2026-12-26T13:07:22Z"
     },
     {
       "uretici": "Emay",
@@ -1320,7 +1329,7 @@
       "fiyat_tl": 400.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2016-klasik-slip-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1329,7 +1338,7 @@
       "fiyat_tl": 730.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2023-gogsu-acik-body-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1338,7 +1347,7 @@
       "fiyat_tl": 740.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2011-pacali-boy-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1347,7 +1356,7 @@
       "fiyat_tl": 690.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2044-yuksek-bel-double-uzun-pacali-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1356,7 +1365,7 @@
       "fiyat_tl": 660.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-5060-gogsu-acik-elbise-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1365,7 +1374,7 @@
       "fiyat_tl": 595.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2040-anti-selulit-boxer-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1374,7 +1383,7 @@
       "fiyat_tl": 920.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2045-anti-selulit-tayt-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1383,7 +1392,7 @@
       "fiyat_tl": 670.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2071-ince-pacali-boy-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1392,7 +1401,7 @@
       "fiyat_tl": 730.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2076-gogusu-acik-string-body-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1401,7 +1410,7 @@
       "fiyat_tl": 550.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2080-yuksek-bel-citcitli-slip-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1410,7 +1419,7 @@
       "fiyat_tl": 430.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-3200-pantolon-alti-soft-double-boxer-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1419,7 +1428,7 @@
       "fiyat_tl": 720.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-5014-gogsu-acik-yarim-kollu-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1428,7 +1437,7 @@
       "fiyat_tl": 415.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-7026-yuksek-bel-pacali-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1437,7 +1446,7 @@
       "fiyat_tl": 435.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/pop-up-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1446,7 +1455,7 @@
       "fiyat_tl": 530.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2006-yuksek-bel-uzun-pacali-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1455,7 +1464,7 @@
       "fiyat_tl": 490.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2007-yuksek-bel-pacali-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1464,7 +1473,7 @@
       "fiyat_tl": 470.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2008-yuksek-bel-slip-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1473,7 +1482,7 @@
       "fiyat_tl": 710.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2012-body-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1482,7 +1491,7 @@
       "fiyat_tl": 810.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2013-gogsu-acik-pacali-boy-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1491,7 +1500,7 @@
       "fiyat_tl": 450.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2017-dusuk-bel-double-pantalon-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1500,7 +1509,7 @@
       "fiyat_tl": 615.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-emay-2019-double-yuksek-bel-citcitli-slip-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1509,7 +1518,7 @@
       "fiyat_tl": 410.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/beyaz-mi-emay-2022-pantolon-double-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1518,7 +1527,7 @@
       "fiyat_tl": 355.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/ten-mi-emay-2024-ergonomik-bel-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Emay",
@@ -1527,7 +1536,7 @@
       "fiyat_tl": 580.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.emaykorse.com/siyah-mi-2037-yuksek-bel-uzun-pacali-ozel-korse",
-      "toplama_zamani": "2026-12-26T11:07:18Z"
+      "toplama_zamani": "2026-12-26T13:07:25Z"
     },
     {
       "uretici": "Lescon",
@@ -1536,7 +1545,7 @@
       "fiyat_tl": 4999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/kahverengi-wind-max-3-erkek-su-gecirmez-ayakkabi-7389/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1545,7 +1554,7 @@
       "fiyat_tl": 4799.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/sari-apex-3-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1554,7 +1563,7 @@
       "fiyat_tl": 3999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/fume-explore-max-5-erkek-su-gecirmez-bot/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1563,7 +1572,7 @@
       "fiyat_tl": 3999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/siyah-urbex-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1572,7 +1581,7 @@
       "fiyat_tl": 3999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/kahverengi-wind-max-3-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1581,7 +1590,7 @@
       "fiyat_tl": 4799.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/siyah-safari-4-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1590,7 +1599,7 @@
       "fiyat_tl": 4799.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/siyah-armor-3-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1599,7 +1608,7 @@
       "fiyat_tl": 4999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/fume-aventor-2-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1608,7 +1617,7 @@
       "fiyat_tl": 3999.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/fume-explore-5-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1617,7 +1626,7 @@
       "fiyat_tl": 4899.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/gri-crux-2-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1626,7 +1635,7 @@
       "fiyat_tl": 4799.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/haki-safari-3-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1635,7 +1644,7 @@
       "fiyat_tl": 4799.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/siyah-armor-2-erkek-su-gecirmez-ayakkabi/",
-      "toplama_zamani": "2026-12-26T11:07:22Z"
+      "toplama_zamani": "2026-12-26T13:07:30Z"
     },
     {
       "uretici": "Lescon",
@@ -1644,7 +1653,7 @@
       "fiyat_tl": 4199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/lescon-26b-1040-esofman-takimilacivert/",
-      "toplama_zamani": "2026-12-26T11:07:26Z"
+      "toplama_zamani": "2026-12-26T13:07:35Z"
     },
     {
       "uretici": "Lescon",
@@ -1653,7 +1662,7 @@
       "fiyat_tl": 4199.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.lescon.com.tr/mavi-erkek-esofman-takimi-26b-1043/",
-      "toplama_zamani": "2026-12-26T11:07:26Z"
+      "toplama_zamani": "2026-12-26T13:07:35Z"
     },
     {
       "uretici": "Twigy",
@@ -1662,7 +1671,7 @@
       "fiyat_tl": 1609.93,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-yesil-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1671,7 +1680,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-koyu-bej-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1680,7 +1689,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/joya-tokali-pelus-kadin-ev-ayakkabisi-bej-37-41-1/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1689,7 +1698,7 @@
       "fiyat_tl": 1899.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-bej-37-41-1/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1698,7 +1707,7 @@
       "fiyat_tl": 1899.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-yesil-37-41-1/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1707,7 +1716,7 @@
       "fiyat_tl": 1299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/angel-kadin-pelus-ev-ayakkabisi-bej-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1716,7 +1725,7 @@
       "fiyat_tl": 1299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/angel-kadin-pelus-ev-ayakkabisi-siyah-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1725,7 +1734,7 @@
       "fiyat_tl": 1299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/niki-kadin-pelus-ev-ayakkabisi-koyu-bej-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1734,7 +1743,7 @@
       "fiyat_tl": 1299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/niki-kadin-pelus-ev-ayakkabisi-kahverengi-37-41-1/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1743,7 +1752,7 @@
       "fiyat_tl": 896.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/badem-kadin-garson-boy-ev-ayakkabisi-kahverengi-37-41-1/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1752,7 +1761,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/barbara-kadin-ev-ayakkabisi-bej-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1761,7 +1770,7 @@
       "fiyat_tl": 1899.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-kahverengi-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1770,7 +1779,7 @@
       "fiyat_tl": 1586.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/carina-kadin-ev-ayakkabisi-yesil-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1779,7 +1788,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/barbara-kadin-ev-ayakkabisi-siyah-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1788,7 +1797,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-bej-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1797,7 +1806,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-gri-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1806,7 +1815,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/nicole-kadin-ev-ayakkabisi-vizon-37-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1815,7 +1824,7 @@
       "fiyat_tl": 1899.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/comfy-kadin-ev-ayakkabisi-gri-36-41-4/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1824,7 +1833,7 @@
       "fiyat_tl": 689.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/leopard-kadin-ev-ayakkabisi-leopar-36-41/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Twigy",
@@ -1833,7 +1842,7 @@
       "fiyat_tl": 1999.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.twigy.com/olin-cift-bantli-kadin-terlik-taba-36-40/",
-      "toplama_zamani": "2026-12-26T11:07:31Z"
+      "toplama_zamani": "2026-12-26T13:07:41Z"
     },
     {
       "uretici": "Vicco",
@@ -1842,7 +1851,7 @@
       "fiyat_tl": 2499.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-bobo-kurklu-kiz-okul-oncesi-taba-bot-p-946-p26k-206-26",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1851,7 +1860,7 @@
       "fiyat_tl": 2499.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-bobo-kurklu-kiz-okul-oncesi-siyah-bot-p-946-p26k-206-02",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1860,7 +1869,7 @@
       "fiyat_tl": 2499.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-cure-havali-taban-kiz-okul-oncesi-pudra-bot-p-946-p26k-207-114",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1869,7 +1878,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-pudra-bot-p-946-p26k-211-114",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1878,7 +1887,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-camel-bot-p-946-p26k-211-09",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1887,7 +1896,7 @@
       "fiyat_tl": 2299.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-dibala-kurklu-kiz-okul-oncesi-siyah-bot-p-946-p26k-211-02",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1896,7 +1905,7 @@
       "fiyat_tl": 2199.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-nikel-kurklu-kiz-okul-oncesi-camel-bot-p-946-p26k-235-09",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1905,7 +1914,7 @@
       "fiyat_tl": 2199.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-nikel-kurklu-kiz-okul-oncesi-pudra-bot-p-946-p26k-235-114",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Vicco",
@@ -1914,7 +1923,7 @@
       "fiyat_tl": 1999.9,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.vicco.com.tr/vicco-pedri-isikli-kiz-okul-oncesi-pudra-bot-p-946-p26k-240-114",
-      "toplama_zamani": "2026-12-26T11:07:34Z"
+      "toplama_zamani": "2026-12-26T13:07:44Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1923,7 +1932,7 @@
       "fiyat_tl": 2104.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/2li-suprem-likrali-kadin-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1932,7 +1941,7 @@
       "fiyat_tl": 4396.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/2li-polyamide-kadin-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1941,7 +1950,7 @@
       "fiyat_tl": 1799.8,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/2li-viskon-polar-kadin-pijama-takimi",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1950,7 +1959,7 @@
       "fiyat_tl": 1799.8,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/viskon-2-li-takim-bpj1695",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1959,7 +1968,7 @@
       "fiyat_tl": 1260.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/viskon-gecelik-cicek-desenli",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1968,7 +1977,7 @@
       "fiyat_tl": 1799.8,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/viskon-kadin-gecelik-1646",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     },
     {
       "uretici": "Yeni İnci",
@@ -1977,7 +1986,7 @@
       "fiyat_tl": 3598.0,
       "fiyat_notu": "katalog fiyatı",
       "urun_url": "https://www.yeniinci.com/pamuklu-pijama-takimi-3002",
-      "toplama_zamani": "2026-12-26T11:07:38Z"
+      "toplama_zamani": "2026-12-26T13:07:47Z"
     }
   ],
   "eksik_kaynaklar": [

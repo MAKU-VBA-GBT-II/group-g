@@ -68,6 +68,9 @@ class TestTrendFiltresi(unittest.TestCase):
         self.assertIsNone(pr.urun_tipi_bul("robot süpürge"))
         self.assertIsNone(pr.urun_tipi_bul("botoks fiyatları"))
         self.assertIsNone(pr.urun_tipi_bul("atletico madrid"))
+        self.assertEqual(pr.urun_tipi_bul("Kadın Sneaker Babet Çorap"), "Çorap")
+        self.assertEqual(pr.urun_tipi_bul("Outdoor Bot Çorabı"), "Çorap")
+        self.assertEqual(pr.urun_tipi_bul("Kadın Sneaker"), "Spor Ayakkabı")
         self.assertEqual(pr.urun_tipi_bul("Kadın Su Geçirmez Bot"), "Bot")
 
 
