@@ -32,7 +32,6 @@ from cekirdek import _guvenli_yazdir, utc_now  # noqa: E402
 from orkestrator import GorevIstegi, ZincirOrkestrator  # noqa: E402
 
 GECERLI_OTURUM_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
-DESTEKLENEN_PERAKENDECILER = ("A101", "BİM", "Şok", "Migros")
 
 
 def gecerli_oturum_id_mi(oturum_id: str) -> bool:
@@ -125,7 +124,6 @@ class ArayuzYoneticisi:
         max_red = int(cfg.get("max_red_turu", 2)) if max_red_ham in (None, "") else max(0, min(5, int(max_red_ham)))
         otomatik_onay = bool(payload.get("otomatik_onay", False))
 
-        hedef_perakendeci = str(payload.get("hedef_perakendeci") or "A101").strip()
         aktuel_fiyat_min = float(payload.get("aktuel_fiyat_min_tl") or 150.0)
         aktuel_fiyat_max = float(payload.get("aktuel_fiyat_max_tl") or 750.0)
         if aktuel_fiyat_min < 0 or aktuel_fiyat_max <= 0 or aktuel_fiyat_min > aktuel_fiyat_max:
@@ -135,11 +133,8 @@ class ArayuzYoneticisi:
             gorev_metni=str(payload.get("gorev_metni") or GorevIstegi.gorev_metni).strip(),
             kategori=str(payload.get("kategori") or "Moda").strip(),
             hedef_bolge=str(payload.get("hedef_bolge") or "TR-Marmara").strip(),
-            hedef_perakendeci=hedef_perakendeci,
             aktuel_fiyat_min_tl=aktuel_fiyat_min,
             aktuel_fiyat_max_tl=aktuel_fiyat_max,
-            toplam_butce=float(payload.get("toplam_butce") or 10000.0),
-            hedef_cpa_max=float(payload.get("hedef_cpa_max") or 80.0),
             kampanya_sayisi=max(1, int(payload.get("kampanya_sayisi") or 3)),
             limit=max(1, int(payload.get("limit") or 4)),
             arac_adi=arac,
@@ -154,7 +149,6 @@ class ArayuzYoneticisi:
             "durum": "calisiyor",
             "mesaj": "Zincir başlatıldı...",
             "arac": arac,
-            "hedef_perakendeci": hedef_perakendeci,
             "aktuel_fiyat_min_tl": aktuel_fiyat_min,
             "aktuel_fiyat_max_tl": aktuel_fiyat_max,
             "aktif_ajan": "ajan1",
@@ -810,8 +804,8 @@ HTML_SAYFASI = """<!DOCTYPE html>
       </div>
       <div class="header-pills">
         <span class="pill">Ajan 1: Moda Trend &amp; Yerli Marka</span>
-        <span class="pill">Ajan 2: Ürün Eşleştirme &amp; CPA</span>
-        <span class="pill">Ajan 3: Segment &amp; CPA Denetimi</span>
+        <span class="pill">Ajan 2: Trend &amp; Fiyat Bandı Eşleştirme</span>
+        <span class="pill">Ajan 3: Trend, Fiyat &amp; Uyum Denetimi</span>
       </div>
     </div>
   </header>
@@ -819,7 +813,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
   <div class="intro-bar">
     <div class="intro-inner">
       <div>
-        <strong>Nasıl çalışır?</strong> Soldan bir <strong>Zed ACP aracı</strong> seçip <strong>Zinciri Başlat</strong>'a <strong>1 kez</strong> basın. Ajanlar sırayla web verisi toplar, kampanya önerisi üretir ve CPA maliyet tavanını denetler; tavan aşılırsa iş otomatik geri gönderilir.
+        <strong>Nasıl çalışır?</strong> Soldan bir <strong>Zed ACP aracı</strong> seçip <strong>Zinciri Başlat</strong>'a <strong>1 kez</strong> basın. Ajanlar sırayla web verisi toplar, trend olan ve fiyat bandına uygun yerli ürünler önerir, ardından öneriler denetlenir; uygun olmayan ürün reddedilirse iş otomatik geri gönderilir ve yerine başka ürün istenir.
       </div>
       <div><em>İpucu: Önceki gerçek koşuları görmek için soldaki <strong>Geçmiş Koşular</strong> listesine tıklayın.</em></div>
     </div>
@@ -840,22 +834,19 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="ayar_mesaj" class="toast"></div>
 
         <label for="gorev">Görev Tanımı</label>
-        <textarea id="gorev">Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle.</textarea>
+        <textarea id="gorev">Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle.</textarea>
 
         <div class="row">
-          <div>
-            <label for="perakendeci">Hedef Perakendeci</label>
-            <select id="perakendeci">
-              <option value="A101">A101</option>
-              <option value="BİM">BİM</option>
-              <option value="Şok">Şok</option>
-              <option value="Migros">Migros</option>
-            </select>
-          </div>
           <div>
             <label for="kategori">Kategori</label>
             <select id="kategori">
               <option>Moda</option><option>Elektronik</option><option>Kozmetik</option><option>Ev-Yasam</option><option>Spor</option>
+            </select>
+          </div>
+          <div>
+            <label for="bolge">Hedef Bölge</label>
+            <select id="bolge">
+              <option>TR-Marmara</option><option>TR-Ege</option><option>TR-Ic-Anadolu</option><option>TR-Akdeniz</option><option>TR-Genel</option>
             </select>
           </div>
         </div>
@@ -873,38 +864,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
 
         <div class="row">
           <div>
-            <label for="bolge">Hedef Bölge</label>
-            <select id="bolge">
-              <option>TR-Marmara</option><option>TR-Ege</option><option>TR-Ic-Anadolu</option><option>TR-Akdeniz</option><option>TR-Genel</option>
-            </select>
-          </div>
-          <div>
-            <label for="butce">Toplam Bütçe (TL)</label>
-            <input id="butce" type="number" value="10000" step="100" />
-          </div>
-        </div>
-
-        <div class="row">
-          <div>
-            <label for="cpa">Hedef CPA Tavanı (TL)</label>
-            <input id="cpa" type="number" value="80" step="5" />
-          </div>
-          <div>
             <label for="kampanya">Kampanya Sayısı</label>
             <input id="kampanya" type="number" value="3" min="1" max="5" />
           </div>
-        </div>
-
-        <div class="row">
           <div>
             <label for="max_red">Üst Red Sınırı (Tur)</label>
             <input id="max_red" type="number" value="2" min="0" max="5" />
           </div>
-          <div></div>
         </div>
 
         <div class="tip-box">
-          <strong>Demo ipucu:</strong> <code>Kampanya Sayısı = 3</code> ve <code>CPA = 80 TL</code> iken Ajan 3 Google Ads'i (123.46 TL) reddedip <strong>geri gönderme döngüsünü</strong> canlı gösterir. Doğrudan onay için <code>2</code> seçin; hızlı test için <code>mock</code> aracını kullanabilirsiniz.
+          <strong>İpucu:</strong> Ajan 3 trend gerekçesi zayıf, fiyat bandı dışında ya da ham veriyle tutarsız bir ürünü reddederse <strong>geri gönderme döngüsü</strong> çalışır ve o ürünün yerine yenisi istenir. Hızlı test için <code>mock</code> aracını kullanabilirsiniz.
         </div>
 
         <div class="check-row">
@@ -942,12 +912,12 @@ HTML_SAYFASI = """<!DOCTYPE html>
           <div class="pipe-arrow">→</div>
           <div id="st_ajan2" class="step">
             <div class="step-top"><strong>Ajan 2</strong><span id="st_lbl_ajan2" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Yerli marka eşleştirme, NLP metin &amp; CPA hesaplar</div>
+            <div class="step-desc">Yerli marka eşleştirme, NLP metin &amp; trend sıralaması</div>
           </div>
           <div class="pipe-arrow">→</div>
           <div id="st_ajan3" class="step">
             <div class="step-top"><strong>Ajan 3</strong><span id="st_lbl_ajan3" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Segment, ham veri ve CPA tavanını denetler</div>
+            <div class="step-desc">Trend, fiyat bandı, marka uyumu ve ham veriyi denetler</div>
           </div>
         </div>
 
@@ -1077,13 +1047,10 @@ HTML_SAYFASI = """<!DOCTYPE html>
         const payload = {
           arac_adi: arac,
           gorev_metni: document.getElementById('gorev').value,
-          hedef_perakendeci: document.getElementById('perakendeci').value,
           aktuel_fiyat_min_tl: Number(document.getElementById('fiyat_min').value),
           aktuel_fiyat_max_tl: Number(document.getElementById('fiyat_max').value),
           kategori: document.getElementById('kategori').value,
           hedef_bolge: document.getElementById('bolge').value,
-          toplam_butce: Number(document.getElementById('butce').value),
-          hedef_cpa_max: Number(document.getElementById('cpa').value),
           kampanya_sayisi: Number(document.getElementById('kampanya').value),
           max_red_turu: Number(document.getElementById('max_red').value),
           otomatik_onay: document.getElementById('oto_onay').checked
@@ -1155,10 +1122,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
     function olayOzeti(o) {
       const d = o.data || {};
       if (o.event === 'zincir_basladi') {
-        const perk = d.hedef_perakendeci ? `${d.hedef_perakendeci} · ` : '';
         const bant = (d.aktuel_fiyat_min_tl != null && d.aktuel_fiyat_max_tl != null)
           ? `${d.aktuel_fiyat_min_tl}-${d.aktuel_fiyat_max_tl} TL · ` : '';
-        return `Görev başladı (${perk}${bant}${d.kategori || '-'} · CPA <= ${d.hedef_cpa_max ?? '-'} TL)`;
+        return `Görev başladı (${bant}${d.kategori || '-'})`;
       }
       if (o.event === 'ajan_basladi') return `${d.ajan || 'ajan'} başlatıldı → ${d.hedef_dosya || ''}`;
       if (o.event === 'process_started') return `ACP alt süreci başlatıldı: ${(d.komut || []).join(' ')}`;
@@ -1303,23 +1269,19 @@ HTML_SAYFASI = """<!DOCTYPE html>
         const sc = d.ozet.son_cikti;
         if (sc.durum === 'onay' && sc.nihai_rapor) {
           const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
-          const topButce = kamp.reduce((a, k) => a + Number(k.planlanan_harcama_tl || 0), 0);
-          const ortCpa = kamp.length ? (kamp.reduce((a, k) => a + Number(k.simule_cpa_tl || 0), 0) / kamp.length) : 0;
           const istekBilgi = (d.ozet && d.ozet.istek) || {};
-          const perakendeci = istekBilgi.hedef_perakendeci || d.hedef_perakendeci || 'A101';
           const varsayilanBant = (istekBilgi.aktuel_fiyat_min_tl != null && istekBilgi.aktuel_fiyat_max_tl != null)
             ? `${istekBilgi.aktuel_fiyat_min_tl}-${istekBilgi.aktuel_fiyat_max_tl} TL`
             : '-';
           sonucDiv.innerHTML = `
             <div class="kpi-grid">
               <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok);">ONAYLANDI</strong></div>
-              <div class="kpi"><span>Hedef Perakendeci</span><strong>${escapeHtml(perakendeci)}</strong></div>
               <div class="kpi"><span>Onaylanan Öneri</span><strong>${kamp.length} adet (Red: ${d.ozet.red_turu ?? 0}/${d.ozet.max_red_turu ?? 2})</strong></div>
-              <div class="kpi"><span>Ortalama Simüle CPA</span><strong>${ortCpa.toFixed(2)} TL</strong></div>
+              <div class="kpi"><span>Hedef Fiyat Bandı</span><strong>${escapeHtml(varsayilanBant)}</strong></div>
             </div>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Yerli Marka</th><th>Ürün / Kampanya</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th><th>CPA / Tavan</th></tr></thead>
+                <thead><tr><th>Yerli Marka</th><th>Ürün / Kampanya</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th></tr></thead>
                 <tbody>
                   ${kamp.map(k => {
                     const marka = k.yerli_marka || k.kanal || '-';
@@ -1327,20 +1289,19 @@ HTML_SAYFASI = """<!DOCTYPE html>
                     const fiyatBandi = k.aktuel_fiyat_bandi_tl
                       || (k.aktuel_fiyat_min_tl != null && k.aktuel_fiyat_max_tl != null
                         ? `${k.aktuel_fiyat_min_tl}-${k.aktuel_fiyat_max_tl} TL`
-                        : (varsayilanBant !== '-' ? varsayilanBant : `${Number(k.planlanan_harcama_tl || 0).toFixed(0)} TL bütçe`));
+                        : varsayilanBant);
                     const gerekce = k.trend_gerekcesi || k.uretilmis_metin || `Benzerlik: ${k.benzerlik_skoru ?? '-'}`;
                     return `<tr>
                       <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.74rem;color:var(--subtle);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
                       <td>${escapeHtml(urun)}</td>
                       <td>${escapeHtml(fiyatBandi)}</td>
                       <td>${escapeHtml(gerekce)}</td>
-                      <td><strong style="color:var(--ok);">${escapeHtml(k.simule_cpa_tl)} TL</strong> <span style="color:var(--subtle);">/ ${escapeHtml(k.hedef_cpa_max)} TL</span></td>
                     </tr>`;
                   }).join('')}
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Toplam planlanan harcama: <strong>${topButce.toFixed(2)} TL</strong> · Tüm öneriler segment ve CPA tavanı kapsamında onaylandı.</div>`;
+            <div style="font-size:0.78rem;color:var(--subtle);margin-top:8px;">Tüm öneriler trend, fiyat bandı ve ham veri denetiminden geçti.</div>`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
