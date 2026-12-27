@@ -1,16 +1,15 @@
-"""Ajan 3 - BAĞIMSIZ DENETİM: segment uyumu (#118) ve ham veriden bağımsız yeniden hesaplama (#121).
+"""Ajan 3 - BAĞIMSIZ DENETİM: ürün, üretici, fiyat ve trend sayısını ham veriyle karşılaştırır.
 
-İki denetim içerir; ikisi de Ajan 2'nin hesaplarına güvenmeden çalışır:
+Red kararı dört şeye dayanır (#131, #135, #136, #137, #138):
 
-1. ``segment_denetle``: Kampanya; hedef yerli perakendeci (A101 / BİM / Şok / Migros), yerli marka ve
-   aktüel fiyat bandıyla uyumlu mu? Lüks marka (Hermès vb.) veya spor/maç gündemi (Kocaelispor,
-   "puan durumu" vb.) içeren kampanyalar ``segment_uyumsuzlugu`` ile reddedilir. Ham veri gerektirmez.
-2. ``ham_veri_denetle``: Ajan 1 çıktısı ve şirket CSV'si verildiğinde ``beklenen_donusum``,
-   ``benzerlik_skoru``, kategori/bölge ve yerli marka-ürün kaynak eşleşmesi ham veriden yeniden
-   hesaplanır. Uyuşmazlık ``ham_veri_uyumsuzlugu`` ile reddedilir.
+1. ``segment_denetle``: lüks marka / maç gündemi yok, üretici yerli listede, fiyat istenen bantta.
+2. ``katalog_denetle``: ürün Ajan 1'in topladığı katalogda gerçekten var; ad, fiyat ve bağlantı aynı.
+3. ``trend_denetle``: artış yüzdesi saklanan günlük sayılardan yeniden hesaplanır; kanıtsız trend reddedilir.
 
-Bilinçli bağımsızlık: Marka/spor listeleri ve TF-IDF hesabı Ajan 1/Ajan 2 modüllerinden import
-edilmez; Ajan 3 kendi kopyasını tutar. Böylece önceki ajanlardaki bir hata Ajan 3'e taşınmaz.
+CPA, bütçe, reklam kanalı, reklam metni benzerliği ve perakendeci adı denetlenmez.
+
+Bilinçli bağımsızlık: hesaplar Ajan 1/Ajan 2 modüllerinden import edilmez; önceki ajandaki bir hata
+Ajan 3'e taşınmaz. Yalnızca veri dosyaları ortaktır: data/yerli-ureticiler.csv ve data/trend-gunluk.csv.
 """
 from __future__ import annotations
 
@@ -18,24 +17,19 @@ import csv
 import math
 import re
 import unicodedata
-from collections import Counter
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
+from urllib.parse import urlparse
 
-PERAKENDECILER = ("A101", "BİM", "Şok", "Migros")
 BEKLENEN_KATEGORI = "Moda"
 
-URETICI_CSV = Path(__file__).resolve().parent.parent / "data" / "yerli-ureticiler.csv"
+KOK = Path(__file__).resolve().parent.parent
+URETICI_CSV = KOK / "data" / "yerli-ureticiler.csv"
+TREND_CSV = KOK / "data" / "trend-gunluk.csv"
 
-
-def _ureticileri_oku(yol: Path = URETICI_CSV) -> Tuple[str, ...]:
-    """Yerli üretici adları; Ajan 1 ile aynı CSV, ama kendi okuyucusuyla (#135)."""
-    with yol.open("r", encoding="utf-8", newline="") as f:
-        return tuple(satir["uretici"] for satir in csv.DictReader(f))
-
-
-# Üretici listesi + #118 döneminde toplanan markalar (eski runs/ kayıtlarının denetlenebilmesi için)
-YERLI_MARKALAR = _ureticileri_oku() + (
+# #118 döneminin markaları; yalnızca önceki biçimdeki (ürün bağlantısı olmayan) önerilerde geçerlidir.
+ONCEKI_MARKALAR = (
     "LC Waikiki", "DeFacto", "Koton", "FLO", "Kinetix", "Polaris", "Penti",
     "Lumberjack", "Mavi", "Colin's", "Hotiç", "İnci", "Loft",
 )
@@ -55,15 +49,22 @@ SPOR_GUNDEM_TERIMLERI = (
 # "spor ayakkabı" (ayrı kelime) ve "sporcu" (spor ile bitmez) eşleşmez.
 KULUP_ADI_RE = re.compile(r"(?<![a-z0-9])[a-z]{3,}spor(?![a-z0-9])")
 
-TARANAN_METIN_ALANLARI = ("uretilmis_baslik", "uretilmis_metin", "yerli_marka", "urun_tipi", "trend_gerekcesi")
-PERAKENDE_ALANLARI = ("yerli_marka", "urun_tipi", "aktuel_fiyat_bandi_tl", "trend_gerekcesi")
+TARANAN_METIN_ALANLARI = (
+    "urun_adi", "uretici", "uretilmis_baslik", "uretilmis_metin", "yerli_marka", "urun_tipi", "trend_gerekcesi",
+)
+# Katalog ürünü biçimi (#135, #136, #138). fiyat_tl ayrıca denetlenir: katalogda fiyat yoksa null.
+KATALOG_ALANLARI = ("uretici", "urun_adi", "urun_tipi", "urun_url", "trend_kanit", "trend_gerekcesi")
+# Ajan 2 katalog biçimine geçene kadar kabul edilen önceki biçim (#118).
+ONCEKI_ALANLAR = ("yerli_marka", "urun_tipi", "aktuel_fiyat_bandi_tl", "trend_gerekcesi")
 
-BENZERLIK_TOLERANSI = 0.05  # TF-IDF yeniden hesabında yuvarlama / belirteçleme farkı payı
-DONUSUM_TOLERANSI = 1       # floor() yuvarlaması için ±1 dönüşüm payı
 FIYAT_TOLERANSI_TL = 0.5
+TREND_TOLERANSI = 1.0  # yüzde puan; "%52" gibi yuvarlanmış yazım için
+SON_GUN, ONCEKI_GUN = 7, 28
+MEVSIMSEL = "mevsimsel"
 
 SEGMENT = "segment_uyumsuzlugu"
 HAM_VERI = "ham_veri_uyumsuzlugu"
+TREND = "trend_kaniti_yok"
 
 
 # ---------------------------------------------------------------- metin yardımcıları
@@ -122,14 +123,52 @@ def _sorun(kampanya_kodu: str, alan: str, hata_turu: str, mesaj: str, **ek: Any)
     return sonuc
 
 
-def perakende_modu(mesaj: Dict[str, Any]) -> bool:
-    """Zarf perakendeci bağlamı taşıyor ya da herhangi bir kampanyada perakende alanı var mı?"""
-    if mesaj.get("hedef_perakendeci"):
-        return True
-    return any(
-        isinstance(k, dict) and any(k.get(a) not in (None, "") for a in PERAKENDE_ALANLARI)
-        for k in mesaj.get("onerilen_kampanyalar", [])
-    )
+def katalog_kaydi_mi(kayit: Any) -> bool:
+    return isinstance(kayit, dict) and any(kayit.get(a) not in (None, "") for a in ("urun_adi", "uretici", "urun_url"))
+
+
+def katalog_modu(mesaj: Dict[str, Any]) -> bool:
+    """Bir öneri bile katalog biçimindeyse bütün öneriler katalog kurallarıyla denetlenir."""
+    return any(katalog_kaydi_mi(k) for k in mesaj.get("onerilen_kampanyalar", []))
+
+
+def fiyat_yok_mu(deger: Any) -> bool:
+    return deger is None or (isinstance(deger, str) and sade(deger).strip() in ("", "fiyat yok"))
+
+
+def ureticileri_oku(yol: Path = URETICI_CSV) -> Dict[str, str]:
+    """data/yerli-ureticiler.csv -> {sade üretici adı: site alan adı}."""
+    with open(yol, encoding="utf-8-sig", newline="") as f:
+        okuyucu = csv.DictReader(f)
+        eksik = {"uretici", "site"} - set(okuyucu.fieldnames or [])
+        if eksik:
+            raise ValueError(f"Üretici listesinde eksik sütun(lar): {', '.join(sorted(eksik))}")
+        return {sade(s["uretici"]).strip(): _alan_adi(s["site"]) for s in okuyucu if (s["uretici"] or "").strip()}
+
+
+def trend_oku(yol: Path = TREND_CSV) -> List[Dict[str, Any]]:
+    """data/trend-gunluk.csv satırları (cekim_tarihi, urun_tipi, tarih, ilgi). Dosya yoksa trend verisi yok demektir."""
+    if not yol.exists():
+        return []
+    with open(yol, encoding="utf-8-sig", newline="") as f:
+        okuyucu = csv.DictReader(f)
+        eksik = {"cekim_tarihi", "urun_tipi", "tarih", "ilgi"} - set(okuyucu.fieldnames or [])
+        if eksik:
+            raise ValueError(f"Trend kaydında eksik sütun(lar): {', '.join(sorted(eksik))}")
+        return [
+            {"cekim_tarihi": date.fromisoformat(s["cekim_tarihi"]), "urun_tipi": s["urun_tipi"],
+             "tarih": date.fromisoformat(s["tarih"]), "ilgi": float(s["ilgi"])}
+            for s in okuyucu
+        ]
+
+
+def _alan_adi(adres: Any) -> str:
+    adres = str(adres or "").strip()
+    try:
+        ad = urlparse(adres if "://" in adres else f"https://{adres}").hostname or ""
+    except ValueError:
+        return ""
+    return ad[4:] if ad.startswith("www.") else ad
 
 
 def istenen_bant(mesaj: Dict[str, Any], ajan1: Optional[Dict[str, Any]] = None) -> Optional[Tuple[float, float]]:
@@ -141,16 +180,22 @@ def istenen_bant(mesaj: Dict[str, Any], ajan1: Optional[Dict[str, Any]] = None) 
     return None
 
 
-# ---------------------------------------------------------------- 1. segment denetimi (#118)
+# ---------------------------------------------------------------- 1. segment denetimi
 
-def segment_denetle(mesaj: Dict[str, Any], ajan1: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
-    """Perakendeci–marka–fiyat segment uyumu. Lüks marka ve spor gündemi her modda denetlenir."""
+def segment_denetle(
+    mesaj: Dict[str, Any],
+    ajan1: Optional[Dict[str, Any]] = None,
+    ureticiler: Optional[Dict[str, str]] = None,
+) -> List[Dict[str, Any]]:
+    """Zorunlu alanlar, lüks marka / spor gündemi, yerli üretici listesi ve istenen fiyat bandı."""
+    ureticiler = ureticileri_oku() if ureticiler is None else ureticiler
     sorunlar: List[Dict[str, Any]] = []
-    perakende = perakende_modu(mesaj)
+    katalog = katalog_modu(mesaj)
     bant = istenen_bant(mesaj, ajan1)
-    zarf_perakendeci = mesaj.get("hedef_perakendeci") or (ajan1 or {}).get("hedef_perakendeci")
-    yerli_sade = {sade(m) for m in YERLI_MARKALAR}
-    perakendeci_sade = {sade(p) for p in PERAKENDECILER}
+    uretici_alani = "uretici" if katalog else "yerli_marka"
+    zorunlu = KATALOG_ALANLARI if katalog else ONCEKI_ALANLAR
+    yerli = set(ureticiler) | (set() if katalog else {sade(m) for m in ONCEKI_MARKALAR})
+    gorulen: set = set()
 
     for kampanya in mesaj.get("onerilen_kampanyalar", []):
         kod = str(kampanya.get("kampanya_kodu") or "?")
@@ -161,164 +206,165 @@ def segment_denetle(mesaj: Dict[str, Any], ajan1: Optional[Dict[str, Any]] = Non
                 continue
             luks = _terim_bul(metin, LUKS_MARKALAR)
             if luks:
-                sorunlar.append(_sorun(kod, alan, SEGMENT, f"'{luks}' lüks marka; yerli perakendeci aktüel ürününe uygun değil.", mevcut_metin=metin))
+                sorunlar.append(_sorun(kod, alan, SEGMENT, f"'{luks}' lüks marka; yerli üretici ürünü değil.", mevcut_metin=metin))
                 break
             spor = spor_gundem_bul(metin)
             if spor:
-                sorunlar.append(_sorun(kod, alan, SEGMENT, f"'{spor}' spor/maç gündemi; giyim–ayakkabı aktüel kampanyasıyla ilgisiz.", mevcut_metin=metin))
+                sorunlar.append(_sorun(kod, alan, SEGMENT, f"'{spor}' spor/maç gündemi; giyim–ayakkabı ürünüyle ilgisiz.", mevcut_metin=metin))
                 break
 
-        if not perakende:
-            continue
-
-        eksik = [a for a in PERAKENDE_ALANLARI if not str(kampanya.get(a) or "").strip()]
+        eksik = [a for a in zorunlu if not str(kampanya.get(a) or "").strip()]
         for alan in eksik:
-            sorunlar.append(_sorun(kod, alan, "eksik_alan", f"Perakende modunda {alan} alanı boş bırakılamaz."))
+            sorunlar.append(_sorun(kod, alan, "eksik_alan", f"{alan} alanı boş bırakılamaz."))
 
-        perakendeci = kampanya.get("hedef_perakendeci") or zarf_perakendeci
-        if sade(perakendeci) not in perakendeci_sade:
-            sorunlar.append(_sorun(kod, "hedef_perakendeci", SEGMENT, f"Hedef perakendeci {perakendeci!r} desteklenmiyor; {', '.join(PERAKENDECILER)} olmalı."))
+        uretici = kampanya.get(uretici_alani)
+        if uretici_alani not in eksik and sade(uretici).strip() not in yerli:
+            sorunlar.append(_sorun(kod, uretici_alani, SEGMENT, f"{uretici!r} yerli üretici listesinde değil."))
 
-        marka = kampanya.get("yerli_marka")
-        if "yerli_marka" not in eksik and sade(marka) not in yerli_sade:
-            sorunlar.append(_sorun(kod, "yerli_marka", SEGMENT, f"{marka!r} yerli giyim–ayakkabı marka listesinde değil."))
+        if katalog:
+            baglanti = str(kampanya.get("urun_url") or "").strip()
+            if "urun_url" not in eksik:
+                if baglanti in gorulen:
+                    sorunlar.append(_sorun(kod, "urun_url", "yinelenen_kayit", "Aynı ürün birden fazla kez önerilmiş."))
+                gorulen.add(baglanti)
+            fiyat = _sayi(kampanya.get("fiyat_tl"))
+            if "fiyat_tl" not in kampanya:
+                sorunlar.append(_sorun(kod, "fiyat_tl", "eksik_alan", "fiyat_tl alanı yok; katalogda fiyat yoksa null olmalı."))
+            elif not fiyat_yok_mu(kampanya["fiyat_tl"]) and (fiyat is None or fiyat <= 0):
+                sorunlar.append(_sorun(kod, "fiyat_tl", "gecersiz_deger", "fiyat_tl sıfırdan büyük bir sayı ya da null olmalı."))
+            k_bant, fiyat_alani = ((fiyat, fiyat) if fiyat is not None and fiyat > 0 else None), "fiyat_tl"
+        else:
+            k_bant, fiyat_alani = fiyat_bandi(kampanya), "aktuel_fiyat_bandi_tl"
+            if fiyat_alani not in eksik and k_bant is None:
+                sorunlar.append(_sorun(kod, fiyat_alani, "gecersiz_deger", "aktuel_fiyat_bandi_tl okunamadı (ör. '399–549 TL')."))
 
-        if kampanya.get("kategori") != BEKLENEN_KATEGORI:
-            sorunlar.append(_sorun(kod, "kategori", SEGMENT, f"Perakende aktüel modunda kategori '{BEKLENEN_KATEGORI}' olmalı (gelen: {kampanya.get('kategori')!r})."))
+        if k_bant and bant and (k_bant[0] < bant[0] - FIYAT_TOLERANSI_TL or k_bant[1] > bant[1] + FIYAT_TOLERANSI_TL):
+            onerilen = f"{k_bant[0]:.2f} TL" if k_bant[0] == k_bant[1] else f"{k_bant[0]:.2f}–{k_bant[1]:.2f} TL"
+            sorunlar.append(_sorun(kod, fiyat_alani, SEGMENT, f"Önerilen fiyat {onerilen}, istenen bant {bant[0]:.2f}–{bant[1]:.2f} TL dışında."))
+    return sorunlar
 
-        k_bant = fiyat_bandi(kampanya)
-        if "aktuel_fiyat_bandi_tl" not in eksik and k_bant is None:
-            sorunlar.append(_sorun(kod, "aktuel_fiyat_bandi_tl", "gecersiz_deger", "aktuel_fiyat_bandi_tl okunamadı (ör. '399–549 TL')."))
-        elif k_bant and bant and (k_bant[0] < bant[0] - FIYAT_TOLERANSI_TL or k_bant[1] > bant[1] + FIYAT_TOLERANSI_TL):
+
+# ---------------------------------------------------------------- 2. katalog denetimi (#135, #138)
+
+def katalog_denetle(
+    mesaj: Dict[str, Any], ajan1: Dict[str, Any], ureticiler: Optional[Dict[str, str]] = None
+) -> List[Dict[str, Any]]:
+    """Önerilen ürünün üretici, ad, tip, fiyat ve bağlantısını Ajan 1'in ham kaydıyla karşılaştırır."""
+    veriler = [v for v in ajan1.get("veriler", []) if isinstance(v, dict)]
+    if not katalog_modu(mesaj):
+        return _onceki_bicim_denetle(mesaj, veriler)
+    ureticiler = ureticileri_oku() if ureticiler is None else ureticiler
+    # Ajan 2, seçilen kayıtların dışındaki bir katalog ürününü de önerebilir (reddedilen ürünün yerine).
+    veriler += [v for v in ajan1.get("katalog_urunleri") or [] if isinstance(v, dict)]
+
+    sorunlar: List[Dict[str, Any]] = []
+    for kampanya in mesaj.get("onerilen_kampanyalar", []):
+        kod = str(kampanya.get("kampanya_kodu") or "?")
+        baglanti = str(kampanya.get("urun_url") or "").strip()
+        if not baglanti:
+            continue  # segment_denetle eksik_alan verdi
+        if not baglanti.startswith(("https://", "http://")) or not _alan_adi(baglanti):
+            sorunlar.append(_sorun(kod, "urun_url", "gecersiz_deger", f"{baglanti!r} açılabilir bir ürün bağlantısı değil."))
+            continue
+        site = ureticiler.get(sade(kampanya.get("uretici")).strip())
+        ad = _alan_adi(baglanti)
+        if site and ad != site and not ad.endswith("." + site):
+            sorunlar.append(_sorun(kod, "urun_url", HAM_VERI, f"Bağlantı {ad} adresine gidiyor; üreticinin sitesi {site}."))
+
+        kayit = next((v for v in veriler if str(v.get("urun_url") or "").strip() == baglanti), None)
+        if kayit is None:
+            sorunlar.append(_sorun(kod, "urun_url", HAM_VERI, "Ürün Ajan 1'in topladığı katalog kayıtlarında yok (kaynaksız öneri)."))
+            continue
+        for alan in ("uretici", "urun_adi", "urun_tipi"):
+            if kampanya.get(alan) and sade(kampanya[alan]).split() != sade(kayit.get(alan)).split():
+                sorunlar.append(_sorun(kod, alan, HAM_VERI, f"Öneride {kampanya[alan]!r}, katalog kaydında {kayit.get(alan)!r}."))
+
+        onerilen, gozlenen = kampanya.get("fiyat_tl"), _sayi(kayit.get("fiyat_tl"))
+        if fiyat_yok_mu(onerilen):
+            if gozlenen is not None:
+                sorunlar.append(_sorun(kod, "fiyat_tl", HAM_VERI, f"Öneride fiyat yok, katalogda {gozlenen:.2f} TL."))
+        elif _sayi(onerilen) is not None:
+            if gozlenen is None:
+                sorunlar.append(_sorun(kod, "fiyat_tl", HAM_VERI, f"Katalogda fiyat yok; önerideki {onerilen:.2f} TL uydurma."))
+            elif abs(onerilen - gozlenen) > FIYAT_TOLERANSI_TL:
+                sorunlar.append(_sorun(kod, "fiyat_tl", HAM_VERI, f"Öneride {onerilen:.2f} TL, katalogda {gozlenen:.2f} TL."))
+    return sorunlar
+
+
+def _onceki_bicim_denetle(mesaj: Dict[str, Any], veriler: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Önceki biçim: marka + ürün tipi Ajan 1 kaydında olmalı, bant gözlenen fiyatlarla örtüşmeli."""
+    sorunlar: List[Dict[str, Any]] = []
+    for kampanya in mesaj.get("onerilen_kampanyalar", []):
+        kod = str(kampanya.get("kampanya_kodu") or "?")
+        marka, urun = kampanya.get("yerli_marka"), kampanya.get("urun_tipi")
+        if not marka or not urun:
+            continue
+        kayit = next((v for v in veriler if sade(v.get("yerli_marka")) == sade(marka) and sade(v.get("urun_tipi")) == sade(urun)), None)
+        if kayit is None:
+            sorunlar.append(_sorun(kod, "yerli_marka", HAM_VERI, f"'{marka} · {urun}' eşleşmesi Ajan 1 verisinde yok (kaynaksız öneri)."))
+            continue
+        k_bant, g_bant = fiyat_bandi(kampanya), fiyat_bandi(kayit)
+        if k_bant and g_bant and (k_bant[1] < g_bant[0] - FIYAT_TOLERANSI_TL or k_bant[0] > g_bant[1] + FIYAT_TOLERANSI_TL):
             sorunlar.append(_sorun(
-                kod, "aktuel_fiyat_bandi_tl", SEGMENT,
-                f"Önerilen bant {k_bant[0]:.2f}–{k_bant[1]:.2f} TL, istenen aktüel bant {bant[0]:.2f}–{bant[1]:.2f} TL dışında.",
+                kod, "aktuel_fiyat_bandi_tl", HAM_VERI,
+                f"Önerilen bant {k_bant[0]:.2f}–{k_bant[1]:.2f} TL, Ajan 1'in gözlediği {g_bant[0]:.2f}–{g_bant[1]:.2f} TL fiyatlarla örtüşmüyor.",
             ))
     return sorunlar
 
 
-# ---------------------------------------------------------------- 2. ham veri denetimi (#121)
+# ---------------------------------------------------------------- 3. trend denetimi (#136)
 
-# Ajan 2'nin (PR #126) belirteçleme kuralıyla aynı: Türkçe harf ve aksanlar ASCII'ye katlanır
-# (Elazığspor == Elazigspor), durak kelimeler ASCII yazılır. Kural farklı olursa ±0.05 tolerans aşılabilir.
-DURAK_KELIMELER = {"ve", "ile", "bir", "icin", "de", "da", "bu", "mi", "mu", "en", "cok"}
+def trend_artisi(urun_tipi: Any, kayitlar: List[Dict[str, Any]]) -> Optional[Tuple[float, str]]:
+    """(artış yüzdesi, son gün): son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1.
 
-
-def _kelimeler(metin: str) -> List[str]:
-    return [k for k in re.findall(r"[a-z0-9]+", sade(metin)) if k not in DURAK_KELIMELER]
-
-
-def tfidf_benzerlik(uretilen: str, rakip_metinler: List[str]) -> float:
-    """Üretilen metnin rakip metinlere en yüksek TF-IDF kosinüs benzerliği (docs/mesaj-bicimi.md §3.1)."""
-    belgeler = [_kelimeler(b) for b in [uretilen] + list(rakip_metinler)]
-    n = len(belgeler)
-    df = Counter()
-    for b in belgeler:
-        df.update(set(b))
-    idf = {t: math.log((1 + n) / (1 + d)) + 1 for t, d in df.items()}
-    vektorler = []
-    for b in belgeler:
-        tf = Counter(b)
-        v = {t: tf[t] * idf[t] for t in tf}
-        norm = math.sqrt(sum(x * x for x in v.values())) or 1.0
-        vektorler.append({t: x / norm for t, x in v.items()})
-    return round(max(sum(x * v.get(t, 0.0) for t, x in vektorler[0].items()) for v in vektorler[1:]), 2)
-
-
-def sirket_csv_oku(yol: Path) -> List[Dict[str, Any]]:
-    gerekli = {"kanal", "kategori", "hedef_bolge", "donusum", "harcama_tl"}
-    with open(yol, encoding="utf-8", newline="") as f:
-        okuyucu = csv.DictReader(f)
-        eksik = gerekli - set(okuyucu.fieldnames or [])
-        if eksik:
-            raise ValueError(f"Şirket CSV'sinde eksik sütun(lar): {', '.join(sorted(eksik))}")
-        return [
-            {**satir, "donusum": float(satir["donusum"]), "harcama_tl": float(satir["harcama_tl"])}
-            for satir in okuyucu
-        ]
-
-
-def kanal_cpa_araligi(satirlar: List[Dict[str, Any]], kanal: str, kategori: str, bolge: str) -> Optional[Tuple[float, float]]:
-    """Kanalın geçmiş CPA'sı (Σ harcama / Σ dönüşüm) üç olası alt kümede: tüm veri, kategori, kategori+bölge.
-
-    Ajan 2 kanal geçmişini hangi alt kümeden hesaplarsa hesaplasın (#118 sonrası kategori/segment
-    filtresi dahil), meşru bir CPA bu aralıkta kalır. Aralık dışı dönüşüm ham veriyle desteklenmez.
+    Hesaplanabilen en yeni çekim kullanılır. 35 günün biri eksikse o çekim atlanır; hiçbiri yetmezse
+    None döner, sayı uydurulmaz. Farklı çekimler karıştırılmaz: her biri kendi içinde 0–100 ölçeklidir.
     """
-    altkumeler = [
-        [s for s in satirlar if s["kanal"] == kanal],
-        [s for s in satirlar if s["kanal"] == kanal and s["kategori"] == kategori],
-        [s for s in satirlar if s["kanal"] == kanal and s["kategori"] == kategori and s["hedef_bolge"] == bolge],
-    ]
-    cpalar = []
-    for alt in altkumeler:
-        donusum = sum(s["donusum"] for s in alt)
-        if donusum > 0:
-            cpalar.append(sum(s["harcama_tl"] for s in alt) / donusum)
-    return (min(cpalar), max(cpalar)) if cpalar else None
+    cekimler: Dict[date, Dict[date, float]] = {}
+    for k in kayitlar:
+        if sade(k["urun_tipi"]).strip() == sade(urun_tipi).strip():
+            cekimler.setdefault(k["cekim_tarihi"], {})[k["tarih"]] = k["ilgi"]
+    for cekim in sorted(cekimler, reverse=True):
+        seri = cekimler[cekim]
+        son = max(seri)
+        degerler = [seri.get(son - timedelta(days=i)) for i in range(SON_GUN + ONCEKI_GUN)]
+        if any(d is None for d in degerler):
+            continue
+        onceki = sum(degerler[SON_GUN:]) / ONCEKI_GUN
+        if onceki > 0:
+            return (sum(degerler[:SON_GUN]) / SON_GUN / onceki - 1) * 100, son.isoformat()
+    return None
 
 
-def ham_veri_denetle(
-    mesaj: Dict[str, Any],
-    ajan1: Optional[Dict[str, Any]] = None,
-    sirket: Optional[List[Dict[str, Any]]] = None,
-) -> List[Dict[str, Any]]:
-    """Ajan 2 metriklerini Ajan 1 çıktısı ve şirket CSV'sinden bağımsız yeniden hesaplar."""
+def trend_denetle(mesaj: Dict[str, Any], kayitlar: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """Artış yüzdesini saklanan günlük sayılardan doğrular; sayısı olmayan ürün trend diye önerilemez.
+
+    trend_kanit 'mevsimsel' ise ürün trend sayılmaz; yine de artış yazılmışsa sayının doğru olması gerekir.
+    """
     sorunlar: List[Dict[str, Any]] = []
-    veriler = [v for v in (ajan1 or {}).get("veriler", []) if isinstance(v, dict)]
-    rakip_metinler = [f"{v.get('reklam_baslik', '')} {v.get('reklam_metni', '')}".strip() for v in veriler]
-    rakip_metinler = [m for m in rakip_metinler if m]
-    ajan1_kategori = (ajan1 or {}).get("kategori")
-    ajan1_bolgeler = {v.get("hedef_bolge") for v in veriler if v.get("hedef_bolge")}
-
+    if not katalog_modu(mesaj):
+        return sorunlar
+    kayitlar = trend_oku() if kayitlar is None else kayitlar
     for kampanya in mesaj.get("onerilen_kampanyalar", []):
         kod = str(kampanya.get("kampanya_kodu") or "?")
+        kanit, yazilan = kampanya.get("trend_kanit"), kampanya.get("trend_artis_yuzdesi")
+        trend_iddiasi = kanit != MEVSIMSEL
+        if not kanit or (not trend_iddiasi and yazilan is None):
+            continue  # boş trend_kanit için segment_denetle eksik_alan verdi
 
-        if sirket is not None:
-            harcama = _sayi(kampanya.get("planlanan_harcama_tl"))
-            donusum = kampanya.get("beklenen_donusum")
-            aralik = kanal_cpa_araligi(sirket, kampanya.get("kanal"), kampanya.get("kategori"), kampanya.get("hedef_bolge"))
-            if aralik is None:
-                sorunlar.append(_sorun(kod, "kanal", HAM_VERI, f"{kampanya.get('kanal')!r} kanalı şirket verisinde (dönüşümlü) geçmiş kayıt içermiyor."))
-            elif harcama and isinstance(donusum, int):
-                alt = max(1, math.floor(harcama / aralik[1])) - DONUSUM_TOLERANSI
-                ust = max(1, math.floor(harcama / aralik[0])) + DONUSUM_TOLERANSI
-                if not alt <= donusum <= ust:
-                    sorunlar.append(_sorun(
-                        kod, "beklenen_donusum", HAM_VERI,
-                        f"{harcama:.2f} TL harcamayla kanalın geçmiş CPA'sı ({aralik[0]:.2f}–{aralik[1]:.2f} TL) "
-                        f"{alt}–{ust} dönüşüm destekliyor; belirtilen {donusum}.",
-                        mevcut_donusum=donusum, beklenen_aralik=[alt, ust],
-                    ))
-
-        if ajan1 is None:
+        hesap = trend_artisi(kampanya.get("urun_tipi"), kayitlar)
+        if hesap is None:
+            sorunlar.append(_sorun(kod, "trend_artis_yuzdesi", TREND, f"{kampanya.get('urun_tipi')!r} için yeterli günlük trend verisi yok; artış doğrulanamıyor."))
             continue
-
-        uretilen = f"{kampanya.get('uretilmis_baslik', '')} {kampanya.get('uretilmis_metin', '')}"
-        skor = _sayi(kampanya.get("benzerlik_skoru"))
-        if rakip_metinler and skor is not None:
-            yeniden = tfidf_benzerlik(uretilen, rakip_metinler)
-            if abs(yeniden - skor) > BENZERLIK_TOLERANSI:
-                sorunlar.append(_sorun(
-                    kod, "benzerlik_skoru", HAM_VERI,
-                    f"Ajan 1 rakip metinlerinden yeniden hesaplanan benzerlik {yeniden:.2f}, belirtilen {skor:.2f} (tolerans ±{BENZERLIK_TOLERANSI:.2f}).",
-                    mevcut_deger=skor, yeniden_hesaplanan=yeniden,
-                ))
-
-        if ajan1_kategori and kampanya.get("kategori") != ajan1_kategori:
-            sorunlar.append(_sorun(kod, "kategori", HAM_VERI, f"Kampanya kategorisi {kampanya.get('kategori')!r}, Ajan 1 verisi {ajan1_kategori!r}."))
-        if ajan1_bolgeler and kampanya.get("hedef_bolge") not in ajan1_bolgeler:
-            sorunlar.append(_sorun(kod, "hedef_bolge", HAM_VERI, f"{kampanya.get('hedef_bolge')!r} bölgesi Ajan 1 verisinde yok."))
-
-        marka, urun = kampanya.get("yerli_marka"), kampanya.get("urun_tipi")
-        if marka and urun:
-            kayit = next((v for v in veriler if sade(v.get("yerli_marka")) == sade(marka) and sade(v.get("urun_tipi")) == sade(urun)), None)
-            if kayit is None:
-                sorunlar.append(_sorun(kod, "yerli_marka", HAM_VERI, f"'{marka} · {urun}' eşleşmesi Ajan 1 verisinde yok (kaynaksız öneri)."))
-            else:
-                k_bant, g_bant = fiyat_bandi(kampanya), fiyat_bandi(kayit)
-                if k_bant and g_bant and (k_bant[1] < g_bant[0] - FIYAT_TOLERANSI_TL or k_bant[0] > g_bant[1] + FIYAT_TOLERANSI_TL):
-                    sorunlar.append(_sorun(
-                        kod, "aktuel_fiyat_bandi_tl", HAM_VERI,
-                        f"Önerilen bant {k_bant[0]:.2f}–{k_bant[1]:.2f} TL, Ajan 1'in gözlediği {g_bant[0]:.2f}–{g_bant[1]:.2f} TL fiyatlarla örtüşmüyor.",
-                    ))
+        artis, tarih = hesap
+        if trend_iddiasi and artis <= 0:
+            sorunlar.append(_sorun(kod, "trend_artis_yuzdesi", TREND, f"Aramalar artmamış (%{artis:.1f}); ürün trend diye önerilemez.", yeniden_hesaplanan=round(artis, 2)))
+        sayi = _sayi(yazilan)
+        if sayi is None:
+            sorunlar.append(_sorun(kod, "trend_artis_yuzdesi", TREND, "Trend ürününde artış yüzdesi yazılmalı."))
+            continue
+        if abs(sayi - artis) > TREND_TOLERANSI:
+            sorunlar.append(_sorun(kod, "trend_artis_yuzdesi", HAM_VERI, f"Öneride %{sayi:.1f}, günlük sayılardan hesaplanan %{artis:.1f}.", mevcut_deger=sayi, yeniden_hesaplanan=round(artis, 2)))
+        if kampanya.get("trend_tarihi") != tarih:
+            sorunlar.append(_sorun(kod, "trend_tarihi", HAM_VERI, f"Öneride {kampanya.get('trend_tarihi')!r}, trend verisinin son günü {tarih}."))
     return sorunlar
