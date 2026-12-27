@@ -13,7 +13,7 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.
 - **3 Ajanlı Orkestratör (`src/orkestrator.py`):**
   - Tek kullanıcı görevini alır; Ajan 1 -> Ajan 2 -> Ajan 3 zincirini sırayla Zed ACP üzerinden çalıştırır.
   - Her adımın JSON çıktısını `docs/mesaj-bicimi.md` zarf sözleşmesine göre doğrular.
-  - Ajan 2 veya Ajan 3 red zarfı döndürdüğünde gerekçeyi (ve Ajan 3 CPA ihlallerinde ilgili kanalları) aktararak hedef ajanı yeniden çalıştırır.
+  - Ajan 2 veya Ajan 3 red zarfı döndürdüğünde gerekçeyi ve sorunlu alanları aktararak hedef ajanı yeniden çalıştırır.
   - `max_red_turu` (varsayılan `2`) aşıldığında çökmeden kontrollü duruş (`ust_sinir_asildi`) üretir.
   - Tüm adımların olaylarını, araç çağrılarını, izin kararlarını ve ara çıktı yollarını `<REPO>` ile anonimleştirerek `runs/<oturum-id>/session.jsonl` ve `ozet.json` dosyalarına kaydeder.
 - **4 Bileşenli Web Arayüzü (`src/arayuz.py`):**
@@ -42,6 +42,6 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.
 * Tek komutla kurulum + 4 bileşenli web arayüzünü başlatmak için (Windows: `python`, macOS/Linux: `python3`):
   > `python baslat.py` *(yalnız kurulum/doğrulama için: `python baslat.py --sadece-kur`)*
 * 3 ajanlı zinciri terminalden uçtan uca çalıştırmak için (`.venv` Python yorumlayıcısı ile — Windows: `.venv/Scripts/python.exe`, macOS/Linux: `.venv/bin/python`):
-  > `"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-cpa-max 80`
+  > `"<.venv Python>" src/orkestrator.py --arac claude --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 1500`
 * Tekil Zed ACP oturumu testi için (Hafta 1 uyumlu):
   > `"<.venv Python>" src/cekirdek.py --arac claude`

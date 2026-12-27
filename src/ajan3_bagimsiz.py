@@ -25,7 +25,17 @@ from typing import Any, Dict, Iterable, List, Optional, Tuple
 PERAKENDECILER = ("A101", "BİM", "Şok", "Migros")
 BEKLENEN_KATEGORI = "Moda"
 
-YERLI_MARKALAR = (
+URETICI_CSV = Path(__file__).resolve().parent.parent / "data" / "yerli-ureticiler.csv"
+
+
+def _ureticileri_oku(yol: Path = URETICI_CSV) -> Tuple[str, ...]:
+    """Yerli üretici adları; Ajan 1 ile aynı CSV, ama kendi okuyucusuyla (#135)."""
+    with yol.open("r", encoding="utf-8", newline="") as f:
+        return tuple(satir["uretici"] for satir in csv.DictReader(f))
+
+
+# Üretici listesi + #118 döneminde toplanan markalar (eski runs/ kayıtlarının denetlenebilmesi için)
+YERLI_MARKALAR = _ureticileri_oku() + (
     "LC Waikiki", "DeFacto", "Koton", "FLO", "Kinetix", "Polaris", "Penti",
     "Lumberjack", "Mavi", "Colin's", "Hotiç", "İnci", "Loft",
 )
