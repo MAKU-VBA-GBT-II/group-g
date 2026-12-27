@@ -1454,7 +1454,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
       if (d.ozet && d.ozet.son_cikti) {
         const sc = d.ozet.son_cikti;
         if (sc.durum === 'onay' && sc.nihai_rapor) {
-          const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
+          const kamp = sc.nihai_rapor.onaylanan_urunler || sc.nihai_rapor.onaylanan_kampanyalar || [];
           const istekBilgi = (d.ozet && d.ozet.istek) || {};
           const varsayilanBant = (istekBilgi.aktuel_fiyat_min_tl != null && istekBilgi.aktuel_fiyat_max_tl != null)
             ? `${istekBilgi.aktuel_fiyat_min_tl}-${istekBilgi.aktuel_fiyat_max_tl} TL`
@@ -1470,7 +1470,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
                 <thead><tr><th class="sayi">Sıra</th><th>Ürün</th><th>Üretici</th><th class="sayi">Fiyat</th><th>Trend</th><th>Neden önerildi?</th><th class="tek-satir">Katalog</th></tr></thead>
                 <tbody>
                   ${kamp.map((k, i) => `<tr>
-                      <td class="sayi">${i + 1}</td>
+                      <td class="sayi">${escapeHtml(k.sira ?? i + 1)}</td>
                       <td><strong>${escapeHtml(k.urun_adi || k.urun_tipi || '-')}</strong>${k.urun_adi && k.urun_tipi ? `<div class="alt-bilgi">${escapeHtml(k.urun_tipi)}</div>` : ''}</td>
                       <td>${escapeHtml(k.uretici || k.yerli_marka || '-')}</td>
                       <td class="sayi">${escapeHtml(fiyatMetni(k, varsayilanBant))}</td>
