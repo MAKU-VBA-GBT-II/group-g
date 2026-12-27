@@ -934,9 +934,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
         </div>
       </div>
       <div class="header-pills">
-        <span class="pill">Ajan 1: Moda Trend &amp; Yerli Marka</span>
-        <span class="pill">Ajan 2: Trend &amp; Fiyat Bandı Eşleştirme</span>
-        <span class="pill">Ajan 3: Trend, Fiyat &amp; Uyum Denetimi</span>
+        <span class="pill">Ajan 1: Yerli Üretici Katalog &amp; Trend</span>
+        <span class="pill">Ajan 2: Trend &amp; Fiyat Bandı Sıralama</span>
+        <span class="pill">Ajan 3: Katalog, Fiyat &amp; Trend Denetimi</span>
       </div>
     </div>
   </header>
@@ -965,7 +965,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="ayar_mesaj" class="toast"></div>
 
         <label for="gorev">Görev Tanımı</label>
-        <textarea id="gorev">Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle.</textarea>
+        <textarea id="gorev">Yerli üretici kataloglarından güncel giyim/ayakkabı ürünlerini ve arama trendlerini topla, hedef fiyat bandına uygun ürün önerileri oluştur ve katalog, fiyat bandı ile trend kanıtına göre denetle.</textarea>
 
         <div class="row">
           <div>
@@ -1038,17 +1038,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div class="pipeline">
           <div id="st_ajan1" class="step">
             <div class="step-top"><strong>Ajan 1</strong><span id="st_lbl_ajan1" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Moda trendleri + yerli marka fiyat bandı toplar</div>
+            <div class="step-desc">Yerli üretici katalogları + arama trendlerini toplar</div>
           </div>
           <div class="pipe-arrow">›</div>
           <div id="st_ajan2" class="step">
             <div class="step-top"><strong>Ajan 2</strong><span id="st_lbl_ajan2" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Yerli marka eşleştirme, NLP metin &amp; trend sıralaması</div>
+            <div class="step-desc">Katalog ürünlerini trend artışına ve fiyat bandına göre sıralar</div>
           </div>
           <div class="pipe-arrow">›</div>
           <div id="st_ajan3" class="step">
             <div class="step-top"><strong>Ajan 3</strong><span id="st_lbl_ajan3" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Trend, fiyat bandı, marka uyumu ve ham veriyi denetler</div>
+            <div class="step-desc">Katalog, üretici, fiyat bandı ve trend kanıtını denetler</div>
           </div>
         </div>
 

@@ -23,7 +23,7 @@ from orkestrator import (  # noqa: E402
     GorevIstegi,
     ZincirOrkestrator,
     _anonimize_et,
-    red_kanallarini_cikar,
+    red_urunlerini_cikar,
     zarf_dogrula,
 )
 
@@ -108,7 +108,8 @@ class TestZincirOrkestrator(unittest.TestCase):
 
             self.assertEqual(ozet["durum"], "onay")
             self.assertEqual(ozet["red_turu"], 1)
-            self.assertEqual(ozet["haric_kanallar"], [])  # ürün reddi reklam kanalını elemez
+            self.assertEqual(ozet["haric_urunler"], [])
+            self.assertNotIn("haric_kanallar", ozet)
             sorun = ozet["red_gecmisi"][0]["zarf"]["sorunlu_alanlar"][0]
             self.assertEqual((sorun["alan"], sorun["hata_turu"]), ("aktuel_fiyat_bandi_tl", "segment_uyumsuzlugu"))
             self.assertEqual(len(ozet["red_gecmisi"]), 1)
@@ -186,38 +187,59 @@ class TestZincirOrkestrator(unittest.TestCase):
             ozet = ork.calistir(GorevIstegi(arac_adi="mock"))
             self.assertEqual(ozet["durum"], "izin_reddedildi")
 
-    def test_red_kanallarini_cikar_yardimcisi(self) -> None:
+    def test_red_urunlerini_cikar_urun_url_ve_koddan_cikarir(self) -> None:
+        """#131 / #138: Ajan 3 reddi reklam kanalı değil, reddedilen ürünün urun_url değerini hariç tutar."""
         red = {
             "sorunlu_alanlar": [
-                {"kampanya_kodu": "CMP-OPT-03", "alan": "simule_cpa_tl"},
+                {"kayit_id": "https://ornek.com.tr/urun-1", "alan": "fiyat_tl", "hata_turu": "segment_uyumsuzlugu"},
+                {"kampanya_kodu": "CMP-OPT-02", "alan": "fiyat_tl", "hata_turu": "segment_uyumsuzlugu"},
+                {"urun_url": "https://ornek.com.tr/urun-3", "alan": "trend_kaniti", "hata_turu": "trend_kaniti_yok"},
             ]
         }
         ajan2 = {
-            "onerilen_kampanyalar": [
-                {"kampanya_kodu": "CMP-OPT-01", "kanal": "E-posta"},
-                {"kampanya_kodu": "CMP-OPT-03", "kanal": "Google Ads"},
+            "onerilen_urunler": [
+                {"sira": 1, "urun_url": "https://ornek.com.tr/urun-1"},
+                {"sira": 2, "kampanya_kodu": "CMP-OPT-02", "urun_url": "https://ornek.com.tr/urun-2"},
             ]
         }
-        self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
+        self.assertEqual(
+            red_urunlerini_cikar(red, ajan2),
+            [
+                "https://ornek.com.tr/urun-1",
+                "https://ornek.com.tr/urun-2",
+                "https://ornek.com.tr/urun-3",
+            ],
+        )
 
-    def test_red_kanallarini_cikar_yalnizca_cpa_esik_asiminda_kanal_eler(self) -> None:
-        """PR #125 / #118: segment veya ham-veri reddi kanal hatası değildir; kanalı hariç tutmamalıdır."""
-        red = {
-            "sorunlu_alanlar": [
-                {"kampanya_kodu": "CMP-OPT-01", "alan": "uretilmis_baslik", "hata_turu": "segment_uyumsuzlugu"},
-                {"kampanya_kodu": "CMP-OPT-02", "alan": "benzerlik_skoru", "hata_turu": "ham_veri_uyumsuzlugu"},
-                {"kampanya_kodu": "CMP-OPT-02", "alan": "yerli_marka", "hata_turu": "eksik_alan"},
-                {"kampanya_kodu": "CMP-OPT-03", "alan": "simule_cpa_tl", "hata_turu": "esik_asimi"},
-            ]
+    def test_zarf_dogrula_yeni_urun_listelerini_kabul_eder(self) -> None:
+        """#138: Ajan 2 onerilen_urunler ve Ajan 3 onaylanan_urunler alanları geçerli sayılmalıdır."""
+        ajan2_zarf = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan2",
+            "hedef_ajan": "ajan3",
+            "zaman_damgasi": "2026-12-27T10:00:00Z",
+            "oneri_id": "ONR-1",
+            "kaynak": "Ajan 1 Katalog",
+            "uretim_zamani": "2026-12-27T10:00:00Z",
+            "onerilen_urunler": [
+                {"sira": 1, "uretici": "Emay", "urun_adi": "Korse", "fiyat_tl": 450.0, "urun_url": "https://emaykorse.com/u1"}
+            ],
         }
-        ajan2 = {
-            "onerilen_kampanyalar": [
-                {"kampanya_kodu": "CMP-OPT-01", "kanal": "E-posta"},
-                {"kampanya_kodu": "CMP-OPT-02", "kanal": "SEO"},
-                {"kampanya_kodu": "CMP-OPT-03", "kanal": "Google Ads"},
-            ]
+        ok2, not2 = zarf_dogrula("ajan2", ajan2_zarf)
+        self.assertTrue(ok2, not2)
+
+        ajan3_zarf = {
+            "durum": "onay",
+            "gonderen_ajan": "ajan3",
+            "hedef_ajan": "kullanici",
+            "zaman_damgasi": "2026-12-27T10:01:00Z",
+            "nihai_rapor": {
+                "onaylanan_urunler": ajan2_zarf["onerilen_urunler"],
+                "denetimler": {"segment_uyumu": "gecti", "katalog_eslesmesi": "gecti", "trend_kaniti": "gecti"},
+            },
         }
-        self.assertEqual(red_kanallarini_cikar(red, ajan2), ["Google Ads"])
+        ok3, not3 = zarf_dogrula("ajan3", ajan3_zarf)
+        self.assertTrue(ok3, not3)
 
     def test_ajan1_promptu_perakende_ve_genel_bayraklarini_esler(self) -> None:
         """PR #124 entegrasyonu: Moda için perakende bayrakları, diğer kategoriler için --mod genel eklenir."""
@@ -252,8 +274,8 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertIn("--mod genel", genel_prompt)
             self.assertNotIn("--hedef-perakendeci", genel_prompt)
 
-    def test_ajan3_promptu_ajan1_ve_sirket_bayraklarini_baglar(self) -> None:
-        """PR #125 / #121 entegrasyonu: Ajan 3 komutuna --ajan1 ve --sirket eklenmelidir."""
+    def test_ajan2_ve_ajan3_promptlari_sirket_verisi_ve_kanal_icermez(self) -> None:
+        """#138 entegrasyonu: Ajan 2 ve Ajan 3 promptlarında kampanya CSV'si ve kanal eleme yer almamalıdır."""
         with tempfile.TemporaryDirectory() as gecici_dizin:
             ork = ZincirOrkestrator(
                 config_path=self.config_path,
@@ -261,15 +283,29 @@ class TestZincirOrkestrator(unittest.TestCase):
                 otomatik_onay=True,
                 runs_dizini=Path(gecici_dizin),
             )
-            prompt = ork._ajan3_prompt_hazirla(
+            prompt2 = ork._ajan2_prompt_hazirla(
+                GorevIstegi(kategori="Moda"),
+                "runs/test/tur1-ajan1-cikti.json",
+                "runs/test/tur2-ajan2-cikti.json",
+                "runs/test/tur2-ajan2-red.json",
+                ["https://emaykorse.com/u1"],
+                {"gonderen_ajan": "ajan3", "gerekce": "Fiyat bandı dışı", "sorunlu_alanlar": []},
+            )
+            self.assertNotIn("--sirket", prompt2)
+            self.assertNotIn("kampanya-simulasyon-g3.csv", prompt2)
+            self.assertNotIn("--haric_kanallar", prompt2)
+            self.assertIn("--haric_urunler https://emaykorse.com/u1", prompt2)
+
+            prompt3 = ork._ajan3_prompt_hazirla(
                 GorevIstegi(kategori="Moda"),
                 "runs/test/tur2-ajan2-cikti.json",
                 "runs/test/tur3-ajan3-onay.json",
                 "runs/test/tur3-ajan3-red.json",
                 ajan1_yol="runs/test/tur1-ajan1-cikti.json",
             )
-            self.assertIn("--ajan1 runs/test/tur1-ajan1-cikti.json", prompt)
-            self.assertIn("--sirket data/kampanya-simulasyon-g3.csv", prompt)
+            self.assertIn("--ajan1 runs/test/tur1-ajan1-cikti.json", prompt3)
+            self.assertNotIn("--sirket", prompt3)
+            self.assertNotIn("kampanya-simulasyon-g3.csv", prompt3)
 
     def test_zarf_dogrula_bozuk_yon_kimlik_ve_zaman_reddeder(self) -> None:
         """PR #89 incelemesi: gonderen_ajan, hedef_ajan ve zaman_damgasi sözleşmeye aykırıysa reddedilmeli."""
@@ -448,6 +484,9 @@ class TestArayuzSunucusu(unittest.TestCase):
                     self.assertIn("Teknik ayrıntılar", html)
                     self.assertIn('id="sonuc_karti"', html)
                     self.assertNotIn("Hedef Perakendeci", html)
+                    self.assertNotIn("NLP metin", html)
+                    self.assertNotIn("Hedef CPA", html)
+                    self.assertNotIn("Toplam Bütçe", html)
                     self.assertIn("Aktüel Fiyat", html)
                     self.assertIn("Durdur", html)
 
