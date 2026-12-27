@@ -42,6 +42,6 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin çekirdeği olarak, `config.
 * Tek komutla kurulum + 4 bileşenli web arayüzünü başlatmak için (Windows: `python`, macOS/Linux: `python3`):
   > `python baslat.py` *(yalnız kurulum/doğrulama için: `python baslat.py --sadece-kur`)*
 * 3 ajanlı zinciri terminalden uçtan uca çalıştırmak için (`.venv` Python yorumlayıcısı ile — Windows: `.venv/Scripts/python.exe`, macOS/Linux: `.venv/bin/python`):
-  > `"<.venv Python>" src/orkestrator.py --arac claude --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 1500`
+  > `"<.venv Python>" src/orkestrator.py --arac claude --fiyat-min 150 --fiyat-max 1500`
 * Tekil Zed ACP oturumu testi için (Hafta 1 uyumlu):
   > `"<.venv Python>" src/cekirdek.py --arac claude`
