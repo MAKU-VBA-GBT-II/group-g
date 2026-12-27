@@ -16,8 +16,7 @@
       "reklam_metni": "Yeni sezon su geçirmez mont modellerinde kaçırılmayacak fırsatları hemen keşfedin. Ücretsiz kargo!",
       "reklam_formati": "Gorsel",
       "trend_kelime": "kis-sezonu",
-      "trend_puani": 85,
-      "tahmini_rakip_cpa_tl": 62.5
+      "trend_puani": 85
     },
     {
       "reklam_id": "RAD-202611-002",
@@ -29,8 +28,7 @@
       "reklam_metni": "Soğuk havalara hazır mısınız? Termal giyimde 3 al 2 öde fırsatı sepetinizde sizi bekliyor.",
       "reklam_formati": "Metin",
       "trend_kelime": "termal-iclik",
-      "trend_puani": null,
-      "tahmini_rakip_cpa_tl": 58.0
+      "trend_puani": null
     },
     {
       "reklam_id": "RAD-202611-003",
@@ -42,8 +40,7 @@
       "reklam_metni": "Kış şıklığını tamamlayan deri bot ve çizmelerde sepette ekstra %15 indirim fırsatı.",
       "reklam_formati": "Video",
       "trend_kelime": "kislik-bot",
-      "trend_puani": 91,
-      "tahmini_rakip_cpa_tl": 68.0
+      "trend_puani": 91
     }
   ]
 }

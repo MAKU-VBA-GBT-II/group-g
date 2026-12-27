@@ -23,8 +23,8 @@ Ajan 2'ye her yeni Ajan 1 mesajı (gerçek çıktı ya da `data/ornek-ajan1.json
 ## Adım adım talimat
 1. Girdi dosyasını JSON olarak oku. JSON bozuksa `zarf_hatasi` ile reddet.
 2. Zarfı kontrol et: `durum = "onay"`, `gonderen_ajan = "ajan1"`, `hedef_ajan = "ajan2"`, `toplam_kayit` gelen kayıt sayısına eşit, `veriler` boş değil.
-3. Her kayıtta 11 zorunlu alanın hepsi dolu olmalı: `reklam_id, kaynak, uretim_zamani, kategori, hedef_bolge, reklam_baslik, reklam_metni, reklam_formati, trend_kelime, trend_puani, tahmini_rakip_cpa_tl`.
-4. Değerleri kontrol et: `kaynak` ∈ {Meta Ad Library, Google Trends}; `reklam_formati` ∈ {Metin, Gorsel, Video}; `trend_puani` 0–100 tam sayı; `tahmini_rakip_cpa_tl` > 0; `uretim_zamani` `YYYY-MM-DDTHH:MM:SSZ` biçiminde.
+3. Her kayıtta 10 zorunlu alanın hepsi dolu olmalı: `reklam_id, kaynak, uretim_zamani, kategori, hedef_bolge, reklam_baslik, reklam_metni, reklam_formati, trend_kelime, trend_puani`.
+4. Değerleri kontrol et: `kaynak` ∈ {Meta Ad Library, Google Trends}; `reklam_formati` ∈ {Metin, Gorsel, Video}; `trend_puani` 0–100 tam sayı; `uretim_zamani` `YYYY-MM-DDTHH:MM:SSZ` biçiminde.
 5. Güncelliği kontrol et: `uretim_zamani` 48 saatten eski olamaz, gelecekte de olamaz.
 6. Eşleşmeyi kontrol et: `kategori` ve `hedef_bolge` şirket verisinde bulunmalı; mesajdaki tüm kayıtlar tek kategoride olmalı.
 7. Tek bir sorun bile varsa mesajın tamamı reddedilir; tüm sorunlar `sorunlu_alanlar` listesine yazılır.
@@ -50,7 +50,7 @@ RED: Girdide zorunlu alanlar eksik ve veri güncelliğini yitirmiş. (2 sorun) -
 `hata_turu` değerleri ve anlamları:
 - `eksik_alan`: zorunlu alan boş ya da null
 - `bayat_veri` / `gelecek_zaman`: `uretim_zamani` 48 saatten eski ya da gelecekte
-- `gecersiz_deger`: kaynak, format, puan, CPA ya da zaman biçimi geçersiz
+- `gecersiz_deger`: kaynak, format, puan ya da zaman biçimi geçersiz
 - `bilinmeyen_kategori` / `bilinmeyen_bolge`: şirket verisinde karşılığı yok
 - `karisik_kategori`: mesajda birden fazla kategori var
 - `kayit_sayisi_uyusmuyor`, `zarf_hatasi`: zarf alanları ya da JSON bozuk

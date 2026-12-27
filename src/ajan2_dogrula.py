@@ -5,7 +5,7 @@ Kurallar docs/mesaj-bicimi.md sözleşmesinden alınmıştır (zorunlu alanlar, 
 from datetime import datetime, timedelta, timezone
 
 ZORUNLU_ALANLAR = ["reklam_id", "kaynak", "uretim_zamani", "kategori", "hedef_bolge", "reklam_baslik",
-                   "reklam_metni", "reklam_formati", "trend_kelime", "trend_puani", "tahmini_rakip_cpa_tl"]
+                   "reklam_metni", "reklam_formati", "trend_kelime", "trend_puani"]
 GECERLI_KAYNAKLAR = {"Meta Ad Library", "Google Trends", "Marka Sitesi"}  # Marka Sitesi: #118 perakende modu
 GECERLI_FORMATLAR = {"Metin", "Gorsel", "Video"}
 BAYATLIK_SAAT = 48
@@ -45,9 +45,6 @@ def _kayit_kontrol(kayit, simdi, bilinen_kategoriler, bilinen_bolgeler):
     puan = kayit["trend_puani"]
     if isinstance(puan, bool) or not isinstance(puan, int) or not 0 <= puan <= 100:
         sorunlar.append(_sorun(kid, "trend_puani", "gecersiz_deger", "trend_puani 0 ile 100 arasında bir tam sayı olmalı."))
-    cpa = kayit["tahmini_rakip_cpa_tl"]
-    if isinstance(cpa, bool) or not isinstance(cpa, (int, float)) or cpa <= 0:
-        sorunlar.append(_sorun(kid, "tahmini_rakip_cpa_tl", "gecersiz_deger", "tahmini_rakip_cpa_tl sıfırdan büyük bir sayı olmalı."))
     try:
         uretim = zaman_oku(kayit["uretim_zamani"])
     except (ValueError, TypeError):

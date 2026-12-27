@@ -130,7 +130,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Metin",
                     "trend_kelime": "kis-sezonu",
                     "trend_puani": None,
-                    "tahmini_rakip_cpa_tl": 65.00,
                 }
             ],
         }
@@ -164,7 +163,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "corap",
                     "trend_puani": 40,
-                    "tahmini_rakip_cpa_tl": 74.31,
                     "hedef_perakendeci": perakendeci,
                     "yerli_marka": "Koton",
                     "urun_tipi": "Çorap",
@@ -187,7 +185,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "termal-corap",
                     "trend_puani": 40,
-                    "tahmini_rakip_cpa_tl": 68.50,
                     "hedef_perakendeci": perakendeci,
                     "yerli_marka": "Penti",
                     "urun_tipi": "Termal Çorap",
@@ -221,7 +218,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "kis-sezonu",
                     "trend_puani": 88,
-                    "tahmini_rakip_cpa_tl": 64.50,
                 },
                 {
                     "reklam_id": "RAD-TEST-002",
@@ -234,7 +230,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Metin",
                     "trend_kelime": "termal-iclik",
                     "trend_puani": 76,
-                    "tahmini_rakip_cpa_tl": 59.00,
                 },
                 {
                     "reklam_id": "RAD-TEST-003",
@@ -247,7 +242,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
                     "reklam_formati": "Gorsel",
                     "trend_kelime": "kislik-bot",
                     "trend_puani": 82,
-                    "tahmini_rakip_cpa_tl": 68.20,
                 },
             ],
         }

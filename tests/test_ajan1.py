@@ -81,7 +81,6 @@ class TestAjan1(unittest.TestCase):
             hedef_bolge="TR-Marmara",
             trendler=trendler,
             reklamlar=[],
-            referans_cpa=68.50,
         )
         zarf = a1.zarf_olustur_ve_dogrula("Moda", islenmis)
         self.assertEqual(zarf["durum"], "onay")
@@ -89,7 +88,7 @@ class TestAjan1(unittest.TestCase):
         self.assertEqual(zarf["hedef_ajan"], "ajan2")
         self.assertEqual(zarf["toplam_kayit"], 1)
         self.assertEqual(zarf["veriler"][0]["kaynak"], "Google Trends")
-        self.assertEqual(zarf["veriler"][0]["tahmini_rakip_cpa_tl"], 68.50)
+        self.assertNotIn("tahmini_rakip_cpa_tl", zarf["veriler"][0])  # #131
 
     def test_bos_veri_red_zarfi_uretiyor(self) -> None:
         zarf = a1.zarf_olustur_ve_dogrula("Moda", [])
@@ -111,7 +110,6 @@ class TestAjan1(unittest.TestCase):
                 "reklam_formati": "Metin",
                 "trend_kelime": "test",
                 "trend_puani": 150,  # aralık dışı!
-                "tahmini_rakip_cpa_tl": 50.0,
             }
         ]
         zarf = a1.zarf_olustur_ve_dogrula("Moda", bozuk)
