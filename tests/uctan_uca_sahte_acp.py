@@ -33,7 +33,7 @@ SENARYOLAR = [
     {
         "ad": "ajan3_red_ajan2_yeniden",
         "args": ["--toplam-butce", "10000", "--kampanya-sayisi", "3"],
-        "env": {},
+        "env": {"PRIMEBEE_MOCK_MODE": "ajan3_bant_disi_sonra_onay"},
         "durum": "onay",
         "red_turu": 1,
     },
