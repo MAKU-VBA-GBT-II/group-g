@@ -180,16 +180,19 @@ class Ajan2Testleri(unittest.TestCase):
             red_yolu = Path(gecici) / "nested" / "red.json"
             girdi.write_text(json.dumps(mesaj(uc_urun()), ensure_ascii=False), encoding="utf-8")
 
-            def calistir():
+            def calistir(*ek):
                 return subprocess.run(
                     [sys.executable, str(ROOT / "src" / "ajan2_calistir.py"), "--girdi", str(girdi),
-                     "--cikti", str(cikti_yolu), "--red_cikti", str(red_yolu), "--simdi", "2026-12-26T12:00:00Z"],
+                     "--cikti", str(cikti_yolu), "--red_cikti", str(red_yolu), "--simdi", "2026-12-26T12:00:00Z", *ek],
                     capture_output=True, text=True, encoding="utf-8", errors="replace",
                     env={**os.environ, "PYTHONIOENCODING": "utf-8"}, check=True)
 
             self.assertIn("ONAY:", calistir().stdout)
             self.assertEqual(json.loads(cikti_yolu.read_text(encoding="utf-8"))["durum"], "onay")
             self.assertFalse(red_yolu.exists())
+
+            calistir("--kampanya_sayisi", "2")
+            self.assertEqual(len(json.loads(cikti_yolu.read_text(encoding="utf-8"))["onerilen_urunler"]), 2)
 
             bos_trend = [urun("Polar", "Dagi", "Dagi Polar", 950.0, None)]
             girdi.write_text(json.dumps(mesaj(bos_trend), ensure_ascii=False), encoding="utf-8")

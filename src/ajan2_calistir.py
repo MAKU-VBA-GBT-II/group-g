@@ -42,7 +42,8 @@ def main():
     ap.add_argument("--girdi", type=Path, default=KOK / "data" / "ajan1-cikti.json")
     ap.add_argument("--cikti", type=Path, default=KOK / "data" / "ajan2-uretilen.json")
     ap.add_argument("--red_cikti", type=Path, default=KOK / "data" / "ajan2-red.json")
-    ap.add_argument("--oneri_sayisi", type=int, default=5)
+    ap.add_argument("--oneri_sayisi", "--kampanya_sayisi", dest="oneri_sayisi", type=int, default=5,
+                    help="Önerilecek ürün sayısı (--kampanya_sayisi: çekirdek geçiş dönemi takma adı)")
     ap.add_argument("--min_artis", type=float, default=0.0, help="Önerilecek ürünün en az trend artışı (%%); 0 = artışı sıfırdan büyük her ürün")
     ap.add_argument("--haric_urunler", nargs="*", default=[], help="Ajan 3'ün reddettiği ürünlerin urun_url değerleri")
     ap.add_argument("--simdi", default=None, help="Test için sabit zaman (YYYY-MM-DDTHH:MM:SSZ); verilmezse şu an (UTC)")
