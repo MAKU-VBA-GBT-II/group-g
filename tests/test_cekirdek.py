@@ -301,6 +301,33 @@ class TestCekirdekACP(unittest.TestCase):
                 self.assertNotIn(anahtar, ortam, f"{anahtar} alt süreç ortamından temizlenmeliydi")
             self.assertEqual(ortam.get("PRIMEBEE_NORMAL_VAR"), "korunmali")
 
+    def test_alt_surec_ortami_serpapi_anahtarini_korur_ve_logda_maskeler(self) -> None:
+        """Issue #136: SERPAPI_API_KEY Ajan 1 alt sürecine aktarılmalı ama runs/ kayıtlarında maskelenmelidir."""
+        from cekirdek import yollari_anonimize_et
+
+        sahte_anahtar = "serp-ornek-gizli-anahtar-123456"
+        with mock.patch.dict(
+            os.environ,
+            {"SERPAPI_API_KEY": sahte_anahtar, "OPENAI_API_KEY": "sk-test-openai"},
+            clear=False,
+        ):
+            cekirdek = CekirdekACP(config_path=self.config_path, arac_adi="mock")
+            ortam = cekirdek.alt_surec_ortami()
+            self.assertEqual(ortam.get("SERPAPI_API_KEY"), sahte_anahtar)
+            self.assertNotIn("OPENAI_API_KEY", ortam)
+
+            ham_log = {
+                "url": f"https://serpapi.com/search.json?engine=google_trends&q=polar&api_key={sahte_anahtar}",
+                "baska_url": "https://serpapi.com/search.json?api_key=baska_gizli_999&geo=TR",
+                "metin": f"Hata: SERPAPI_API_KEY={sahte_anahtar} anahtarı ile bağlanılamadı ({sahte_anahtar})",
+            }
+            temiz = yollari_anonimize_et(ham_log, KOK)
+            temiz_json = json.dumps(temiz, ensure_ascii=False)
+            self.assertNotIn(sahte_anahtar, temiz_json)
+            self.assertNotIn("baska_gizli_999", temiz_json)
+            self.assertIn("api_key=<API_KEY>", temiz["baska_url"])
+            self.assertIn("<SERPAPI_API_KEY>", temiz["metin"])
+
     def test_yanit_bekle_zaman_asimi_alt_sureci_sonlandirir(self) -> None:
         """Issue #120: Yanıt vermeyen ACP alt süreci zaman aşımında temizce sonlandırılmalıdır."""
         with tempfile.TemporaryDirectory() as gecici_dizin:
