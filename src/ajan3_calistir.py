@@ -26,22 +26,24 @@ def guvenli_yazdir(metin):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Ajan 3: CPA denetimi ve nihai onay/red çıktısı")
+    parser = argparse.ArgumentParser(description="Ajan 3: ürün, üretici, fiyat ve trend denetimi")
     parser.add_argument("--girdi", type=Path, default=KOK / "data" / "ajan2-uretilen.json")
     parser.add_argument("--cikti", type=Path, default=KOK / "data" / "ajan3-onay.json")
     parser.add_argument("--red-cikti", "--red_cikti", dest="red_cikti", type=Path, default=KOK / "data" / "ajan3-red.json")
     parser.add_argument("--simdi", default=None, help="Test için sabit UTC zaman (YYYY-MM-DDTHH:MM:SSZ)")
     parser.add_argument("--ajan1", type=Path, default=None,
-                        help="Ajan 1 çıktısı: benzerlik, kategori/bölge ve marka-ürün eşleşmesi ham veriden yeniden hesaplanır")
-    parser.add_argument("--sirket", type=Path, default=None,
-                        help="Şirket CSV'si (ör. data/kampanya-simulasyon-g3.csv): beklenen_donusum kanal geçmişinden yeniden hesaplanır")
+                        help="Ajan 1 çıktısı: ürün, üretici ve fiyat ham kayıtlarla karşılaştırılır")
+    parser.add_argument("--trend", type=Path, default=bagimsiz.TREND_CSV,
+                        help="Günlük arama ilgisi (varsayılan: data/trend-gunluk.csv); artış bundan yeniden hesaplanır")
+    # Çekirdek bu bayrağı hâlâ gönderiyor; #138 ile kampanya verisi kalktı, dosya okunmaz.
+    parser.add_argument("--sirket", type=Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     args.girdi = args.girdi if args.girdi.is_absolute() else KOK / args.girdi
     args.cikti = args.cikti if args.cikti.is_absolute() else KOK / args.cikti
     args.red_cikti = args.red_cikti if args.red_cikti.is_absolute() else KOK / args.red_cikti
 
-    ajan1 = sirket = None
+    ajan1 = None
     if args.ajan1 is not None:
         yol = args.ajan1 if args.ajan1.is_absolute() else KOK / args.ajan1
         try:
@@ -50,12 +52,15 @@ def main():
             sys.exit(f"HATA: Ajan 1 çıktısı okunamadı ({yol}): {hata}")
         if not isinstance(ajan1, dict) or not isinstance(ajan1.get("veriler"), list):
             sys.exit(f"HATA: Ajan 1 çıktısı 'veriler' listesi içeren bir zarf olmalı: {yol}")
-    if args.sirket is not None:
-        yol = args.sirket if args.sirket.is_absolute() else KOK / args.sirket
-        try:
-            sirket = bagimsiz.sirket_csv_oku(yol)
-        except (OSError, ValueError, KeyError) as hata:
-            sys.exit(f"HATA: Şirket CSV'si okunamadı ({yol}): {hata}")
+    try:
+        bagimsiz.ureticileri_oku()
+    except (OSError, ValueError) as hata:
+        sys.exit(f"HATA: Üretici listesi okunamadı ({bagimsiz.URETICI_CSV}): {hata}")
+    trend_yolu = args.trend if args.trend.is_absolute() else KOK / args.trend
+    try:
+        trend = bagimsiz.trend_oku(trend_yolu)
+    except (OSError, ValueError) as hata:
+        sys.exit(f"HATA: Trend kaydı okunamadı ({trend_yolu}): {hata}")
 
     if not args.girdi.exists():
         sys.exit(f"HATA: girdi dosyası bulunamadı: {args.girdi}")
@@ -78,15 +83,15 @@ def main():
         guvenli_yazdir(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
         return
 
-    sonuc = isleme.denetle(mesaj, simdi, ajan1=ajan1, sirket=sirket)
+    sonuc = isleme.denetle(mesaj, simdi, ajan1=ajan1, trend=trend)
     hedef = args.red_cikti if sonuc["durum"] == "red" else args.cikti
     hedef.parent.mkdir(parents=True, exist_ok=True)
     teslim.json_yaz(sonuc, hedef)
     if sonuc["durum"] == "red":
-        guvenli_yazdir(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} kampanya) -> {hedef}")
+        guvenli_yazdir(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} sorun) -> {hedef}")
     else:
         guvenli_yazdir(
-            f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} kampanya nihai rapora dahil -> {hedef}"
+            f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} ürün nihai rapora dahil -> {hedef}"
         )
 
 
