@@ -36,22 +36,19 @@ def denetle(mesaj, simdi=None, ajan1=None, trend=None):
                 "gerekce": gerekce_yaz(sorunlar),
                 "sorunlu_alanlar": sorunlar}
 
-    kabul_edilen = list(mesaj["onerilen_kampanyalar"])
+    kabul_edilen = list(mesaj["onerilen_urunler"])
     return {
         "durum": "onay", "gonderen_ajan": "ajan3", "hedef_ajan": "kullanici",
         "zaman_damgasi": simdi.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "oneri_id": mesaj["oneri_id"], "kaynak": mesaj["kaynak"],
         "nihai_rapor": {
-            "toplam_kampanya": len(kabul_edilen),
-            "onaylanan_kampanyalar": kabul_edilen,
-            "reddedilen_kampanyalar": [],
-            "mevsimsel_urun_kodlari": [
-                k["kampanya_kodu"] for k in kabul_edilen if k.get("trend_kanit") == bagimsiz.MEVSIMSEL
-            ],
+            "toplam_urun": len(kabul_edilen),
+            "onaylanan_urunler": kabul_edilen,
+            "mevsimsel_urunler": [u["urun_url"] for u in kabul_edilen if u.get("trend_kanit") == bagimsiz.MEVSIMSEL],
             "denetimler": {
                 "segment_uyumu": "gecti",
                 "katalog_eslesmesi": "gecti" if ajan1 is not None else "calistirilmadi",
-                "trend_kaniti": "gecti" if bagimsiz.katalog_modu(mesaj) else "calistirilmadi",
+                "trend_kaniti": "gecti",
             },
         },
     }

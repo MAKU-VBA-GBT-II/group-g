@@ -9,12 +9,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import ajan2_isle  # noqa: E402  (yalnızca uyum testinde)
 import ajan3_bagimsiz as bagimsiz  # noqa: E402
 import ajan3_isle as isleme  # noqa: E402
 
 SIMDI = datetime(2026, 12, 26, 12, 0, 0, tzinfo=timezone.utc)
-KOCAELISPOR_KOSUSU = ROOT / "runs" / "run-20261213-122027-957d98"
-A101_KOSUSU = ROOT / "runs" / "run-20261222-211533-362c7e"
 SON = date(2026, 11, 11)
 
 
@@ -25,24 +24,16 @@ def _json(yol):
 def zarf(**ek):
     """Tek ürünlü geçerli katalog önerisi (Twigy ev ayakkabısı); ek alanlar ürünü değiştirir."""
     mesaj = _json(ROOT / "tests" / "veri" / "ajan2-katalog.json")
-    mesaj["onerilen_kampanyalar"] = mesaj["onerilen_kampanyalar"][1:]
-    mesaj["onerilen_kampanyalar"][0].update(ek)
+    mesaj["onerilen_urunler"] = mesaj["onerilen_urunler"][1:]
+    mesaj["onerilen_urunler"][0].update(ek)
     return mesaj
 
 
 def ajan1(**ek):
-    urun = zarf()["onerilen_kampanyalar"][0]
+    urun = zarf()["onerilen_urunler"][0]
     kayit = {a: urun[a] for a in ("uretici", "urun_adi", "urun_tipi", "fiyat_tl", "fiyat_notu", "urun_url")}
     kayit.update(ek)
     return {"veriler": [], "katalog_urunleri": [kayit]}
-
-
-def onceki_zarf(**ek):
-    """Ajan 2'nin katalog biçimine geçmeden önceki çıktısı."""
-    urun = {"kampanya_kodu": "CMP-OPT-01", "yerli_marka": "Koton", "urun_tipi": "Çorap",
-            "aktuel_fiyat_bandi_tl": "200–580 TL", "trend_gerekcesi": "Mevsimsel seçim."}
-    urun.update(ek)
-    return {"aktuel_fiyat_min_tl": 150.0, "aktuel_fiyat_max_tl": 750.0, "onerilen_kampanyalar": [urun]}
 
 
 def trend(tip, onceki, son, cekim=SON + timedelta(days=1), gun=35):
@@ -66,11 +57,6 @@ class MetinYardimcilariTestleri(unittest.TestCase):
             with self.subTest(metin=temiz):
                 self.assertIsNone(bagimsiz.spor_gundem_bul(temiz))
 
-    def test_fiyat_bandi_turkce_sayi_bicimini_okur(self):
-        for metin, beklenen in (("1.800–2.400 TL", (1800.0, 2400.0)), ("399,90 - 549 TL", (399.9, 549.0)), ("uygun fiyat", None)):
-            with self.subTest(metin=metin):
-                self.assertEqual(bagimsiz.fiyat_bandi({"aktuel_fiyat_bandi_tl": metin}), beklenen)
-
 
 class SegmentDenetimiTestleri(unittest.TestCase):
     def test_uygun_urun_gecer_ve_perakendeci_adi_aranmaz(self):
@@ -91,7 +77,6 @@ class SegmentDenetimiTestleri(unittest.TestCase):
                 self.assertEqual(bagimsiz.segment_denetle(zarf(uretici=ad)), [])
 
     def test_listede_olmayan_uretici_reddedilir(self):
-        # Koton önceki biçimde geçerliydi; katalog ürününde yalnızca CSV'deki üreticiler geçer.
         for ad in ("Zara", "Koton"):
             with self.subTest(uretici=ad):
                 self.assertEqual(hatalar(bagimsiz.segment_denetle(zarf(uretici=ad))), [("uretici", "segment_uyumsuzlugu")])
@@ -112,21 +97,23 @@ class SegmentDenetimiTestleri(unittest.TestCase):
                 self.assertEqual(hatalar(bagimsiz.segment_denetle(zarf(fiyat_tl=fiyat))), [("fiyat_tl", "gecersiz_deger")])
 
     def test_eksik_alanlar_reddedilir(self):
-        for alan in bagimsiz.KATALOG_ALANLARI:
+        for alan in bagimsiz.ZORUNLU_ALANLAR:
             with self.subTest(alan=alan):
                 self.assertIn((alan, "eksik_alan"), hatalar(bagimsiz.segment_denetle(zarf(**{alan: ""}))))
         mesaj = zarf()
-        del mesaj["onerilen_kampanyalar"][0]["fiyat_tl"]
+        del mesaj["onerilen_urunler"][0]["fiyat_tl"]
         self.assertEqual(hatalar(bagimsiz.segment_denetle(mesaj)), [("fiyat_tl", "eksik_alan")])
 
     def test_ayni_urun_iki_kez_onerilemez(self):
         mesaj = zarf()
-        mesaj["onerilen_kampanyalar"].append({**mesaj["onerilen_kampanyalar"][0], "kampanya_kodu": "CMP-OPT-09"})
+        mesaj["onerilen_urunler"].append({**mesaj["onerilen_urunler"][0], "sira": 9})
         self.assertEqual(hatalar(bagimsiz.segment_denetle(mesaj)), [("urun_url", "yinelenen_kayit")])
 
-    def test_urunsuz_reklam_onerisi_reddedilir(self):
-        mesaj = _json(ROOT / "data" / "ornek-ajan2.json")
-        self.assertIn(("urun_tipi", "eksik_alan"), hatalar(bagimsiz.segment_denetle(mesaj)))
+    def test_red_kaydi_urunun_baglantisini_tasir(self):
+        """Çekirdek reddedilen ürünü bu bağlantıyla dışarıda bırakıp yerine başkasını ister (#131)."""
+        mesaj = zarf(fiyat_tl=90000.0)
+        sorun = isleme.denetle(mesaj, SIMDI, trend=[])["sorunlu_alanlar"][0]
+        self.assertEqual((sorun["urun_url"], sorun["sira"]), (mesaj["onerilen_urunler"][0]["urun_url"], 2))
 
 
 class KatalogDenetimiTestleri(unittest.TestCase):
@@ -137,7 +124,7 @@ class KatalogDenetimiTestleri(unittest.TestCase):
         self.assertEqual(sonuc["durum"], "onay", sonuc.get("sorunlu_alanlar"))
         self.assertEqual(sonuc["nihai_rapor"]["denetimler"],
                          {"segment_uyumu": "gecti", "katalog_eslesmesi": "gecti", "trend_kaniti": "gecti"})
-        self.assertEqual(sonuc["nihai_rapor"]["mevsimsel_urun_kodlari"], ["CMP-OPT-01", "CMP-OPT-02"])
+        self.assertEqual(sonuc["nihai_rapor"]["mevsimsel_urunler"], [u["urun_url"] for u in mesaj["onerilen_urunler"]])
 
     def test_katalogda_olmayan_urun_reddedilir(self):
         mesaj = zarf(urun_url="https://www.twigy.com/uydurma-urun/")
@@ -213,29 +200,38 @@ class TrendDenetimiTestleri(unittest.TestCase):
             self.assertEqual(round(bagimsiz.trend_artisi("Bot", bagimsiz.trend_oku(yol))[0]), 50)
 
 
-class OncekiBicimTestleri(unittest.TestCase):
-    def test_22_aralik_pijama_takimi_reklam_kanali_yuzunden_elenmez(self):
-        """#131: aynı üç ürün, 123,46 TL CPA'lı Koton Pijama dahil, onaylanır."""
-        mesaj = _json(A101_KOSUSU / "tur2-ajan2-cikti.json")
-        sonuc = isleme.denetle(mesaj, SIMDI, ajan1=_json(A101_KOSUSU / "tur1-ajan1-cikti.json"))
+class Ajan2UyumTestleri(unittest.TestCase):
+    """Gerçek Ajan 2 kodu -> Ajan 3: iki ajan aynı günlük sayılardan aynı sonuca varmalı."""
+
+    def _ajan1(self):
+        def urun(uretici, ad, tip, fiyat, url, artis):
+            return {"uretici": uretici, "urun_adi": ad, "urun_tipi": tip, "fiyat_tl": fiyat, "urun_url": url,
+                    "trend_artis_yuzdesi": artis, "trend_tarihi": SON.isoformat()}
+        return {"aktuel_fiyat_min_tl": 150.0, "aktuel_fiyat_max_tl": 1500.0, "veriler": [], "katalog_urunleri": [
+            urun("Vicco", "Kız Çocuk Bot", "Bot", 1250.0, "https://www.vicco.com.tr/bot", 51.9),
+            urun("Cottonhill", "Kadın Pijama Takımı", "Pijama", 659.0, "https://www.cottonhill.com.tr/pijama", 37.7),
+            urun("Dagi", "Kadın Pijama Takımı", "Pijama", 899.0, "https://www.dagi.com.tr/pijama", 37.7),
+        ]}
+
+    KAYITLAR = trend("Bot", 33.5, 50.9) + trend("Pijama", 44.8, 61.7)
+
+    def test_ajan2_onerisi_onaylanir_pijama_elenmez(self):
+        kaynak = self._ajan1()
+        sonuc = isleme.denetle(ajan2_isle.uret(kaynak, SIMDI, 2), SIMDI, ajan1=kaynak, trend=self.KAYITLAR)
         self.assertEqual(sonuc["durum"], "onay", sonuc.get("sorunlu_alanlar"))
-        self.assertIn("Pijama Takımı", [k["urun_tipi"] for k in sonuc["nihai_rapor"]["onaylanan_kampanyalar"]])
-        self.assertEqual(sonuc["nihai_rapor"]["denetimler"]["trend_kaniti"], "calistirilmadi")
+        self.assertEqual([u["urun_tipi"] for u in sonuc["nihai_rapor"]["onaylanan_urunler"]], ["Bot", "Pijama"])
+        self.assertEqual(sonuc["nihai_rapor"]["mevsimsel_urunler"], [])
 
-    def test_13_aralik_kocaelispor_onayi_reddedilir(self):
-        sonuc = isleme.denetle(_json(KOCAELISPOR_KOSUSU / "tur4-ajan2-cikti.json"), SIMDI)
-        segment = {s["kampanya_kodu"] for s in sonuc["sorunlu_alanlar"] if s["hata_turu"] == "segment_uyumsuzlugu"}
-        self.assertEqual((sonuc["durum"], segment), ("red", {"CMP-OPT-01", "CMP-OPT-02"}))
-
-    def test_bant_disi_ve_kaynaksiz_urun_reddedilir(self):
-        self.assertEqual(hatalar(bagimsiz.segment_denetle(onceki_zarf(aktuel_fiyat_bandi_tl="1.800–2.400 TL"))),
-                         [("aktuel_fiyat_bandi_tl", "segment_uyumsuzlugu")])
-        self.assertEqual(hatalar(bagimsiz.katalog_denetle(onceki_zarf(), {"veriler": []})), [("yerli_marka", "ham_veri_uyumsuzlugu")])
-
-    def test_bir_urun_katalog_bicimindeyse_hepsi_katalog_kurallarina_uyar(self):
-        mesaj = zarf()
-        mesaj["onerilen_kampanyalar"] += onceki_zarf()["onerilen_kampanyalar"]
-        self.assertIn(("urun_url", "eksik_alan"), hatalar(bagimsiz.segment_denetle(mesaj)))
+    def test_reddedilen_urunun_yerine_baskasi_gelir_ve_onaylanir(self):
+        kaynak = self._ajan1()
+        ilk = ajan2_isle.uret(kaynak, SIMDI, 2)
+        ilk["onerilen_urunler"][1]["fiyat_tl"] = 90000.0
+        red = isleme.denetle(ilk, SIMDI, ajan1=kaynak, trend=self.KAYITLAR)
+        haric = {s["urun_url"] for s in red["sorunlu_alanlar"]}
+        self.assertEqual(haric, {"https://www.cottonhill.com.tr/pijama"})
+        ikinci = isleme.denetle(ajan2_isle.uret(kaynak, SIMDI, 2, haric), SIMDI, ajan1=kaynak, trend=self.KAYITLAR)
+        self.assertEqual(ikinci["durum"], "onay", ikinci.get("sorunlu_alanlar"))
+        self.assertEqual([u["uretici"] for u in ikinci["nihai_rapor"]["onaylanan_urunler"]], ["Vicco", "Dagi"])
 
 
 class GerekceVeCliTestleri(unittest.TestCase):

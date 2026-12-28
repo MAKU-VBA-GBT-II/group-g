@@ -208,10 +208,11 @@ class TestPerakendeAkisi(unittest.TestCase):
         self.assertEqual(zarf["durum"], "onay")
         self.assertEqual({k["uretici"] for k in zarf["veriler"]}, {"Bross", "Twigy"})
         kayit = next(k for k in zarf["veriler"] if k["uretici"] == "Bross")
-        self.assertEqual((kayit["yerli_marka"], kayit["urun_tipi"], kayit["fiyat_tl"]), ("Bross", "Çorap", 349.89))
+        self.assertEqual((kayit["urun_tipi"], kayit["fiyat_tl"]), ("Çorap", 349.89))
         self.assertEqual(kayit["urun_url"], BROSS[0]["url"])
         self.assertEqual((kayit["kaynak"], kayit["trend_kanit"]), ("Marka Sitesi", "mevsimsel"))
-        self.assertFalse([alan for alan in kayit if "cpa" in alan], "#131: Ajan 1 çıktısında CPA alanı olmamalı")
+        yasak = ("cpa", "reklam", "perakendeci", "trend_puani")  # #131, #136, #137, #138
+        self.assertFalse([alan for alan in [*zarf, *kayit] if any(y in alan for y in yasak)])
         self.assertEqual(len(zarf["katalog_urunleri"]), 2)
 
     def test_trend_alanlari_her_katalog_urununde_ve_kayitta(self):
@@ -224,6 +225,10 @@ class TestPerakendeAkisi(unittest.TestCase):
         for liste in (zarf["katalog_urunleri"], zarf["veriler"]):
             artis = {u["uretici"]: (u["trend_artis_yuzdesi"], u["trend_notu"]) for u in liste}
             self.assertEqual(artis, {"Bross": (50.0, "güncel"), "Twigy": (None, "trend verisi alınamadı")})
+        kanit = {u["uretici"]: (u["trend_kanit"], u["trend_gerekcesi"]) for u in zarf["veriler"]}
+        self.assertEqual(kanit["Bross"][0], "canli_trend")
+        self.assertIn("%50,0 arttı", kanit["Bross"][1])
+        self.assertEqual(kanit["Twigy"][0], "mevsimsel")
 
     def test_acilmayan_site_programi_durdurmaz_eksik_yazilir(self):
         zarf = self._calistir({BROSS_SAYFA: BROSS})
@@ -244,13 +249,14 @@ class TestPerakendeAkisi(unittest.TestCase):
         self.assertEqual((zarf["durum"], zarf["katalog_urunleri"]), ("red", []))
 
     def test_cli_perakende_bayraklarini_kabul_eder(self):
-        with patch.object(sys, "argv", ["x", "--hedef-perakendeci", "BİM", "--fiyat-min", "100", "--fiyat-max", "500",
+        with patch.object(sys, "argv", ["x", "--fiyat-min", "100", "--fiyat-max", "500",
                                          "--urun-sayisi", "2"]), \
                 patch("ajan1_toplayici.calistir", return_value={"durum": "onay", "toplam_kayit": 0}) as c:
             a1.main()
         kw = c.call_args.kwargs
-        self.assertEqual((kw["mod"], kw["hedef_perakendeci"], kw["fiyat_min_tl"], kw["fiyat_max_tl"], kw["urun_sayisi"]),
-                         ("perakende", "BİM", 100.0, 500.0, 2))
+        self.assertEqual((kw["mod"], kw["fiyat_min_tl"], kw["fiyat_max_tl"], kw["urun_sayisi"]),
+                         ("perakende", 100.0, 500.0, 2))
+        self.assertNotIn("hedef_perakendeci", kw)
 
     def test_trends_kategori_numaralari_dogru(self):
         self.assertEqual(pr.TRENDS_KATEGORILERI["GuzellikModa"][0], 2)

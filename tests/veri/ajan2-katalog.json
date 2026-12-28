@@ -8,9 +8,9 @@
   "uretim_zamani": "2026-12-26T11:30:00Z",
   "aktuel_fiyat_min_tl": 150.0,
   "aktuel_fiyat_max_tl": 1500.0,
-  "onerilen_kampanyalar": [
+  "onerilen_urunler": [
     {
-      "kampanya_kodu": "CMP-OPT-01",
+      "sira": 1,
       "uretici": "Anıl",
       "urun_adi": "Erkek Modal Uzun Kol İçlik (2955)",
       "urun_tipi": "Termal Giyim",
@@ -24,7 +24,7 @@
       "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
     },
     {
-      "kampanya_kodu": "CMP-OPT-02",
+      "sira": 2,
       "uretici": "Twigy",
       "urun_adi": "Angel Kadın Peluş Ev Ayakkabısı Bej 37/41",
       "urun_tipi": "Ev Ayakkabısı",

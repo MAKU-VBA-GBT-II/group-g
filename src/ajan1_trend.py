@@ -179,6 +179,18 @@ def trend_bilgisi(urun_tipi: str, kayitlar: list[dict[str, Any]], bugun: date) -
             "trend_kaynagi": None, "trend_cekim_tarihi": None}
 
 
+def kanit_yaz(urun: dict[str, Any]) -> dict[str, str]:
+    """Artış varsa sayıyı gerekçe yapar; yoksa ürünün mevsime göre seçildiğini açıkça yazar (sabit puan yok)."""
+    tip, artis, tarih = urun["urun_tipi"], urun["trend_artis_yuzdesi"], urun["trend_tarihi"]
+    if artis is not None and artis > 0:
+        sayi = f"{artis:.1f}".replace(".", ",")
+        return {"trend_kanit": "canli_trend",
+                "trend_gerekcesi": f"{tip} aramaları son 7 günde %{sayi} arttı ({tarih} itibarıyla)."}
+    neden = urun["trend_notu"] if artis is None else f"arama artışı yok, {tarih} itibarıyla"
+    return {"trend_kanit": "mevsimsel",
+            "trend_gerekcesi": f"Mevsime uygun ürün tipi olarak seçildi ({neden}); trend kanıtı değildir."}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=f"Günlük arama ilgisini SerpApi'den alıp kaydeder (#136); anahtar: {ANAHTAR_ADI}")
     parser.parse_args()

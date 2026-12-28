@@ -21,102 +21,113 @@
 
 ---
 
-## 2. Ajan 1 ➔ Ajan 2 Mesaj Formatı (Web Verisi)
+## 2. Ajan 1 ➔ Ajan 2 Mesaj Formatı (Katalog Ürünleri ve Arama Artışı)
 
-Ajan 1 (Web Veri Toplayıcı), açık reklam kütüphanesinden (Meta Ad Library) ve Google Trends'ten çektiği piyasa verilerini aşağıdaki şemayla Ajan 2'ye teslim eder:
+Ajan 1, yerli üreticilerin kataloglarından ürünleri (#135) ve ürün tiplerinin arama artışını (#136) toplayıp Ajan 2'ye teslim eder.
 
-### 2.1. Şema Alanları
+### 2.1. Ürün Alanları
 
-| Alan Adı | Tip | Zorunlu? | Açıklama |
-|---|---|:---:|---|
-| `reklam_id` | String | Evet | Reklamın benzersiz kayıt kimliği (Örn: `RAD-202611-001`) |
-| `kaynak` | String | Evet | Verinin çekildiği platform: `Meta Ad Library` veya `Google Trends` |
-| `uretim_zamani` | String | Evet | Çekilme zamanı (ISO 8601: `2026-11-27T10:15:00Z`) |
-| `kategori` | String | Evet | Sektör/ürün kategorisi (`Moda`, `Elektronik`, `Kozmetik` vb.) |
-| `hedef_bolge` | String | Evet | Coğrafi pazar (`TR-Marmara`, `TR-Genel` vb.) |
-| `reklam_baslik` | String | Evet | Rakipten çekilen reklam başlığı |
-| `reklam_metni` | String | Evet | Rakipten çekilen reklam gövde metni |
-| `reklam_formati` | String | Evet | Reklam türü: `Metin`, `Gorsel`, `Video` |
-| `trend_kelime` | String | Evet | Google Trends'te yükselen anahtar kelime |
-| `trend_puani` | Integer | Evet | Arama trend ilgi puanı ($0 - 100$) |
+Bu alanlar hem `katalog_urunleri` içindeki her üründe hem `veriler` kayıtlarında vardır. Ajan 2 önerilerini `katalog_urunleri` listesinden seçer.
 
-> **#131:** `tahmini_rakip_cpa_tl` alanı kaldırıldı. Değer web'den değil sentetik şirket verisinden geliyordu ve üründen bağımsızdı. Eski `runs/` kayıtlarında görülebilir; Ajan 2 bu alanı artık aramaz.
+| Alan Adı | Tip | Açıklama |
+|---|---|---|
+| `uretici` | String | Ürünün üreticisi; `data/yerli-ureticiler.csv` listesinden (#135). Ör. `Anıl`, `Bross`, `Twigy` |
+| `urun_adi` | String | Katalogdaki ürün adı |
+| `urun_tipi` | String | Katalogdaki ürün adından bulunur. Ör. `Bot`, `Pijama`, `Termal Giyim`, `Çorap` |
+| `fiyat_tl` | Float / null | Katalogdaki güncel fiyat; yoksa `null`, uydurulmaz |
+| `fiyat_notu` | String | `katalog fiyatı` veya `fiyat yok` |
+| `urun_url` | String | Ürünün katalogdaki bağlantısı |
+| `toplama_zamani` | String | Ürünün katalogdan okunduğu an (ISO 8601) |
+| `trend_artis_yuzdesi` | Float / null | Ürün tipinin arama artışı, yüzde olarak (#136): `51.9` = %51,9; azalışta eksi. Veri yoksa `null` |
+| `trend_tarihi` | String / null | Artış hesabındaki son günün tarihi (`YYYY-AA-GG`) |
+| `trend_notu` | String | `güncel`, eski kayıt kullanıldıysa tarihi, veri yoksa `trend verisi alınamadı`, sayılar güvenilir değilse `trend verisi yetersiz (…)` |
+| `trend_kaynagi` | String / null | `Google Trends (SerpApi üzerinden)`; veri yoksa `null` |
+| `trend_cekim_tarihi` | String / null | Sayıların SerpApi'den alındığı gün (`YYYY-AA-GG`) |
 
-### 2.2. Örnek JSON Zarfı (`Ajan 1 ➔ Ajan 2`)
+`veriler` kayıtlarında ayrıca şunlar bulunur:
+
+| Alan Adı | Tip | Açıklama |
+|---|---|---|
+| `kaynak` | String | `Marka Sitesi` |
+| `uretim_zamani` | String | `toplama_zamani` ile aynı (ISO 8601 UTC) |
+| `kategori` | String | Daima `Moda` |
+| `hedef_bolge` | String | Coğrafi pazar (`TR-Marmara`, `TR-Genel` vb.) |
+| `trend_kanit` | String | `canli_trend`: arama artışı sıfırdan büyük · `mevsimsel`: artış yok ya da veri alınamadı, trend kanıtı değildir |
+| `trend_gerekcesi` | String | Artış yüzdesi ve tarihi ya da neden mevsimsel seçildiği |
+
+### 2.2. Zarf Alanları
+
+| Alan Adı | Tip | Açıklama |
+|---|---|---|
+| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Float | İstenen aktüel fiyat bandı (varsayılan 150–750 TL) |
+| `veriler` | List | Üreticilere dağıtılmış, bant içi seçilmiş ürünler |
+| `katalog_urunleri` | List | Kataloglardan okunan bütün ürünler; reddedilen ürünün yerine buradan başkası seçilir |
+| `eksik_kaynaklar` | List | `{uretici, neden}`: bu koşuda ürün alınamayan üreticiler; program diğerleriyle devam eder |
+| `elenen_trendler` | List | Google Trends listesinden elenen başlıklar ve nedenleri |
+
+Bant içinde hiç üretici ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
+
+> **Kaldırılan alanlar:** `tahmini_rakip_cpa_tl` (#131), `trend_puani` ve sabit 40 puanı (#136), `hedef_perakendeci` (#137), `reklam_id`, `reklam_baslik`, `reklam_metni`, `reklam_formati` (#138). `yerli_marka`, `aktuel_fiyat_bandi_tl` ve `ornek_urunler` yerine `uretici`, `fiyat_tl` ve `urun_adi` kullanılır. Eski `runs/` kayıtlarında görülebilirler.
+
+### 2.3. Örnek JSON Zarfı (`Ajan 1 ➔ Ajan 2`)
 
 ```json
 {
   "durum": "onay",
   "gonderen_ajan": "ajan1",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-11-27T10:15:30Z",
+  "zaman_damgasi": "2026-12-28T11:16:25Z",
   "kategori": "Moda",
-  "toplam_kayit": 2,
+  "toplam_kayit": 1,
   "veriler": [
     {
-      "reklam_id": "RAD-202611-001",
-      "kaynak": "Meta Ad Library",
-      "uretim_zamani": "2026-11-27T10:14:22Z",
+      "kaynak": "Marka Sitesi",
+      "uretim_zamani": "2026-12-28T11:15:31Z",
       "kategori": "Moda",
       "hedef_bolge": "TR-Marmara",
-      "reklam_baslik": "Kış Sezonu Mont ve Kabanlarda %40 İndirim",
-      "reklam_metni": "Yeni sezon su geçirmez mont modellerinde kaçırılmayacak fırsatları hemen keşfedin. Ücretsiz kargo!",
-      "reklam_formati": "Gorsel",
-      "trend_kelime": "kis-sezonu",
-      "trend_puani": 85
-    },
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Uzun Kol Sweatshirt Pijama Takımı 11579",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1910.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/kadin-uzun-kol-t-shirt-ve-pantolon-takim-14174",
+      "toplama_zamani": "2026-12-28T11:15:31Z",
+      "trend_artis_yuzdesi": 14.1,
+      "trend_tarihi": "2026-12-27",
+      "trend_notu": "güncel",
+      "trend_kaynagi": "Google Trends (SerpApi üzerinden)",
+      "trend_cekim_tarihi": "2026-12-28",
+      "trend_kanit": "canli_trend",
+      "trend_gerekcesi": "Pijama aramaları son 7 günde %14,1 arttı (2026-12-27 itibarıyla)."
+    }
+  ],
+  "mod": "perakende",
+  "aktuel_fiyat_min_tl": 150.0,
+  "aktuel_fiyat_max_tl": 1500.0,
+  "katalog_urunleri": [
     {
-      "reklam_id": "RAD-202611-002",
-      "kaynak": "Meta Ad Library",
-      "uretim_zamani": "2026-11-27T10:14:45Z",
-      "kategori": "Moda",
-      "hedef_bolge": "TR-Marmara",
-      "reklam_baslik": "Termal İçlik ve Polar Modelleri",
-      "reklam_metni": "Soğuk havalara hazır mısınız? Termal giyimde 3 al 2 öde fırsatı sepetinizde sizi bekliyor.",
-      "reklam_formati": "Metin",
-      "trend_kelime": "termal-iclik",
-      "trend_puani": 74
+      "uretici": "Anıl",
+      "urun_adi": "Anıl Kadın Uzun Kol Sweatshirt Pijama Takımı 11579",
+      "urun_tipi": "Pijama",
+      "fiyat_tl": 1910.9,
+      "fiyat_notu": "katalog fiyatı",
+      "urun_url": "https://www.anil.com.tr/kadin-uzun-kol-t-shirt-ve-pantolon-takim-14174",
+      "toplama_zamani": "2026-12-28T11:15:31Z",
+      "trend_artis_yuzdesi": 14.1,
+      "trend_tarihi": "2026-12-27",
+      "trend_notu": "güncel",
+      "trend_kaynagi": "Google Trends (SerpApi üzerinden)",
+      "trend_cekim_tarihi": "2026-12-28"
+    }
+  ],
+  "eksik_kaynaklar": [
+    {
+      "uretici": "Jump",
+      "neden": "pasif: ürün listesi otomatik tarayıcıda boş geliyor"
     }
   ]
 }
 ```
-
----
-
-### 2.3. Perakende Modu Ek Alanları (#118 — yerli perakendeci aktüel giyim–ayakkabı)
-
-Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu alanlar **aynen korunur** (Ajan 2 geriye uyumludur); her kayda ve zarfa aşağıdaki alanlar eklenir. Alan adları PR #123'teki ortak sözleşmeyle aynıdır.
-
-| Alan Adı | Düzey | Tip | Açıklama |
-|---|---|---|---|
-| `kaynak` | Kayıt | String | Canlı Google Trends yükselişiyle desteklenen üründe `Google Trends`; trend kanıtı olmayan, fiyatı marka sitesinden alınan üründe `Marka Sitesi` (yeni geçerli değer) |
-| `kategori` | Kayıt | String | Perakende modunda daima `Moda`; Spor'a sessizce düşülmez |
-| `hedef_perakendeci` | Zarf + Kayıt | String | `A101`, `BİM`, `Şok` veya `Migros` |
-| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Zarf | Float | İstenen aktüel fiyat bandı (varsayılan 150–750 TL) |
-| `aktuel_fiyat_min_tl` / `aktuel_fiyat_max_tl` | Kayıt | Float | Ürünün katalog fiyatı (kayıt tek ürün olduğu için ikisi aynıdır) |
-| `uretici` | Kayıt | String | Ürünün üreticisi; `data/yerli-ureticiler.csv` listesinden (#135). Ör. `Anıl`, `Bross`, `Twigy` |
-| `urun_adi` | Kayıt | String | Katalogdaki ürün adı |
-| `fiyat_tl` | Kayıt | Float / null | Katalogdaki güncel fiyat; yoksa `null`, uydurulmaz |
-| `fiyat_notu` | Kayıt | String | `katalog fiyatı` veya `fiyat yok` |
-| `urun_url` | Kayıt | String | Ürünün katalogdaki bağlantısı |
-| `toplama_zamani` | Kayıt | String | Ürünün katalogdan okunduğu an (ISO 8601) |
-| `trend_artis_yuzdesi` | Kayıt | Float / null | Ürün tipinin arama artışı, yüzde olarak (#136): `51.9` = %51,9; azalışta eksi. Veri yoksa `null` |
-| `trend_tarihi` | Kayıt | String / null | Artış hesabındaki son günün tarihi (`YYYY-AA-GG`) |
-| `trend_notu` | Kayıt | String | `güncel`, eski kayıt kullanıldıysa tarihi, veri yoksa `trend verisi alınamadı`, sayılar güvenilir değilse `trend verisi yetersiz (…)` |
-| `trend_kaynagi` | Kayıt | String / null | `Google Trends (SerpApi üzerinden)`; veri yoksa `null` |
-| `trend_cekim_tarihi` | Kayıt | String / null | Sayıların SerpApi'den alındığı gün (`YYYY-AA-GG`) |
-| `yerli_marka` | Kayıt | String | `uretici` ile aynı değer; Ajan 2 ve Ajan 3 yeni alanlara geçene kadar korunur |
-| `urun_tipi` | Kayıt | String | Katalogdaki ürün adından bulunur. Ör. `Bot`, `Pijama`, `Termal Giyim`, `Çorap` |
-| `aktuel_fiyat_bandi_tl` | Kayıt | String | Okunabilir fiyat, ör. `350–350 TL` |
-| `ornek_urunler` | Kayıt | List | Tek öğe: önerilen ürünün `{ad, fiyat_tl}` bilgisi |
-| `trend_kanit` | Kayıt | String | `canli_trend` (Google Trends'te o gün yükselen eşleşme var) veya `mevsimsel` (yok; mevsime göre seçildi, trend kanıtı değildir) |
-| `trend_gerekcesi` | Kayıt | String | Trend bağlantısının kısa, dürüst açıklaması |
-| `trend_puani` | Kayıt | Integer | `canli_trend`'de `hacim_puana_cevir()` sonucu; `mevsimsel`'de sabit `40` (öncelik puanı, Google indeksi değil) |
-| `elenen_trendler` | Zarf | List | `{trend, neden, detay}`; `neden`: `luks_marka` (ör. Hermès), `spor_gundem`, `kapsam_disi` |
-| `katalog_urunleri` | Zarf | List | Kataloglardan okunan bütün ürünler: `{uretici, urun_adi, urun_tipi, fiyat_tl, fiyat_notu, urun_url, toplama_zamani, trend_artis_yuzdesi, trend_tarihi, trend_notu, trend_kaynagi, trend_cekim_tarihi}` (#135, #136) |
-| `eksik_kaynaklar` | Zarf | List | `{uretici, neden}`: bu koşuda ürün alınamayan üreticiler; program diğerleriyle devam eder |
-
-Kayıtlar farklı üreticilere dağıtılır ve her üreticiden en az bir uygun ürün eklenir; böylece bir ürün reddedilirse yerine başkası konabilir. Bant içinde hiç üretici ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyumsuzlugu"` gerekçeli red zarfı üretir.
 
 ---
 

@@ -20,5 +20,6 @@ Windows, macOS ve Linux'ta `.venv` içindeki Python yorumlayıcısını kullanı
 - Fiyat ve yüzde alanları 2 ondalık basamakla yazılır.
 - Red zarfı `durum`, `gonderen_ajan`, `hedef_ajan`, `zaman_damgasi`, `gerekce` ve `sorunlu_alanlar` alanlarını eksiksiz taşır.
 - Ürün denetimindeki `hata_turu` değerleri: `segment_uyumsuzlugu`, `ham_veri_uyumsuzlugu`, `trend_kaniti_yok`, `eksik_alan`, `gecersiz_deger`, `yinelenen_kayit`.
-- Onayda `nihai_rapor.denetimler` hangi denetimlerin çalıştığını gösterir: `segment_uyumu`, `katalog_eslesmesi`, `trend_kaniti` (`gecti` veya `calistirilmadi`).
+- Onayda `nihai_rapor` şu alanları taşır: `toplam_urun`, `onaylanan_urunler`, `mevsimsel_urunler`, `denetimler`.
+- `denetimler` hangi denetimlerin çalıştığını gösterir: `segment_uyumu`, `katalog_eslesmesi`, `trend_kaniti` (`gecti`; `--ajan1` verilmediyse katalog için `calistirilmadi`).
 - Gerçek kişi veya PII eklenmez.
