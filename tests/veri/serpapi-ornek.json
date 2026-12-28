@@ -1,0 +1,751 @@
+{
+ "_not": "Sayılar test içindir, gerçek ölçüm değildir; biçim serpapi.com/google-trends-api belgesinden.",
+ "search_parameters": {
+  "engine": "google_trends",
+  "q": "kadın bot,polar",
+  "data_type": "TIMESERIES"
+ },
+ "interest_over_time": {
+  "timeline_data": [
+   {
+    "date": "Oct 03, 2026",
+    "timestamp": "1790985600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 04, 2026",
+    "timestamp": "1791072000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 05, 2026",
+    "timestamp": "1791158400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 06, 2026",
+    "timestamp": "1791244800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 07, 2026",
+    "timestamp": "1791331200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 08, 2026",
+    "timestamp": "1791417600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 09, 2026",
+    "timestamp": "1791504000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 10, 2026",
+    "timestamp": "1791590400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 11, 2026",
+    "timestamp": "1791676800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 12, 2026",
+    "timestamp": "1791763200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 13, 2026",
+    "timestamp": "1791849600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 14, 2026",
+    "timestamp": "1791936000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 15, 2026",
+    "timestamp": "1792022400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 16, 2026",
+    "timestamp": "1792108800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 17, 2026",
+    "timestamp": "1792195200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 18, 2026",
+    "timestamp": "1792281600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 19, 2026",
+    "timestamp": "1792368000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 20, 2026",
+    "timestamp": "1792454400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 21, 2026",
+    "timestamp": "1792540800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 22, 2026",
+    "timestamp": "1792627200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 23, 2026",
+    "timestamp": "1792713600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 24, 2026",
+    "timestamp": "1792800000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 25, 2026",
+    "timestamp": "1792886400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 26, 2026",
+    "timestamp": "1792972800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 27, 2026",
+    "timestamp": "1793059200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 28, 2026",
+    "timestamp": "1793145600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 29, 2026",
+    "timestamp": "1793232000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 30, 2026",
+    "timestamp": "1793318400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Oct 31, 2026",
+    "timestamp": "1793404800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Nov 01, 2026",
+    "timestamp": "1793491200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Nov 02, 2026",
+    "timestamp": "1793577600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Nov 03, 2026",
+    "timestamp": "1793664000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Nov 04, 2026",
+    "timestamp": "1793750400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "40",
+      "extracted_value": 40
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "40",
+      "extracted_value": 40
+     }
+    ]
+   },
+   {
+    "date": "Nov 05, 2026",
+    "timestamp": "1793836800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 06, 2026",
+    "timestamp": "1793923200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 07, 2026",
+    "timestamp": "1794009600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 08, 2026",
+    "timestamp": "1794096000",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 09, 2026",
+    "timestamp": "1794182400",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 10, 2026",
+    "timestamp": "1794268800",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 11, 2026",
+    "timestamp": "1794355200",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ]
+   },
+   {
+    "date": "Nov 12, 2026",
+    "timestamp": "1794441600",
+    "values": [
+     {
+      "query": "kadın bot",
+      "query_index": 0,
+      "value": "60",
+      "extracted_value": 60
+     },
+     {
+      "query": "polar",
+      "query_index": 1,
+      "value": "20",
+      "extracted_value": 20
+     }
+    ],
+    "partial_data": true
+   }
+  ]
+ }
+}

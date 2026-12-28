@@ -111,3 +111,21 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 | `kontrol_tarihi` | Kanıtın ve `robots.txt` dosyasının kontrol edildiği tarih |
 | `toplama` | `aktif` veya nedeniyle birlikte `pasif: …` |
 | `katalog_sayfalari` | Okunacak katalog sayfaları, `\|` ile ayrılır |
+
+---
+
+## 6. Günlük Arama İlgisi (#136)
+
+`data/trend-gunluk.csv`: Google Trends'in günlük sayıları (Türkiye, son 90 gün), SerpApi'nin ücretsiz planıyla alınır. Anahtar yalnız `SERPAPI_API_KEY` ortam değişkeninden okunur, depoya yazılmaz. Hesap `src/ajan1_trend.py` içindedir:
+
+**Artış = son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1**
+
+| Alan | Açıklama |
+|---|---|
+| `cekim_tarihi` | Verinin alındığı gün; aynı gün aynı ürün tipi ikinci kez eklenmez |
+| `urun_tipi` | Katalogdaki ürün tipi |
+| `arama` | Google Trends'te aranan kelime (bir sorguda en fazla 5) |
+| `tarih` | Sayının ait olduğu gün (çekim günü bitmediği için alınmaz) |
+| `ilgi` | 0–100 arası ilgi; `<1` değeri 0,5 yazılır. Farklı aramaların ham sayıları karşılaştırılmaz, artış yüzdeleri karşılaştırılır |
+
+Az aranan kelimeler çok arananlarla aynı sorguda 0–1'e yuvarlandığı için sorgular arama hacmine göre gruplanır (`ARAMA_GRUPLARI`, 5 sorgu). 35 günün biri eksikse ya da önceki 28 günün ortalaması 5'in altındaysa artış hesaplanmaz, "trend verisi yetersiz" yazılır. O gün veri gelmezse tarihi belli son kayıt kullanılır; o da yoksa artış boş kalır ve "trend verisi alınamadı" yazılır.

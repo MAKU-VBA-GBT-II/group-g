@@ -9,7 +9,7 @@ import sys
 import tempfile
 import types
 import unittest
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -23,6 +23,7 @@ sys.path.insert(0, str(KOK / "src"))
 import ajan1_katalog as kt  # noqa: E402
 import ajan1_perakende as pr  # noqa: E402
 import ajan1_toplayici as a1  # noqa: E402
+import ajan1_trend as tr  # noqa: E402
 import ajan3_bagimsiz as a3  # noqa: E402
 
 
@@ -196,6 +197,7 @@ class TestPerakendeAkisi(unittest.TestCase):
             cikti = Path(tmp) / "ajan1-cikti.json"
             with patch.dict(sys.modules, {"playwright": types.ModuleType("playwright"), "playwright.sync_api": modul}), \
                     patch("ajan1_toplayici.robots_kontrol_et", return_value=(True, "OK")), \
+                    patch.dict("os.environ", {"SERPAPI_API_KEY": ""}), \
                     patch("ajan1_toplayici.time.sleep"):
                 zarf = a1.calistir(cikti_yolu=cikti, **kw)
             self.assertEqual(json.loads(cikti.read_text(encoding="utf-8"))["durum"], zarf["durum"])
@@ -211,6 +213,17 @@ class TestPerakendeAkisi(unittest.TestCase):
         self.assertEqual((kayit["kaynak"], kayit["trend_kanit"]), ("Marka Sitesi", "mevsimsel"))
         self.assertFalse([alan for alan in kayit if "cpa" in alan], "#131: Ajan 1 çıktısında CPA alanı olmamalı")
         self.assertEqual(len(zarf["katalog_urunleri"]), 2)
+
+    def test_trend_alanlari_her_katalog_urununde_ve_kayitta(self):
+        bugun = tr.turkiye_bugun()
+        gunluk = [{"cekim_tarihi": bugun, "urun_tipi": "Çorap", "arama": "çorap",
+                   "tarih": bugun - timedelta(days=i), "ilgi": 60 if i <= 7 else 40} for i in range(1, 36)]
+        with tempfile.TemporaryDirectory() as d, patch.object(tr, "TREND_CSV", Path(d) / "trend.csv"):
+            tr.kayitlari_ekle(gunluk, tr.TREND_CSV)
+            zarf = self._calistir({BROSS_SAYFA: BROSS, TWIGY_SAYFA: TWIGY}, fiyat_max_tl=2000)
+        for liste in (zarf["katalog_urunleri"], zarf["veriler"]):
+            artis = {u["uretici"]: (u["trend_artis_yuzdesi"], u["trend_notu"]) for u in liste}
+            self.assertEqual(artis, {"Bross": (50.0, "güncel"), "Twigy": (None, "trend verisi alınamadı")})
 
     def test_acilmayan_site_programi_durdurmaz_eksik_yazilir(self):
         zarf = self._calistir({BROSS_SAYFA: BROSS})
