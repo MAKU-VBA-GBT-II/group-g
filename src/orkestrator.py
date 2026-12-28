@@ -347,19 +347,16 @@ class ZincirOrkestrator:
             "--cikti",
             cikti_yol,
         ]
-        if istek.kategori == "Moda":
-            komut_parcalari.extend([
-                "--mod",
-                "perakende",
-                "--fiyat-min",
-                f"{istek.aktuel_fiyat_min_tl:g}",
-                "--fiyat-max",
-                f"{istek.aktuel_fiyat_max_tl:g}",
-                "--urun-sayisi",
-                str(max(1, istek.kampanya_sayisi)),
-            ])
-        else:
-            komut_parcalari.extend(["--mod", "genel"])
+        komut_parcalari.extend([
+            "--mod",
+            "perakende",
+            "--fiyat-min",
+            f"{istek.aktuel_fiyat_min_tl:g}",
+            "--fiyat-max",
+            f"{istek.aktuel_fiyat_max_tl:g}",
+            "--urun-sayisi",
+            str(max(1, istek.kampanya_sayisi)),
+        ])
         if istek.sorgu:
             komut_parcalari.extend(["--sorgu", istek.sorgu])
         komut = _komut_bicimle(komut_parcalari)
