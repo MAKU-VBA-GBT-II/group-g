@@ -41,9 +41,21 @@ ARAMALAR: dict[str, str] = {
     "Sütyen": "sütyen", "Atlet": "atlet", "Külot": "külot",
 }
 
+# Aynı sorgudaki sayılar en çok aranana göre 0–100'e ölçeklenir. Az aranan kelime çok arananla sorulursa 0 ve 1'e
+# yuvarlanır ve artış anlamsız çıkar; bu yüzden gruplar yakın arama hacmine göre kuruldu (28.12.2026 ölçümü).
+ARAMA_GRUPLARI: tuple[tuple[str, ...], ...] = (
+    ("ev ayakkabısı", "külotlu çorap"),
+    ("gecelik", "pijama takımı", "termal içlik", "korse", "çorap"),
+    ("kadın bot", "polar", "yelek", "eşofman", "atlet"),
+    ("spor ayakkabı", "terlik", "ayakkabı", "kazak"),
+    ("sütyen", "külot"),
+)
+EN_AZ_ORTALAMA = 5  # önceki 28 günün ortalaması bunun altındaysa yuvarlama hatası artıştan büyük olabilir
+VERI_YETERSIZ = "trend verisi yetersiz (eksik gün ya da çok düşük arama sayısı)"
+
 
 def artis_hesapla(gunluk: dict[date, float]) -> tuple[float, date] | None:
-    """(artış yüzdesi, son gün). 35 günün biri bile eksikse ya da önceki ortalama 0 ise None."""
+    """(artış yüzdesi, son gün). 35 günün biri bile eksikse ya da önceki ortalama çok düşükse None."""
     if not gunluk:
         return None
     son = max(gunluk)
@@ -51,7 +63,7 @@ def artis_hesapla(gunluk: dict[date, float]) -> tuple[float, date] | None:
     if any(d is None for d in degerler):
         return None
     onceki = sum(degerler[SON_GUN:]) / ONCEKI_GUN
-    if onceki <= 0:
+    if onceki < EN_AZ_ORTALAMA:
         return None
     return round((sum(degerler[:SON_GUN]) / SON_GUN / onceki - 1) * 100, 1), son
 
@@ -143,10 +155,11 @@ def kayitlari_ekle(yeni: list[dict[str, Any]], yol: Path = TREND_CSV) -> int:
 
 
 def eksik_gruplar(urun_tipleri: set[str], kayitlar: list[dict[str, Any]], bugun: date) -> list[list[str]]:
-    """Bugün henüz alınmamış aramalar, sorgu sınırına göre 5'erli gruplar halinde."""
+    """Bugün henüz alınmamış aramalar, ARAMA_GRUPLARI'na göre (sorgu başına en fazla 5)."""
     alinan = {k["urun_tipi"] for k in kayitlar if k["cekim_tarihi"] == bugun}
-    aramalar = [a for tip, a in ARAMALAR.items() if tip in urun_tipleri and tip not in alinan]
-    return [aramalar[i:i + 5] for i in range(0, len(aramalar), 5)]
+    istenen = {a for tip, a in ARAMALAR.items() if tip in urun_tipleri and tip not in alinan}
+    gruplar = ([a for a in grup if a in istenen] for grup in ARAMA_GRUPLARI)
+    return [g for g in gruplar if g]
 
 
 def trend_bilgisi(urun_tipi: str, kayitlar: list[dict[str, Any]], bugun: date) -> dict[str, Any]:
@@ -161,7 +174,8 @@ def trend_bilgisi(urun_tipi: str, kayitlar: list[dict[str, Any]], bugun: date) -
             notu = "güncel" if cekim == bugun else f"{VERI_YOK}; {cekim.isoformat()} tarihli son kayıt kullanıldı"
             return {"trend_artis_yuzdesi": sonuc[0], "trend_tarihi": sonuc[1].isoformat(), "trend_notu": notu,
                     "trend_kaynagi": KAYNAK, "trend_cekim_tarihi": cekim.isoformat()}
-    return {"trend_artis_yuzdesi": None, "trend_tarihi": None, "trend_notu": VERI_YOK,
+    return {"trend_artis_yuzdesi": None, "trend_tarihi": None,
+            "trend_notu": VERI_YETERSIZ if cekimler else VERI_YOK,
             "trend_kaynagi": None, "trend_cekim_tarihi": None}
 
 

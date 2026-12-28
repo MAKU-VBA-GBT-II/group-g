@@ -64,6 +64,12 @@ class TestTrendBilgisi(unittest.TestCase):
         self.assertEqual((bilgi["trend_artis_yuzdesi"], bilgi["trend_tarihi"]), (50.0, "2026-11-11"))
         self.assertIn("2026-11-12", bilgi["trend_notu"])
 
+    def test_yuvarlanmis_dusuk_sayilardan_artis_cikarilmaz(self):
+        # 28.12.2026: "ev ayakkabısı" çok aranan kelimelerle sorulunca 0–1 geldi ve +%357 çıktı
+        bilgi = tr.trend_bilgisi("Ev Ayakkabısı", _kayit("Ev Ayakkabısı", _seri(0.25, 1.14)), CEKIM)
+        self.assertIsNone(bilgi["trend_artis_yuzdesi"])
+        self.assertIn("yetersiz", bilgi["trend_notu"])
+
     def test_guncel_kayit(self):
         bilgi = tr.trend_bilgisi("Bot", _kayit("Bot", _seri(40, 60)), CEKIM)
         self.assertEqual((bilgi["trend_notu"], bilgi["trend_kaynagi"], bilgi["trend_cekim_tarihi"]),
@@ -85,7 +91,7 @@ class TestSaklama(unittest.TestCase):
         self.assertEqual(set(tr.ARAMALAR), set(pr.URUN_TIPLERI))
         gruplar = tr.eksik_gruplar(set(tr.ARAMALAR), [], CEKIM)
         self.assertTrue(all(len(g) <= 5 for g in gruplar))
-        self.assertEqual(sum(map(len, gruplar)), len(tr.ARAMALAR))
+        self.assertEqual(sorted(a for g in gruplar for a in g), sorted(tr.ARAMALAR.values()))
 
 
 ORNEK = json.loads((Path(__file__).parent / "veri" / "serpapi-ornek.json").read_text(encoding="utf-8"))
@@ -154,7 +160,7 @@ class TestSerpApi(unittest.TestCase):
         for yanit in ({"error": "Google Trends hasn't returned any results for this query."},
                       urllib.error.URLError("yok"), TimeoutError()):
             sorunlar, kayitlar, adresler = self._topla(set(tr.ARAMALAR), [yanit])
-            self.assertEqual((len(adresler), len(sorunlar), kayitlar), (4, 4, []))
+            self.assertEqual((len(adresler), len(sorunlar), kayitlar), (len(tr.ARAMA_GRUPLARI),) * 2 + ([],))
 
 
 if __name__ == "__main__":

@@ -102,7 +102,7 @@ Ajan 1 varsayılan olarak `--mod perakende` ile çalışır. §2.1'deki zorunlu 
 | `toplama_zamani` | Kayıt | String | Ürünün katalogdan okunduğu an (ISO 8601) |
 | `trend_artis_yuzdesi` | Kayıt | Float / null | Ürün tipinin arama artışı, yüzde olarak (#136): `51.9` = %51,9; azalışta eksi. Veri yoksa `null` |
 | `trend_tarihi` | Kayıt | String / null | Artış hesabındaki son günün tarihi (`YYYY-AA-GG`) |
-| `trend_notu` | Kayıt | String | `güncel`, eski kayıt kullanıldıysa tarihi, veri yoksa `trend verisi alınamadı` |
+| `trend_notu` | Kayıt | String | `güncel`, eski kayıt kullanıldıysa tarihi, veri yoksa `trend verisi alınamadı`, sayılar güvenilir değilse `trend verisi yetersiz (…)` |
 | `trend_kaynagi` | Kayıt | String / null | `Google Trends (SerpApi üzerinden)`; veri yoksa `null` |
 | `trend_cekim_tarihi` | Kayıt | String / null | Sayıların SerpApi'den alındığı gün (`YYYY-AA-GG`) |
 | `yerli_marka` | Kayıt | String | `uretici` ile aynı değer; Ajan 2 ve Ajan 3 yeni alanlara geçene kadar korunur |
