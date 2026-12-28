@@ -66,21 +66,20 @@ Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
 ### Örnek çıktı (2 farklı Zed ACP aracıyla gerçek uçtan uca koşular)
 
-Aynı iş hem **Google Antigravity (`agy acp`)** hem de **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile uçtan uca (doğrudan onay + geri gönderme döngüsü) doğrulanmıştır. Ayrıntılı süre/davranış karşılaştırması: [`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md).
+Yeni yerli üretici kataloğu ve SerpApi trend akışı **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile canlı olarak doğrulanmıştır; önceki akışta **Google Antigravity (`agy acp`)** ile iki araçlı karşılaştırma da yapılmıştır ([`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md)).
 
-- **Claude Code (`claude-agent-acp`) — yeni yerli perakendeci aktüel akışı + 4/4 bağımsız denetim + geri gönderme (`A101`, `150–1500 TL`):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/)
-- **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüsü:** [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
-- **Antigravity (`agy acp`) — geri gönderme döngüsü:** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
-
-Aşağıdaki koşu 22 Aralık 2026 tarihlidir ve o gün geçerli olan CPA tavanı kuralını içerir. Bu kural [#131](https://github.com/MAKU-VBA-GBT-II/group-g/issues/131) ile kaldırıldı; yeni kurallı canlı koşu eklendiğinde örnek güncellenecektir.
+- **Claude Code (`claude-agent-acp`) — yeni katalog + SerpApi trend akışı + 3/3 bağımsız denetim (`150–1500 TL`, 28 Aralık 2026):** [`runs/run-20261228-171000-8ec93f/`](runs/run-20261228-171000-8ec93f/)
+- **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüleri (arşiv):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/) · [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
+- **Antigravity (`agy acp`) — geri gönderme döngüsü (arşiv):** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
 
 ```text
-Ajan 1 [A101 150–1500 TL: Polaris Kışlık Bot, Kinetix Polar Üst, Koton Pijama]
-  → Ajan 2 [3 perakende önerisi] → Ajan 3 [RED: Google Ads CPA 123.46 > 80.00]
-  → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY: cpa_tavani / segment_uyumu / ham_veri_sirket_csv / ham_veri_ajan1 = gecti]
-durum: onay | red_turu: 1/2 | toplam_kampanya: 2
-  CMP-OPT-01  E-posta  Polaris Kışlık Bot (1.260 TL)  simule_cpa_tl: 11.01  (hedef_cpa_max: 80.00)
-  CMP-OPT-02  SEO      Kinetix Polar Üst  (900 TL)    simule_cpa_tl: 29.76  (hedef_cpa_max: 80.00)
+Ajan 1 [150–1500 TL: 10 yerli üretici kataloğu (176 ürün) + Google Trends (SerpApi, 2026-12-27)]
+  → Ajan 2 [3 katalog ürünü, trend artışına göre sıralı]
+  → Ajan 3 [ONAY: segment_uyumu / katalog_eslesmesi / trend_kaniti = gecti]
+durum: onay | red_turu: 0/2 | toplam_urun: 3
+  1. Cottonhill  Gül Kurusu Ayıcık Desenli Kadın Pijama Takımı  659,00 TL  +%14,1 (2026-12-27)
+  2. Yeni İnci   Viskon Gecelik                                1.260,00 TL  +%3,7  (2026-12-27)
+  3. Emay        TEN MI Emay 2024 Ergonomik Bel Korse            355,00 TL  +%3,6  (2026-12-27)
 ```
 
 Özet: `runs/<oturum-id>/ozet.json` · Birleşik kayıt: `runs/<oturum-id>/session.jsonl`
