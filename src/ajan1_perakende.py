@@ -17,7 +17,6 @@ import unicodedata
 from datetime import datetime, timezone
 from typing import Any
 
-PERAKENDECILER = ("A101", "BİM", "Şok", "Migros")
 VARSAYILAN_FIYAT_MIN_TL = 150.0
 VARSAYILAN_FIYAT_MAX_TL = 750.0
 
@@ -137,20 +136,6 @@ def trendleri_suz(trendler: list[dict[str, Any]]) -> tuple[list[dict[str, Any]],
 def erisim_engeli_mi(baslik: str, govde: str) -> bool:
     kucuk = _kucuk(baslik)
     return any(b in kucuk for b in ERISIM_ENGELI_BASLIKLARI) or len(govde.strip()) < 400
-
-
-def trend_gerekcesi_yaz(secim: dict[str, Any], kategori_tarihi: str) -> str:
-    """Trend bağlantısını gerçekçi ve dürüst biçimde yazar (canlı mı, mevsimsel varsayım mı)."""
-    t = secim.get("trend")
-    if secim["trend_kanit"] == "canli_trend" and t:
-        return (
-            f"Google Trends TR ({t.get('alt_kaynak')}, {kategori_tarihi}): '{t.get('trend_baslik')}' "
-            f"{t.get('arama_hacmi')} arama, {t.get('artis_orani')} artış."
-        )
-    return (
-        f"Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; {kategori_tarihi} itibarıyla "
-        "mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil)."
-    )
 
 
 def ascii_slug(metin: str) -> str:

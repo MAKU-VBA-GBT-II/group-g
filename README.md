@@ -6,13 +6,13 @@ VBA II (Veri Bilimi ve Analitik) dersi kapsamındaki **veri şirketi simülasyon
 
 ## Çok Ajanlı Şirket Programı — Hızlı Başlangıç
 
-**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için güncel giyim–ayakkabı moda trendlerine göre **yerli markalardan aktüel ürün ve kampanya önerisi** üreten çok ajanlı bir karar destek sistemidir. Kullanıcı hedef perakendeci, aktüel fiyat bandı (TL) ve bölge girer; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
+**Senaryo:** PrimeBee, yerli perakendeciler (**A101, BİM, Şok, Migros**) için aranması artan giyim–ayakkabı ürünlerini **yerli üreticilerin kataloglarından öneren** çok ajanlı bir karar destek sistemidir. Kullanıcı aktüel fiyat bandı (TL) ve bölge girer; öneri listesi bütün perakendeciler için ortaktır; Çekirdek, seçilen **Zed ACP** aracını (Claude Code, Codex, Mistral Vibe …) alt süreç olarak başlatıp üç ajanı sırayla çalıştırır:
 
 | Ajan | Görev | Skill'ler |
 |---|---|---|
-| **Ajan 1 — Web Veri Toplama** | Google Trends Türkiye (`category=2/16`) trendlerini ve yerli üreticilerin kendi kataloglarındaki ([`data/yerli-ureticiler.csv`](data/yerli-ureticiler.csv)) ürün adı, fiyat ve bağlantıları toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
-| **Ajan 2 — Birleştirme ve Analiz** | Ajan 1 çıktısını şirketin kampanya verisiyle birleştirir; ürünleri trend kanıtının gücüne ve fiyat bandına uygunluğa göre sıralar, yerli marka + somut ürün aktüel kampanya metni ve TF-IDF benzerlik skoru üretir | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
-| **Ajan 3 — Denetim ve Son Çıktı** | Trend gerekçesini, fiyat bandını, marka–perakendeci uyumunu ve Ajan 1 / şirket CSV ham verisiyle tutarlılığı denetler; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
+| **Ajan 1 — Web Veri Toplama** | Ürün tiplerinin arama artışını (Google Trends, SerpApi üzerinden) ve yerli üreticilerin kendi kataloglarındaki ([`data/yerli-ureticiler.csv`](data/yerli-ureticiler.csv)) ürün adı, fiyat ve bağlantıları toplar; spor ve lüks marka gürültüsünü eler, PII temizler | `skills/ajan1-alma`, `ajan1-isleme`, `ajan1-teslim` |
+| **Ajan 2 — Eşleştirme ve Öneri** | Katalog ürünlerini arama artışıyla eşleştirir, fiyat bandına uyanları artışa göre sıralar ve her öneriye gerçek yüzde ile tarihi içeren gerekçe yazar | `skills/ajan2-alma`, `ajan2-isleme`, `ajan2-teslim` |
+| **Ajan 3 — Denetim ve Son Çıktı** | Ürünü, üreticiyi, fiyatı ve trend sayısını Ajan 1 ham verisi ve saklanan günlük sayılarla karşılaştırır; onayda nihai rapor, ihlalde gerekçeli red zarfı üretir | `skills/ajan3-alma`, `ajan3-isleme`, `ajan3-teslim` |
 
 Red zarfı gelirse Çekirdek işi ilgili ajana **geri gönderir** (en fazla 2 tur; sınır aşılınca çökmeden `ust_sinir_asildi` ile durur). Tüm araç izleri `runs/<oturum-id>/session.jsonl` birleşik oturum kaydına yazılır. Ortak mesaj biçimi: [`docs/mesaj-bicimi.md`](docs/mesaj-bicimi.md) · Ajan/skill listesi: [`AGENTS.md`](AGENTS.md).
 
@@ -21,6 +21,7 @@ Red zarfı gelirse Çekirdek işi ilgili ajana **geri gönderir** (en fazla 2 tu
 - **Python 3.10+** (Windows, macOS veya Linux)
 - **Node.js 18+** (Claude Code / Codex ACP adaptörleri `npx` ile çalışır)
 - Yerel oturumu açık **en az 1 Zed ACP aracı**: Mistral Vibe (`vibe-acp`), Claude Code veya Codex
+- Güncel trend sayıları için `SERPAPI_API_KEY` ortam değişkeni ([serpapi.com](https://serpapi.com) ücretsiz planı). Tanımlı değilse program `data/trend-gunluk.csv` içindeki tarihi belli son kaydı kullanır. Anahtar depoya, `config.json`'a ya da komut satırına yazılmaz.
 - Başka hiçbir paketin sistemde kurulu olması gerekmez; her şey depo içindeki `.venv`'e kurulur.
 
 ### İndir ve tek komutla çalıştır
@@ -42,7 +43,7 @@ python3 baslat.py       # macOS / Linux
 | `--yeniden-kur` | Kurulum güncel olsa bile `.venv` bağımlılıklarını yeniden kurar |
 | `--port 8765` / `--tarayici-acma` | Arayüz portu / tarayıcıyı otomatik açmama |
 
-Arayüzde: (1) iş tanımı + hedef perakendeci / aktüel fiyat bandı + ACP aracı seçimi ve durdurma kontrolü, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç tablosu ve birleşik oturum kaydı.
+Arayüzde: (1) iş tanımı + aktüel fiyat bandı + ACP aracı seçimi ve durdurma kontrolü, (2) canlı ilerleme (Ajan 1 → 2 → 3, tur/red), (3) izin onay/red ekranı, (4) son sonuç tablosu ve birleşik oturum kaydı.
 
 ![PrimeBee Web GUI — 4 Bileşenli Orkestrasyon Paneli](visuals/web-arayuz.png)
 

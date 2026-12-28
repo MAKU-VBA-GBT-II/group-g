@@ -29,6 +29,9 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import ajan1_trend  # noqa: E402
+
 if sys.platform == "win32":
     if hasattr(sys.stdin, "reconfigure"):
         sys.stdin.reconfigure(encoding="utf-8", errors="replace")
@@ -88,6 +91,23 @@ def _arg_degeri(komut: str, bayrak: str, varsayilan: str) -> str:
     return varsayilan
 
 
+def _mock_katalog(fiyat_min: float, fiyat_max: float, simdi: str) -> list[dict]:
+    """Bant içinde uydurma test ürünleri; artış, Ajan 3 doğrulayabilsin diye saklanan günlük sayılardan hesaplanır."""
+    gunluk, bugun = ajan1_trend.kayitlari_oku(), ajan1_trend.turkiye_bugun()
+    tipler = {t: ajan1_trend.trend_bilgisi(t, gunluk, bugun) for t in ajan1_trend.ARAMALAR}
+    artanlar = [t for t, b in tipler.items() if (b["trend_artis_yuzdesi"] or 0) > 0]
+    siteler = (("Cottonhill", "www.cottonhill.com.tr"), ("Emay", "www.emaykorse.com"), ("Yeni İnci", "www.yeniinci.com"))
+    urunler = []
+    for i in range(6):
+        (uretici, site), tip = siteler[i % 3], artanlar[i % len(artanlar)]
+        urunler.append({
+            "uretici": uretici, "urun_adi": f"Test {tip} Ürünü {i + 1}", "urun_tipi": tip,
+            "fiyat_tl": round(fiyat_min + (fiyat_max - fiyat_min) * (i + 1) / 8, 2), "fiyat_notu": "katalog fiyatı",
+            "urun_url": f"https://{site}/test-urunu-{i + 1}", "toplama_zamani": simdi, **tipler[tip],
+        })
+    return urunler
+
+
 def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     """Ajan 1 için sözleşmeye uygun (veya test moduna göre hatalı) JSON zarfı üretir."""
     mock_mode = os.environ.get("PRIMEBEE_MOCK_MODE", "onay")
@@ -95,7 +115,6 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     kategori = _arg_degeri(komut, "--kategori", "Moda")
     bolge = _arg_degeri(komut, "--hedef_bolge", "TR-Marmara")
     mod = _arg_degeri(komut, "--mod", "genel")
-    perakendeci = _arg_degeri(komut, "--hedef-perakendeci", "A101")
     try:
         fiyat_min = float(_arg_degeri(komut, "--fiyat-min", "150"))
     except ValueError:
@@ -136,69 +155,24 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
             ],
         }
     elif mod == "perakende":
-        alt1 = round(min(fiyat_max, max(fiyat_min, fiyat_min + (fiyat_max - fiyat_min) * 0.15)), 2)
-        ust1 = round(min(fiyat_max, max(alt1, fiyat_min + (fiyat_max - fiyat_min) * 0.70)), 2)
-        alt2 = round(min(fiyat_max, max(fiyat_min, fiyat_min + (fiyat_max - fiyat_min) * 0.25)), 2)
-        ust2 = round(min(fiyat_max, max(alt2, fiyat_min + (fiyat_max - fiyat_min) * 0.85)), 2)
-        bant1 = f"{int(round(alt1))}–{int(round(ust1))} TL"
-        bant2 = f"{int(round(alt2))}–{int(round(ust2))} TL"
+        urunler = _mock_katalog(fiyat_min, fiyat_max, simdi)
         zarf = {
             "durum": "onay",
             "gonderen_ajan": "ajan1",
             "hedef_ajan": "ajan2",
             "zaman_damgasi": simdi,
             "kategori": "Moda",
-            "toplam_kayit": 2,
+            "toplam_kayit": len(urunler),
             "mod": "perakende",
-            "hedef_perakendeci": perakendeci,
             "aktuel_fiyat_min_tl": fiyat_min,
             "aktuel_fiyat_max_tl": fiyat_max,
             "veriler": [
-                {
-                    "reklam_id": "RAD-TEST-001",
-                    "kaynak": "Marka Sitesi",
-                    "uretim_zamani": simdi,
-                    "kategori": "Moda",
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": f"Koton Çorap — {perakendeci} aktüel ürün adayı",
-                    "reklam_metni": f"Koton Çorap ürünleri {bant1} aralığında listeleniyor (mevsimsel seçim).",
-                    "reklam_formati": "Gorsel",
-                    "trend_kelime": "corap",
-                    "trend_puani": 40,
-                    "hedef_perakendeci": perakendeci,
-                    "yerli_marka": "Koton",
-                    "urun_tipi": "Çorap",
-                    "aktuel_fiyat_min_tl": alt1,
-                    "aktuel_fiyat_max_tl": ust1,
-                    "aktuel_fiyat_bandi_tl": bant1,
-                    "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
-                    "trend_kanit": "mevsimsel",
-                    "ornek_urunler": [{"ad": "Kadın Mat Görünümlü 40 Den Külotlu Çorap", "fiyat_tl": alt1}],
-                    "bant_ici_urun_sayisi": 12,
-                },
-                {
-                    "reklam_id": "RAD-TEST-002",
-                    "kaynak": "Marka Sitesi",
-                    "uretim_zamani": simdi,
-                    "kategori": "Moda",
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": f"Penti Termal Çorap — {perakendeci} aktüel ürün adayı",
-                    "reklam_metni": f"Penti Termal Çorap ürünleri {bant2} aralığında listeleniyor (mevsimsel seçim).",
-                    "reklam_formati": "Gorsel",
-                    "trend_kelime": "termal-corap",
-                    "trend_puani": 40,
-                    "hedef_perakendeci": perakendeci,
-                    "yerli_marka": "Penti",
-                    "urun_tipi": "Termal Çorap",
-                    "aktuel_fiyat_min_tl": alt2,
-                    "aktuel_fiyat_max_tl": ust2,
-                    "aktuel_fiyat_bandi_tl": bant2,
-                    "trend_gerekcesi": "Bugün Google Trends'te bu ürün tipine ait canlı yükseliş yok; mevsime uygun ürün tipi olarak seçildi (mevsimsel varsayım, trend kanıtı değil).",
-                    "trend_kanit": "mevsimsel",
-                    "ornek_urunler": [{"ad": "Kadın Termal Kışlık Çorap", "fiyat_tl": alt2}],
-                    "bant_ici_urun_sayisi": 8,
-                },
+                {"kaynak": "Marka Sitesi", "uretim_zamani": simdi, "kategori": "Moda", "hedef_bolge": bolge,
+                 **u, **ajan1_trend.kanit_yaz(u)}
+                for u in urunler
             ],
+            "katalog_urunleri": urunler,
+            "eksik_kaynaklar": [],
         }
     else:
         zarf = {
@@ -257,7 +231,7 @@ def _ilk_oneriyi_bant_disina_cek(komut: str) -> None:
     """Test modu: Ajan 2 çıktısındaki ilk ürünün fiyatını bant dışına taşır; Ajan 3 bunu reddetmelidir."""
     yol = Path(_cikti_yolunu_cikar(komut))
     zarf = json.loads(yol.read_text(encoding="utf-8"))
-    zarf["onerilen_kampanyalar"][0]["aktuel_fiyat_bandi_tl"] = "90.000–95.000 TL"
+    zarf["onerilen_urunler"][0]["fiyat_tl"] = 90000.0
     yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 

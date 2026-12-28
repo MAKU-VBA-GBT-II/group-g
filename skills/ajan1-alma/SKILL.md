@@ -16,7 +16,7 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - İstekler arasında `--bekleme` süresi (varsayılan `2.0 sn`) bırakarak rate-limit kuralına uyar.
 - Her kayıt için kaynak adı (`Google Trends`) ve UTC zaman damgası (`uretim_zamani`) bilgisini yakalar.
 
-## Perakende Modu (#118, varsayılan)
+## Katalog ve Trend Toplama (varsayılan)
 - Google Trends'te `category=2` (Güzellik ve Moda), `category=16` (Alışveriş) ve genel listeyi okur. Kategori numaraları canlı sayfa etiketiyle doğrulanmıştır; `category=18` Teknoloji'dir, Alışveriş değildir.
 - Trendleri `src/ajan1_perakende.py` → `trendleri_suz` ile süzer: giyim–ayakkabı ürün tipine eşleşmeyenler (`kapsam_disi`), maç/spor gündemi (`spor_gundem`) ve lüks marka içerenler (`luks_marka`, ör. 'hermes çanta fiyatları') elenir.
 - Ürünleri mağazalardan değil, `data/yerli-ureticiler.csv` listesindeki yerli üreticilerin kataloglarından okur (#135). Listede her üreticinin sitesi, üretici olduğunun kanıtı, `robots.txt` durumu ve katalog sayfaları vardır.
@@ -49,8 +49,8 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - Betik tüm yolları depo köküne göre `pathlib` ile çözer; komutlardaki `/` ayracı her üç OS'te de geçerlidir. Makineye özel mutlak yol kullanılmaz.
 
 ## Nasıl Çalıştırılır?
-> Perakende modu (varsayılan, #118):
-> `<PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
+> Varsayılan akış:
+> `<PY> src/ajan1_toplayici.py --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
 > Eski genel trend modu: `--mod genel` ekleyin.
 > `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
 > Red sonrası yeniden toplama:

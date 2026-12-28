@@ -7,17 +7,16 @@ Playwright tarayıcı otomasyonu ile canlı piyasa/trend verisi toplar, kişisel
 
 Birincil canlı kaynak (JS ile render edilen, robots.txt izinli):
 - Google Trends (`https://trends.google.com/trending?geo=TR`, `category=2` Güzellik ve Moda, `category=16` Alışveriş)
-- Perakende modu (#118, varsayılan): robots.txt izinli yerli marka kategori sayfaları (flo.com.tr, koton.com)
+- Perakende modu (varsayılan): `data/yerli-ureticiler.csv` listesindeki üretici katalogları (#135) ve arama artışı (#136)
 
 Kullanım:
-    <PY> src/ajan1_toplayici.py --hedef-perakendeci A101 --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3
+    <PY> src/ajan1_toplayici.py --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3
     <PY> src/ajan1_toplayici.py --mod genel --kategori Moda --hedef_bolge TR-Marmara --limit 4  # eski genel trend modu
 """
 
 from __future__ import annotations
 
 import argparse
-import csv
 import json
 import re
 import sys
@@ -38,7 +37,6 @@ import ajan1_trend as arama_trendi  # noqa: E402
 
 KOK = Path(__file__).resolve().parent.parent
 VARSAYILAN_CIKTI = KOK / "data" / "ajan1-cikti.json"
-SENTETIK_VERI_YOLU = KOK / "data" / "kampanya-simulasyon-g3.csv"
 VARSAYILAN_KATEGORILER = {"Moda", "Elektronik", "Kozmetik", "Ev-Yasam", "Spor"}
 VARSAYILAN_BOLGELER = {"TR-Marmara", "TR-Ege", "TR-Ic-Anadolu", "TR-Akdeniz", "TR-Genel"}
 
@@ -167,25 +165,6 @@ def _guvenli_yazdir(metin: str, **kwargs: Any) -> None:
 def _yol_coz(yol: Path) -> Path:
     """Göreceli dosya yollarını depo köküne göre çözümler."""
     return yol if yol.is_absolute() else (KOK / yol)
-
-
-def sirket_referanslari_oku(
-    sentetik_yol: Path = SENTETIK_VERI_YOLU,
-) -> tuple[set[str], set[str]]:
-    """Sentetik şirket verisindeki geçerli kategori ve hedef bölge kümelerini okur."""
-    kategoriler: set[str] = set()
-    bolgeler: set[str] = set()
-    cozulen = _yol_coz(sentetik_yol)
-    if cozulen.exists():
-        with cozulen.open("r", encoding="utf-8", newline="") as f:
-            for satir in csv.DictReader(f):
-                kat = (satir.get("kategori") or "").strip()
-                bolge = (satir.get("hedef_bolge") or "").strip()
-                if kat:
-                    kategoriler.add(kat)
-                if bolge:
-                    bolgeler.add(bolge)
-    return (kategoriler or set(VARSAYILAN_KATEGORILER)), (bolgeler or set(VARSAYILAN_BOLGELER))
 
 
 def robots_kontrol_et(
@@ -891,7 +870,6 @@ def perakende_verisi_topla(
     uygun, elenen_trendler = perakende.trendleri_suz(trendler)
     katalog_urunleri, eksik_kaynaklar = katalog_topla(sayfa, bekleme_sn=bekleme_sn, zaman_asimi_ms=zaman_asimi_ms)
     hatalar.extend(f"{e['uretici']}: {e['neden']}" for e in eksik_kaynaklar)
-    tarih = datetime.now(timezone.utc).strftime("%d.%m.%Y")
     # #136: her katalog ürünü, ürün tipinin arama artışını taşır; Ajan 2 alternatif ürünü de buna göre seçebilir
     bugun, tipler = arama_trendi.turkiye_bugun(), {u["urun_tipi"] for u in katalog_urunleri}
     for sorun in arama_trendi.serpapi_topla(tipler, bugun, arama_trendi.TREND_CSV):
@@ -906,7 +884,7 @@ def perakende_verisi_topla(
         katalog_urunleri, uygun, adet=max(urun_sayisi, uretici_sayisi), fiyat_min=fiyat_min_tl, fiyat_max=fiyat_max_tl
     )
     return {
-        "kayitlar": [{**s, "trend_gerekcesi": perakende.trend_gerekcesi_yaz(s, tarih)} for s in secim],
+        "kayitlar": secim,
         "katalog_urunleri": katalog_urunleri,
         "eksik_kaynaklar": eksik_kaynaklar,
         "elenen_trendler": elenen_trendler,
@@ -971,60 +949,20 @@ def _katalog_sayfasi_oku(sayfa: Any, url: str, zaman_asimi_ms: int) -> list[dict
     return kartlar
 
 
-def perakende_kayitlari_isle(
-    ham: list[dict[str, Any]],
-    hedef_bolge: str,
-    hedef_perakendeci: str,
-) -> list[dict[str, Any]]:
-    """Perakende kayıtlarını Ajan 1 -> Ajan 2 sözleşmesine (zorunlu alanlar + #118 alanları) çevirir."""
-    ay_damgasi = datetime.now(timezone.utc).strftime("%Y%m")
-    islenmis: list[dict[str, Any]] = []
-    for idx, k in enumerate(ham, start=1):
-        u = k["urun"]
-        trend = k.get("trend") or {}
-        canli = k["trend_kanit"] == "canli_trend"
-        ad = pii_temizle(u["urun_adi"])
-        fiyat_metni = f"{u['fiyat_tl']:,.0f}".replace(",", ".")
-        islenmis.append(
-            {
-                "reklam_id": f"RAD-{ay_damgasi}-{idx:03d}",
-                "kaynak": "Google Trends" if canli else "Marka Sitesi",
-                "uretim_zamani": u["toplama_zamani"],
-                "kategori": "Moda",
-                "hedef_bolge": hedef_bolge,
-                "reklam_baslik": pii_temizle(f"{u['uretici']} {u['urun_tipi']} — {hedef_perakendeci} aktüel ürün adayı"),
-                "reklam_metni": pii_temizle(
-                    f"{ad}, {u['uretici']} kataloğunda {fiyat_metni} TL fiyatla listeleniyor. {k['trend_gerekcesi']}"
-                ),
-                "reklam_formati": "Gorsel",
-                "trend_kelime": trend.get("trend_kelime") or perakende.ascii_slug(u["urun_tipi"]),
-                "trend_puani": int(trend.get("trend_puani", 0)) if canli else 40,
-                # #118 ortak alanları (PR #123 sözleşmesi)
-                "hedef_perakendeci": hedef_perakendeci,
-                "yerli_marka": u["uretici"],
-                "urun_tipi": u["urun_tipi"],
-                "aktuel_fiyat_min_tl": u["fiyat_tl"],
-                "aktuel_fiyat_max_tl": u["fiyat_tl"],
-                "aktuel_fiyat_bandi_tl": f"{fiyat_metni}–{fiyat_metni} TL",
-                "trend_gerekcesi": k["trend_gerekcesi"],
-                "trend_kanit": k["trend_kanit"],
-                "ornek_urunler": [{"ad": ad, "fiyat_tl": u["fiyat_tl"]}],
-                # #135 katalog ürünü alanları
-                "uretici": u["uretici"],
-                "urun_adi": ad,
-                "fiyat_tl": u["fiyat_tl"],
-                "fiyat_notu": u["fiyat_notu"],
-                "urun_url": u["urun_url"],
-                "toplama_zamani": u["toplama_zamani"],
-                # #136 arama artışı alanları
-                "trend_artis_yuzdesi": u["trend_artis_yuzdesi"],
-                "trend_tarihi": u["trend_tarihi"],
-                "trend_notu": u["trend_notu"],
-                "trend_kaynagi": u["trend_kaynagi"],
-                "trend_cekim_tarihi": u["trend_cekim_tarihi"],
-            }
-        )
-    return islenmis
+def perakende_kayitlari_isle(ham: list[dict[str, Any]], hedef_bolge: str) -> list[dict[str, Any]]:
+    """Seçilen katalog ürünlerini Ajan 1 -> Ajan 2 kaydına çevirir (docs/mesaj-bicimi.md §2.1)."""
+    return [
+        {
+            "kaynak": "Marka Sitesi",
+            "uretim_zamani": k["urun"]["toplama_zamani"],
+            "kategori": "Moda",
+            "hedef_bolge": hedef_bolge,
+            **k["urun"],
+            "urun_adi": pii_temizle(k["urun"]["urun_adi"]),
+            **arama_trendi.kanit_yaz(k["urun"]),
+        }
+        for k in ham
+    ]
 
 
 def calistir(
@@ -1041,13 +979,11 @@ def calistir(
     deneme_sayisi: int = 2,
     zaman_asimi_ms: int = 45_000,
     mod: str = "perakende",
-    hedef_perakendeci: str = "A101",
     fiyat_min_tl: float = perakende.VARSAYILAN_FIYAT_MIN_TL,
     fiyat_max_tl: float = perakende.VARSAYILAN_FIYAT_MAX_TL,
     urun_sayisi: int = 3,
 ) -> dict[str, Any]:
     """Ajan 1 uçtan uca akışını (alma -> işleme -> teslim) ACP ve hata dayanıklılığıyla çalıştırır."""
-    bilinen_kategoriler, bilinen_bolgeler = sirket_referanslari_oku()
     red_zarfi = red_zarfi_oku(red_girdi) if red_girdi else None
     plan = red_plani_cikar(
         red_zarfi=red_zarfi,
@@ -1056,8 +992,8 @@ def calistir(
         hedef_bolge=hedef_bolge,
         limit=limit,
         bekleme_sn=bekleme_sn,
-        bilinen_kategoriler=bilinen_kategoriler,
-        bilinen_bolgeler=bilinen_bolgeler,
+        bilinen_kategoriler=set(VARSAYILAN_KATEGORILER),
+        bilinen_bolgeler=set(VARSAYILAN_BOLGELER),
     )
 
     aktif_kategori = plan["kategori"]
@@ -1241,7 +1177,7 @@ def calistir(
 
     if mod == "perakende" and perakende_sonuc is not None:
         return _perakende_zarfi_yaz(
-            perakende_sonuc, aktif_bolge, hedef_perakendeci, fiyat_min_tl, fiyat_max_tl, cikti_yolu,
+            perakende_sonuc, aktif_bolge, fiyat_min_tl, fiyat_max_tl, cikti_yolu,
         )
 
     if not trendler and not reklamlar:
@@ -1283,7 +1219,6 @@ def calistir(
 def _perakende_zarfi_yaz(
     sonuc: dict[str, Any],
     hedef_bolge: str,
-    hedef_perakendeci: str,
     fiyat_min_tl: float,
     fiyat_max_tl: float,
     cikti_yolu: Path,
@@ -1291,7 +1226,6 @@ def _perakende_zarfi_yaz(
     """Perakende sonucunu zarfa koyar; kayıt yoksa nedenini (segment/ağ/boş veri) red zarfıyla bildirir."""
     ek = {
         "mod": "perakende",
-        "hedef_perakendeci": hedef_perakendeci,
         "aktuel_fiyat_min_tl": fiyat_min_tl,
         "aktuel_fiyat_max_tl": fiyat_max_tl,
         "elenen_trendler": sonuc["elenen_trendler"],
@@ -1299,8 +1233,11 @@ def _perakende_zarfi_yaz(
         "eksik_kaynaklar": sonuc["eksik_kaynaklar"],
     }
     if sonuc["kayitlar"]:
-        veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge, hedef_perakendeci)
-        zarf = {**zarf_olustur_ve_dogrula(kategori="Moda", veriler=veriler), **ek}
+        veriler = perakende_kayitlari_isle(sonuc["kayitlar"], hedef_bolge)
+        zarf = {
+            "durum": "onay", "gonderen_ajan": "ajan1", "hedef_ajan": "ajan2", "zaman_damgasi": utc_simdi_iso(),
+            "kategori": "Moda", "toplam_kayit": len(veriler), "veriler": veriler, **ek,
+        }
         _zarf_yaz(zarf, cikti_yolu)
         return zarf
 
@@ -1308,7 +1245,7 @@ def _perakende_zarfi_yaz(
     if sonuc["katalog_urunleri"]:
         hata_turu = "segment_uyumsuzlugu"
         gerekce = (
-            f"{hedef_perakendeci} için {fiyat_min_tl:.0f}–{fiyat_max_tl:.0f} TL aktüel bandında yerli üretici "
+            f"{fiyat_min_tl:.0f}–{fiyat_max_tl:.0f} TL aktüel bandında yerli üretici "
             f"ürünü bulunamadı (katalogdaki {len(sonuc['katalog_urunleri'])} ürün bant ya da mevsim dışı)."
         )
     elif ag_hatasi_mi(detay):
@@ -1362,8 +1299,6 @@ def main() -> None:
     parser.add_argument("--gorunur", action="store_true", help="Tarayıcıyı görünür modda açar")
     parser.add_argument("--mod", choices=["perakende", "genel"], default="perakende",
                         help="perakende: yerli perakendeci aktüel giyim–ayakkabı (#118, varsayılan); genel: eski trend modu")
-    parser.add_argument("--hedef-perakendeci", "--hedef_perakendeci", dest="hedef_perakendeci", default="A101",
-                        choices=list(perakende.PERAKENDECILER), help="Hedef yerli perakendeci")
     parser.add_argument("--fiyat-min", "--aktuel_fiyat_min_tl", dest="fiyat_min", type=float,
                         default=perakende.VARSAYILAN_FIYAT_MIN_TL, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", "--aktuel_fiyat_max_tl", dest="fiyat_max", type=float,
@@ -1385,7 +1320,6 @@ def main() -> None:
         deneme_sayisi=args.deneme,
         zaman_asimi_ms=args.zaman_asimi,
         mod=args.mod,
-        hedef_perakendeci=args.hedef_perakendeci,
         fiyat_min_tl=args.fiyat_min,
         fiyat_max_tl=args.fiyat_max,
         urun_sayisi=args.urun_sayisi,
