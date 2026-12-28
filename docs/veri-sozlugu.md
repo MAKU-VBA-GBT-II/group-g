@@ -70,29 +70,22 @@ Ajan 1 (`src/ajan1_toplayici.py`), birincil canlı web kaynağı olarak `https:/
 
 | Sayfa / Çıktı Alanı | Örnek Değer | Gerçek Anlamı |
 |---|---|---|
-| `arama_hacmi` *(Ajan 1 iç alanı)* | `500+`, `50 B+`, `100 B+` | Kesin arama adedi değil, Google Trends'in kaba **alt sınır eşiğidir** (`50 B+` = seçilen pencerede en az 50 bin civarı arama). Aradaki gerçek sayı 51 bin de olabilir, 95 bin de. Ajan 1 → Ajan 2 zarfında ayrı sayısal alan olarak değil, `reklam_metni` / `trend_gerekcesi` metni içinde taşınır. **Dolgu uyarısı:** Güncel ayrıştırıcı (`_google_trends_satir_ayristir`) hacim metnini sayfadan okuyamadığında hâlâ varsayılan `"500+"` değerini yazmaktadır; bu değer Google'dan gelen gerçek bir ölçüm değil, yer tutucudur. |
-| `artis_orani` *(Ajan 1 iç alanı)* | `%100+`, `%1.000` | İlgili terimin önceki referans dönemine kıyasla arama sıklığındaki **göreli sıçrama** oranıdır. Küçük tabanlı bir terim (ör. 100 → 1.100 arama) `%1.000` artış gösterebilir; tek başına yüksek talep kanıtı değildir. Ajan 1 → Ajan 2 zarfında metin içinde taşınır. **Dolgu uyarısı:** Artış yüzdesi sayfada okunamazsa yazılan `"%100+"` ölçüm değil, varsayılan dolgu değeridir. |
+| `trend_artis_yuzdesi` | `14.1` | Ürün tipinin arama artışı, yüzde olarak: son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1 (#136). `data/trend-gunluk.csv` içindeki günlük sayılardan hesaplanır; veri yoksa ya da yetersizse `null` olur, sayı uydurulmaz. |
 | `category` parametresi (`2`, `16`, `17`, `18` / Genel) | `category=2` (Güzellik ve Moda), `category=16` (Alışveriş), `category=17` (Spor), `category=18` (Teknoloji) | Canlı Google Trends Türkiye sayfasının etiketleriyle doğrulanmış kategori numaralarıdır (18.12.2026): **`2` = Güzellik ve Moda**, **`16` = Alışveriş**, **`17` = Spor**, **`18` = Teknoloji**. *(Not: İlk sürümde `category=18` yanlışlıkla "Alışveriş" olarak kullanılmıştı; Ajan 1 PR #124 ile doğru kategori numaralarına çekilmiştir.)* Genel akış ve `category=17` (Spor), maç skoru ve gündem haberlerini içerdiğinden perakende modunda süzülür. |
 | `iliskili_aramalar` *(Ajan 1 iç alanı)* | `["kışlık bot", "indirim"]` | Trend satırıyla birlikte en sık aranan bağlam ifadeleridir; terimin **ticari ürün arayışı mı yoksa haber/gündem/lüks marka gürültüsü mü** olduğunu ayırt etmede kullanılır (ör. `"çanta"` trendinin ilişkili aramasında `"hermes çanta fiyatları"` görülünce lüks marka olarak elenir). |
-| `trend_kanit` *(perakende modu)* | `canli_trend` / `mevsimsel` | Kaydın o günkü canlı Google Trends eşleşmesiyle mi (`canli_trend`) yoksa canlı eşleşme bulunamadığı için mevsime uygun ürün kataloğundan mı (`mevsimsel`) seçildiğini açıkça belirtir (`docs/mesaj-bicimi.md` §2.3). |
+| `trend_kanit` | `canli_trend` / `mevsimsel` | `canli_trend`: `trend_artis_yuzdesi` sıfırdan büyük. `mevsimsel`: artış yok ya da veri alınamadı; ürün mevsime göre seçildi, trend kanıtı değildir (`docs/mesaj-bicimi.md` §2.1). |
 
 ### 4.3. Trend Olmak ≠ Ticari Satın Alma Talebi (Yorumlama Sınırları)
 
 Bir anahtar kelimenin Google Trends'te yükselmesi **her zaman satın alma niyeti** anlamına gelmez:
 
 - **Haber, kriz ve gündem gürültüsü:** Bir marka veya ürün adı; zam haberi, boykot, geri çağırma, magazin olayı veya lüks bir moda eviyle ilgili viral bir haber yüzünden trend olabilir (ör. indirim marketi **A101** hedef kitlesi için lüks moda evi **Hermès** önerilmesi gerçekçi bir perakende kararı değildir).
-- **Kategori dışı düşüş (silent fallback) riski:** Alışveriş/Moda sekmesinde o an yeterli eşleşme bulunamadığında genel/spor trendlerine düşmek, Moda kampanyası isteyen bir kullanıcıya *futbol maçı* (`Kocaelispor Gençlerbirliği` vb.) temalı anlamsız reklam metni üretilmesine yol açar. Bu nedenle alakasız trendler ve hedef fiyat bandı dışındaki lüks markalar açık kapsam/segment filtresiyle elenmelidir.
+- **Kategori dışı düşüş (silent fallback) riski:** Alışveriş/Moda sekmesinde o an yeterli eşleşme bulunamadığında genel/spor trendlerine düşmek, Moda kampanyası isteyen bir kullanıcıya *futbol maçı* (`Kocaelispor Gençlerbirliği` vb.) temalı anlamsız öneri üretilmesine yol açar. Bu nedenle alakasız trendler ve hedef fiyat bandı dışındaki lüks markalar açık kapsam/segment filtresiyle elenmelidir.
 - **Mevsimsellik ve kısa ömür:** Trending Now (ani yükseliş) listesi saatlik/günlük dalgalanır; aktüel ürün planlaması gibi tedarik gerektiren kararlarda tek başına değil, ürün tipi + perakendeci fiyat bandı + geçmiş kampanya performansıyla birlikte yorumlanmalıdır.
 
-### 4.4. `hacim_puana_cevir()` (`trend_puani`) ile Google Trends 0–100 İndeksi Arasındaki Fark
+### 4.4. Google Trends 0–100 İndeksi ile Artış Yüzdesi Arasındaki Fark
 
-Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştırılmamalıdır:
-
-| Özellik | Google Trends'in Kendi 0–100 İndeksi | PrimeBee `hacim_puana_cevir()` (`trend_puani`) |
-|---|---|---|
-| **Kaynak** | Google Trends zaman serisi grafiği ("Zaman içindeki ilgi") | `src/ajan1_toplayici.py` içinde kaba `arama_hacmi` metninden **bizim türettiğimiz** sıralama puanı (Ajan 1 → Ajan 2 zarfındaki tek sayısal trend alanı) |
-| **Hesaplama mantığı** | Seçilen dönem ve bölgedeki en yüksek arama payı `100` kabul edilir; diğer noktalar buna oranlanır. | Kaba hacim basamağına sabit taban puan atanır (`<500`: 50, `500+`: 58, `5 B+`: 64, `10 B+`: 72, `50 B+`: 80, `100 B+`: 88, `500 B+`: 95) ve liste sırasına göre `min(sira_indeksi, 5)` düşülür. Hacim metninde sayı okunamazsa yalnızca sıraya bağlı `max(30, 90 − 8·sıra)` kullanılır; perakende modundaki `trend_kanit: "mevsimsel"` kayıtlarda ise sabit **`40`** atanır. |
-| **Yorum** | Zaman içinde göreli zirve karşılaştırması | Ajan 1 → Ajan 2 sözleşmesinde (`0–100` tam sayı) kaba hacim eşiklerini veya mevsimsel önceliği sayısal olarak sıralamaya yarayan **türetilmiş öncelik skoru** (Google indeksi değildir) |
+Google'ın günlük sayıları, sorgudaki en yüksek günü `100` kabul eden göreli bir ölçektir; arama adedi değildir ve farklı sorguların sayıları birbiriyle karşılaştırılamaz. Bu yüzden Ajan 1 her çekimi kendi içinde kullanır ve ürünleri indekse göre değil, `trend_artis_yuzdesi` ile karşılaştırır. Eski sürümdeki `trend_puani` (kaba arama hacminden türetilen puan ve sabit 40) kaldırıldı (#136).
 
 ---
 

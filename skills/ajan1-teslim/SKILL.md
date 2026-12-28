@@ -52,7 +52,5 @@ Bu skill, `ajan1-isleme` aşamasından çıkan normalize edilmiş katalog ürün
 ## Nasıl Çalıştırılır?
 > Varsayılan akış:
 > `<PY> src/ajan1_toplayici.py --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
-> Eski genel trend modu: `--mod genel` ekleyin.
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Çekirdek orkestratörü uyumlu göreceli çıktı yoluyla:
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti runs/ornek/tur1-ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --hedef_bolge TR-Marmara --cikti runs/ornek/tur1-ajan1-cikti.json`

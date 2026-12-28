@@ -43,8 +43,6 @@ Bu skill aşağıdaki durumlarda kayıtları eler veya işlemi gerekçesiyle **R
 ## Nasıl Çalıştırılır?
 > Varsayılan akış:
 > `<PY> src/ajan1_toplayici.py --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
-> Eski genel trend modu: `--mod genel` ekleyin.
 Python üzerinden işleme fonksiyonu doğrudan veya Zed ACP / Çekirdek üzerinden çağrılır:
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --cikti data/ajan1-cikti.json`
 > Red gerekçesiyle yeniden işleme:
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --red-gerekce "Veri 48 saatten eski"`
+> `<PY> src/ajan1_toplayici.py --hedef_bolge TR-Marmara --red-gerekce "Veri 48 saatten eski"`

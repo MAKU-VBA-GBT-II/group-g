@@ -12,9 +12,9 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - Toplama öncesinde hedef alan adının `robots.txt` dosyasını yeniden denemeli olarak kontrol eder (`robots_kontrol_et`).
 - `trends.google.com/robots.txt` kurallarına uygun olarak (`/explore?` yerine izinli `/trending?geo=TR` ve `/trending?geo=TR&category=2` yollarını) headless tarayıcıyla açar; önce `.venv` ile kurulan Playwright Chromium, o açılamazsa sistem Chrome/Edge denenir (`_tarayici_baslat`).
 - Sayfa gecikmesi, zaman aşımı (`--zaman-asimi`) ve boş tablo durumlarına karşı `--deneme` (varsayılan `2`) parametresiyle otomatik yeniden deneme yapar; kaynaklardan biri zaman aşımına uğrasa dahi diğer kaynaktan veri almaya devam eder.
-- Ajan 2 veya Ajan 3'ten gelen red zarfını (`--red-girdi` veya `--red-gerekce`) okuyarak `bayat_veri`, `eksik_alan`, `bilinmeyen_kategori` ve `bilinmeyen_bolge` gerekçelerine göre toplama parametrelerini günceller.
+- Ajan 2 veya Ajan 3'ten gelen red zarfını (`--red-girdi` veya `--red-gerekce`) okuyarak `bayat_veri`, `eksik_alan` ve `bilinmeyen_bolge` gerekçelerine göre toplama parametrelerini günceller.
 - İstekler arasında `--bekleme` süresi (varsayılan `2.0 sn`) bırakarak rate-limit kuralına uyar.
-- Her kayıt için kaynak adı (`Google Trends`) ve UTC zaman damgası (`uretim_zamani`) bilgisini yakalar.
+- Her üründe katalog bağlantısını (`urun_url`) ve okunduğu anı (`toplama_zamani`, UTC) yakalar.
 
 ## Katalog ve Trend Toplama (varsayılan)
 - Google Trends'te `category=2` (Güzellik ve Moda), `category=16` (Alışveriş) ve genel listeyi okur. Kategori numaraları canlı sayfa etiketiyle doğrulanmıştır; `category=18` Teknoloji'dir, Alışveriş değildir.
@@ -26,7 +26,7 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - Yeni üretici eklemek için CSV'ye satır eklemek yeterlidir; Ajan 3 de aynı dosyayı okur.
 
 ## Güvenlik, robots.txt ve KVKK Kuralları
-1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez. Örneğin `facebook.com/robots.txt` üzerinde `User-agent: *` için `Disallow: /` bulunduğu için Meta Ad Library varsayılan canlı akışta taranmaz (`--meta-etkin` verilse dahi `robots.txt` engeliyle atlanır).
+1. **robots.txt Uyum Zorunluluğu:** `robots_kontrol_et` sonucu `can_fetch == False` dönen hiçbir URL'ye istek gönderilmez.
 2. **Giriş / Captcha Yasağı:** Oturum açma duvarı veya captcha/doğrulama ekranı görüldüğünde tarama derhâl durdurulur ve standart `durum: "red"` zarfı üretilir.
 3. **Kişisel Veri Yasağı:** Kullanıcı profili, yorum, telefon, e-posta veya T.C. kimlik numarası gibi hiçbir kişisel veri toplanmaz.
 4. **Bekleme Süresi:** Ardışık sayfa geçişleri arasında en az `1.5 - 2.0` saniye beklenir.
@@ -51,7 +51,5 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 ## Nasıl Çalıştırılır?
 > Varsayılan akış:
 > `<PY> src/ajan1_toplayici.py --fiyat-min 150 --fiyat-max 750 --urun-sayisi 3 --cikti data/ajan1-cikti.json`
-> Eski genel trend modu: `--mod genel` ekleyin.
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --bekleme 2.0 --cikti data/ajan1-cikti.json`
 > Red sonrası yeniden toplama:
-> `<PY> src/ajan1_toplayici.py --kategori Moda --hedef_bolge TR-Marmara --limit 4 --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`
+> `<PY> src/ajan1_toplayici.py --hedef_bolge TR-Marmara --red-girdi data/ajan2-red.json --cikti runs/ornek/ajan1-cikti.json`

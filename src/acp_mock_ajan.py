@@ -112,9 +112,7 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     """Ajan 1 için sözleşmeye uygun (veya test moduna göre hatalı) JSON zarfı üretir."""
     mock_mode = os.environ.get("PRIMEBEE_MOCK_MODE", "onay")
     cikti_yol = Path(_cikti_yolunu_cikar(komut))
-    kategori = _arg_degeri(komut, "--kategori", "Moda")
     bolge = _arg_degeri(komut, "--hedef_bolge", "TR-Marmara")
-    mod = _arg_degeri(komut, "--mod", "genel")
     try:
         fiyat_min = float(_arg_degeri(komut, "--fiyat-min", "150"))
     except ValueError:
@@ -130,97 +128,27 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
         or (mock_mode == "ajan2_ust_sinir")
     )
 
-    if bozuk_uret:
-        eski_zaman = utc_iso_sec(offset_hours=-72)
-        zarf = {
-            "durum": "onay",
-            "gonderen_ajan": "ajan1",
-            "hedef_ajan": "ajan2",
-            "zaman_damgasi": simdi,
-            "kategori": kategori,
-            "toplam_kayit": 1,
-            "veriler": [
-                {
-                    "reklam_id": "RAD-TEST-001",
-                    "kaynak": "Google Trends",
-                    "uretim_zamani": eski_zaman,
-                    "kategori": kategori,
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": "Bayat Trend Kaydı",
-                    "reklam_metni": "72 saat öncesine ait bayat veri.",
-                    "reklam_formati": "Metin",
-                    "trend_kelime": "kis-sezonu",
-                    "trend_puani": None,
-                }
-            ],
-        }
-    elif mod == "perakende":
-        urunler = _mock_katalog(fiyat_min, fiyat_max, simdi)
-        zarf = {
-            "durum": "onay",
-            "gonderen_ajan": "ajan1",
-            "hedef_ajan": "ajan2",
-            "zaman_damgasi": simdi,
-            "kategori": "Moda",
-            "toplam_kayit": len(urunler),
-            "mod": "perakende",
-            "aktuel_fiyat_min_tl": fiyat_min,
-            "aktuel_fiyat_max_tl": fiyat_max,
-            "veriler": [
-                {"kaynak": "Marka Sitesi", "uretim_zamani": simdi, "kategori": "Moda", "hedef_bolge": bolge,
-                 **u, **ajan1_trend.kanit_yaz(u)}
-                for u in urunler
-            ],
-            "katalog_urunleri": urunler,
-            "eksik_kaynaklar": [],
-        }
-    else:
-        zarf = {
-            "durum": "onay",
-            "gonderen_ajan": "ajan1",
-            "hedef_ajan": "ajan2",
-            "zaman_damgasi": simdi,
-            "kategori": kategori,
-            "toplam_kayit": 3,
-            "veriler": [
-                {
-                    "reklam_id": "RAD-TEST-001",
-                    "kaynak": "Google Trends",
-                    "uretim_zamani": simdi,
-                    "kategori": kategori,
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": "Google Trends TR (Alisveris): kis sezonu mont",
-                    "reklam_metni": "Türkiye genelinde son 24 saatte 50 B+ arama hacmiyle öne çıkan kış sezonu mont trendi.",
-                    "reklam_formati": "Gorsel",
-                    "trend_kelime": "kis-sezonu",
-                    "trend_puani": 88,
-                },
-                {
-                    "reklam_id": "RAD-TEST-002",
-                    "kaynak": "Google Trends",
-                    "uretim_zamani": simdi,
-                    "kategori": kategori,
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": "Google Trends TR (Alisveris): termal iclik",
-                    "reklam_metni": "Soğuk havalarda yükselen termal içlik arama trendi.",
-                    "reklam_formati": "Metin",
-                    "trend_kelime": "termal-iclik",
-                    "trend_puani": 76,
-                },
-                {
-                    "reklam_id": "RAD-TEST-003",
-                    "kaynak": "Google Trends",
-                    "uretim_zamani": simdi,
-                    "kategori": kategori,
-                    "hedef_bolge": bolge,
-                    "reklam_baslik": "Google Trends TR (Genel): kislik bot",
-                    "reklam_metni": "Kışlık su geçirmez bot modellerinde yüksek arama ilgisi.",
-                    "reklam_formati": "Gorsel",
-                    "trend_kelime": "kislik-bot",
-                    "trend_puani": 82,
-                },
-            ],
-        }
+    # Bozuk test verisi: ürünler 72 saat önce toplanmış görünür, Ajan 2 "bayat_veri" ile reddeder
+    zaman = utc_iso_sec(offset_hours=-72) if bozuk_uret else simdi
+    urunler = _mock_katalog(fiyat_min, fiyat_max, zaman)
+    zarf = {
+        "durum": "onay",
+        "gonderen_ajan": "ajan1",
+        "hedef_ajan": "ajan2",
+        "zaman_damgasi": simdi,
+        "kategori": "Moda",
+        "toplam_kayit": len(urunler),
+        "mod": "perakende",
+        "aktuel_fiyat_min_tl": fiyat_min,
+        "aktuel_fiyat_max_tl": fiyat_max,
+        "veriler": [
+            {"kaynak": "Marka Sitesi", "uretim_zamani": zaman, "kategori": "Moda", "hedef_bolge": bolge,
+             **u, **ajan1_trend.kanit_yaz(u)}
+            for u in urunler
+        ],
+        "katalog_urunleri": urunler,
+        "eksik_kaynaklar": [],
+    }
 
     cikti_yol.parent.mkdir(parents=True, exist_ok=True)
     cikti_yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

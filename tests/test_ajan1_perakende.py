@@ -254,14 +254,29 @@ class TestPerakendeAkisi(unittest.TestCase):
                 patch("ajan1_toplayici.calistir", return_value={"durum": "onay", "toplam_kayit": 0}) as c:
             a1.main()
         kw = c.call_args.kwargs
-        self.assertEqual((kw["mod"], kw["fiyat_min_tl"], kw["fiyat_max_tl"], kw["urun_sayisi"]),
-                         ("perakende", 100.0, 500.0, 2))
-        self.assertNotIn("hedef_perakendeci", kw)
+        self.assertEqual((kw["fiyat_min_tl"], kw["fiyat_max_tl"], kw["urun_sayisi"]),
+                         (100.0, 500.0, 2))
 
     def test_trends_kategori_numaralari_dogru(self):
         self.assertEqual(pr.TRENDS_KATEGORILERI["GuzellikModa"][0], 2)
         self.assertEqual(pr.TRENDS_KATEGORILERI["Alisveris"][0], 16)
-        self.assertIn("category=2", a1.KATEGORI_TRENDS_URL["Moda"][0])
+
+    def test_cekirdek_komutu_kabul_edilir_eski_mod_reddedilir(self):
+        """Çekirdeğin gönderdiği bayraklar çalışır; eski reklam akışı ve Moda dışı kategori yok (#138)."""
+        import orkestrator  # noqa: PLC0415
+
+        ork = orkestrator.ZincirOrkestrator.__new__(orkestrator.ZincirOrkestrator)
+        with patch.object(orkestrator, "_komut_bicimle", side_effect=lambda p: "\x1f".join(p)):
+            istek = orkestrator.GorevIstegi(kategori="Moda", sorgu="bot")
+            komut = ork._ajan1_prompt_hazirla(istek, "runs/x/ajan1-cikti.json", None)
+        bayraklar = komut.split("KOMUT: ")[1].split("\n")[0].split("\x1f")[2:]
+        with patch.object(sys, "argv", ["x", *bayraklar]), \
+                patch("ajan1_toplayici.calistir", return_value={"durum": "onay"}) as c:
+            a1.main()
+        self.assertEqual(c.call_args.kwargs["fiyat_max_tl"], istek.aktuel_fiyat_max_tl)
+        for eski in (["--mod", "genel"], ["--kategori", "Elektronik"]):
+            with patch.object(sys, "argv", ["x", *eski]), patch("sys.stderr"), self.assertRaises(SystemExit):
+                a1.main()
 
 
 if __name__ == "__main__":
