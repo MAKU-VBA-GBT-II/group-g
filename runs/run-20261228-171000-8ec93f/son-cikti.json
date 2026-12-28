@@ -1,0 +1,55 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan3",
+  "hedef_ajan": "kullanici",
+  "zaman_damgasi": "2026-12-28T17:12:51Z",
+  "oneri_id": "PROP-202612-01",
+  "kaynak": "Yerli Üretici Katalogları + Google Trends",
+  "nihai_rapor": {
+    "toplam_urun": 3,
+    "onaylanan_urunler": [
+      {
+        "sira": 1,
+        "uretici": "Cottonhill",
+        "urun_adi": "Gül Kurusu Ayıcık Desenli Ekose Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+        "urun_tipi": "Pijama",
+        "fiyat_tl": 659.0,
+        "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 14.1,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Cottonhill kataloğunda 659.00 TL, aktüel bandın (150–1500 TL) içinde."
+      },
+      {
+        "sira": 2,
+        "uretici": "Yeni İnci",
+        "urun_adi": "Viskon Gecelik",
+        "urun_tipi": "Gecelik",
+        "fiyat_tl": 1260.0,
+        "urun_url": "https://www.yeniinci.com/viskon-gecelik-cicek-desenli",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 3.7,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Gecelik aramaları son 7 günde %4 arttı (2026-12-27 itibarıyla). Yeni İnci kataloğunda 1260.00 TL, aktüel bandın (150–1500 TL) içinde."
+      },
+      {
+        "sira": 3,
+        "uretici": "Emay",
+        "urun_adi": "TEN MI Emay 2024 Ergonomik Bel Korse",
+        "urun_tipi": "Korse",
+        "fiyat_tl": 355.0,
+        "urun_url": "https://www.emaykorse.com/ten-mi-emay-2024-ergonomik-bel-korse",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 3.6,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Korse aramaları son 7 günde %4 arttı (2026-12-27 itibarıyla). Emay kataloğunda 355.00 TL, aktüel bandın (150–1500 TL) içinde."
+      }
+    ],
+    "mevsimsel_urunler": [],
+    "denetimler": {
+      "segment_uyumu": "gecti",
+      "katalog_eslesmesi": "gecti",
+      "trend_kaniti": "gecti"
+    }
+  }
+}
