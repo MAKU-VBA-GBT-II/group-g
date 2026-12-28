@@ -971,7 +971,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
           <div>
             <label for="kategori">Kategori</label>
             <select id="kategori">
-              <option>Moda</option><option>Elektronik</option><option>Kozmetik</option><option>Ev-Yasam</option><option>Spor</option>
+              <option value="Moda" selected>Moda (Giyim &amp; Ayakkabı)</option>
             </select>
           </div>
           <div>

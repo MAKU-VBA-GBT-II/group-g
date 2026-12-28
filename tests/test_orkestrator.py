@@ -241,8 +241,8 @@ class TestZincirOrkestrator(unittest.TestCase):
         ok3, not3 = zarf_dogrula("ajan3", ajan3_zarf)
         self.assertTrue(ok3, not3)
 
-    def test_ajan1_promptu_perakende_ve_genel_bayraklarini_esler(self) -> None:
-        """PR #124 entegrasyonu: Moda için perakende bayrakları, diğer kategoriler için --mod genel eklenir."""
+    def test_ajan1_promptu_yalnizca_katalog_bayraklarini_esler(self) -> None:
+        """#135/#138/#145: Çekirdek Ajan 1'i her zaman yerli üretici katalog akışıyla çağırır (--mod genel yok)."""
         with tempfile.TemporaryDirectory() as gecici_dizin:
             ork = ZincirOrkestrator(
                 config_path=self.config_path,
@@ -261,18 +261,11 @@ class TestZincirOrkestrator(unittest.TestCase):
                 None,
             )
             self.assertIn("--mod perakende", moda_prompt)
+            self.assertNotIn("--mod genel", moda_prompt)
             self.assertNotIn("--hedef-perakendeci", moda_prompt)
             self.assertIn("--fiyat-min 150", moda_prompt)
             self.assertIn("--fiyat-max 1500", moda_prompt)
             self.assertIn("--urun-sayisi 3", moda_prompt)
-
-            genel_prompt = ork._ajan1_prompt_hazirla(
-                GorevIstegi(kategori="Elektronik"),
-                "runs/test/tur1-ajan1-cikti.json",
-                None,
-            )
-            self.assertIn("--mod genel", genel_prompt)
-            self.assertNotIn("--hedef-perakendeci", genel_prompt)
 
     def test_ajan2_ve_ajan3_promptlari_sirket_verisi_ve_kanal_icermez(self) -> None:
         """#138 entegrasyonu: Ajan 2 ve Ajan 3 promptlarında kampanya CSV'si ve kanal eleme yer almamalıdır."""
@@ -487,6 +480,8 @@ class TestArayuzSunucusu(unittest.TestCase):
                     self.assertNotIn("NLP metin", html)
                     self.assertNotIn("Hedef CPA", html)
                     self.assertNotIn("Toplam Bütçe", html)
+                    for eski_kat in ("Elektronik", "Kozmetik", "Ev-Yasam", "<option>Spor</option>"):
+                        self.assertNotIn(eski_kat, html)
                     self.assertIn("Aktüel Fiyat", html)
                     self.assertIn("Durdur", html)
 
