@@ -14,6 +14,8 @@ Desteklenen test akışları:
 2. Hafta 2 üç ajanlı orkestrasyon testleri ([PRIMEBEE-AJAN1], [PRIMEBEE-AJAN2], [PRIMEBEE-AJAN3]):
    - Ajan 1: sözleşmeye uygun taze test verisi üretir (veya PRIMEBEE_MOCK_MODE=ajan2_red_sonra_onay
      modunda ilk turda kasıtlı eksik/bayat veri yazıp red sonrası düzeltir).
+   - PRIMEBEE_MOCK_MODE=ajan3_bant_disi_sonra_onay: ilk turda Ajan 2 çıktısındaki bir ürünü fiyat
+     bandı dışına taşır; Ajan 3 reddeder, ikinci turda Ajan 2'nin değiştirilmemiş çıktısı onaylanır.
    - Ajan 2 ve Ajan 3: gerçek src/ajan2_calistir.py ve src/ajan3_calistir.py betiklerini
      izin onayı alarak çalıştırır.
 """
@@ -251,6 +253,14 @@ def _ajan1_mock_yaz(komut: str, tur: int, red_turu: int) -> tuple[bool, str]:
     return True, f"Ajan 1 test çıktısı yazıldı: {cikti_yol} (tur={tur}, bozuk={bozuk_uret})"
 
 
+def _ilk_oneriyi_bant_disina_cek(komut: str) -> None:
+    """Test modu: Ajan 2 çıktısındaki ilk ürünün fiyatını bant dışına taşır; Ajan 3 bunu reddetmelidir."""
+    yol = Path(_cikti_yolunu_cikar(komut))
+    zarf = json.loads(yol.read_text(encoding="utf-8"))
+    zarf["onerilen_kampanyalar"][0]["aktuel_fiyat_bandi_tl"] = "90.000–95.000 TL"
+    yol.write_text(json.dumps(zarf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def _gercek_python_komutunu_calistir(komut: str) -> tuple[bool, str]:
     """'python ...' veya sys.executable ile başlayan komutu mevcut Python yorumlayıcısıyla çalıştırır."""
     parcalar = shlex.split(komut, posix=(os.name != "nt"))
@@ -427,6 +437,9 @@ def run_acp_agent() -> None:
                         cmd_success, cmd_stdout = _ajan1_mock_yaz(cmd, tur, red_turu)
                     elif mod in ("ajan2", "ajan3"):
                         cmd_success, cmd_stdout = _gercek_python_komutunu_calistir(cmd)
+                        bant_disi = os.environ.get("PRIMEBEE_MOCK_MODE") == "ajan3_bant_disi_sonra_onay"
+                        if mod == "ajan2" and cmd_success and bant_disi and red_turu == 0:
+                            _ilk_oneriyi_bant_disina_cek(cmd)
                     else:
                         run_res = subprocess.run(
                             cmd,

@@ -62,15 +62,12 @@ class GorevIstegi:
 
     gorev_metni: str = (
         "Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, "
-        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve maksimum 80 TL CPA ile denetle."
+        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle."
     )
     kategori: str = "Moda"
     hedef_bolge: str = "TR-Marmara"
-    hedef_perakendeci: str = "A101"
     aktuel_fiyat_min_tl: float = 150.0
     aktuel_fiyat_max_tl: float = 750.0
-    toplam_butce: float = 10000.0
-    hedef_cpa_max: float = 80.0
     kampanya_sayisi: int = 3
     limit: int = 4
     arac_adi: Optional[str] = None
@@ -334,8 +331,6 @@ class ZincirOrkestrator:
             komut_parcalari.extend([
                 "--mod",
                 "perakende",
-                "--hedef-perakendeci",
-                istek.hedef_perakendeci,
                 "--fiyat-min",
                 f"{istek.aktuel_fiyat_min_tl:g}",
                 "--fiyat-max",
@@ -362,7 +357,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN1] Sen PrimeBee Ajan 1 (Web Veri Toplama) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan1-alma/SKILL.md, skills/ajan1-isleme/SKILL.md, skills/ajan1-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen aşağıdaki komutu çalıştırarak güncel ve sözleşmeye (docs/mesaj-bicimi.md) uygun çıktıyı üret:\n"
@@ -391,10 +386,6 @@ class ZincirOrkestrator:
             cikti_yol,
             "--red_cikti",
             red_yol,
-            "--toplam_butce",
-            f"{istek.toplam_butce:.2f}",
-            "--hedef_cpa_max",
-            f"{istek.hedef_cpa_max:.2f}",
             "--kampanya_sayisi",
             str(istek.kampanya_sayisi),
         ]
@@ -411,13 +402,13 @@ class ZincirOrkestrator:
                 f"- Gerekçe: {red_zarfi.get('gerekce')}\n"
                 f"- Sorunlu alanlar: {json.dumps(red_zarfi.get('sorunlu_alanlar', []), ensure_ascii=False)}\n"
                 f"- Hariç tutulan kanallar: {', '.join(haric_kanallar) if haric_kanallar else 'yok'}\n"
-                "Lütfen CPA eşik ihlalini giderecek şekilde kampanya önerilerini yeniden üret.\n"
+                "Lütfen reddedilen ürünlerin yerine trende ve fiyat bandına uygun başka ürünler önererek çıktıyı yeniden üret.\n"
             )
 
         return (
             "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Birleştirme ve Analiz) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan2-alma/SKILL.md, skills/ajan2-isleme/SKILL.md, skills/ajan2-teslim/SKILL.md.\n"
             f"{red_notu}"
             f"Lütfen Ajan 1'in gerçek çıktısını ({girdi_yol}) şirketin sentetik verisiyle birleştirmek için şu komutu çalıştır:\n"
@@ -456,7 +447,7 @@ class ZincirOrkestrator:
         return (
             "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
-            f"Hedef perakendeci: {istek.hedef_perakendeci} | Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
+            f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan3-alma/SKILL.md, skills/ajan3-isleme/SKILL.md, skills/ajan3-teslim/SKILL.md.\n"
             f"Lütfen Ajan 2 çıktısını ({girdi_yol}) denetlemek için şu komutu çalıştır:{ham_veri_bilgi}\n"
             f"KOMUT: {komut}\n"
@@ -581,11 +572,8 @@ class ZincirOrkestrator:
                 "gorev_metni": istek.gorev_metni,
                 "kategori": istek.kategori,
                 "hedef_bolge": istek.hedef_bolge,
-                "hedef_perakendeci": istek.hedef_perakendeci,
                 "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                 "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
-                "toplam_butce": istek.toplam_butce,
-                "hedef_cpa_max": istek.hedef_cpa_max,
                 "kampanya_sayisi": istek.kampanya_sayisi,
                 "arac_adi": secilen_arac,
                 "max_red_turu": max_red,
@@ -730,11 +718,8 @@ class ZincirOrkestrator:
                         gorev_metni=istek.gorev_metni,
                         kategori=istek.kategori,
                         hedef_bolge=istek.hedef_bolge,
-                        hedef_perakendeci=istek.hedef_perakendeci,
                         aktuel_fiyat_min_tl=istek.aktuel_fiyat_min_tl,
                         aktuel_fiyat_max_tl=istek.aktuel_fiyat_max_tl,
-                        toplam_butce=istek.toplam_butce,
-                        hedef_cpa_max=istek.hedef_cpa_max,
                         kampanya_sayisi=aktif_kampanya_sayisi,
                         limit=istek.limit,
                         arac_adi=istek.arac_adi,
@@ -1056,11 +1041,8 @@ class ZincirOrkestrator:
                     "gorev_metni": istek.gorev_metni,
                     "kategori": istek.kategori,
                     "hedef_bolge": istek.hedef_bolge,
-                    "hedef_perakendeci": istek.hedef_perakendeci,
                     "aktuel_fiyat_min_tl": istek.aktuel_fiyat_min_tl,
                     "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
-                    "toplam_butce": istek.toplam_butce,
-                    "hedef_cpa_max": istek.hedef_cpa_max,
                     "kampanya_sayisi": istek.kampanya_sayisi,
                     "limit": istek.limit,
                 },
@@ -1107,11 +1089,8 @@ def main() -> int:
     parser.add_argument("--gorev", type=str, default=GorevIstegi.gorev_metni, help="Kullanıcı iş tanımı")
     parser.add_argument("--kategori", type=str, default="Moda", help="Hedef sektör/kategori")
     parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
-    parser.add_argument("--hedef-perakendeci", type=str, default="A101", help="Hedef yerli perakendeci (A101/BİM/Şok/Migros)")
     parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
-    parser.add_argument("--toplam-butce", type=float, default=10000.0, help="Toplam kampanya bütçesi (TL)")
-    parser.add_argument("--hedef-cpa-max", type=float, default=80.0, help="Hedef tavan CPA eşiği (TL)")
     parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
     parser.add_argument("--limit", type=int, default=4, help="Ajan 1 maksimum kayıt sayısı")
     parser.add_argument("--max-red-turu", type=int, default=None, help="Maksimum geri gönderme turu (varsayılan: 2)")
@@ -1128,11 +1107,8 @@ def main() -> int:
         gorev_metni=args.gorev,
         kategori=args.kategori,
         hedef_bolge=args.hedef_bolge,
-        hedef_perakendeci=args.hedef_perakendeci,
         aktuel_fiyat_min_tl=args.fiyat_min,
         aktuel_fiyat_max_tl=args.fiyat_max,
-        toplam_butce=args.toplam_butce,
-        hedef_cpa_max=args.hedef_cpa_max,
         kampanya_sayisi=args.kampanya_sayisi,
         limit=args.limit,
         arac_adi=args.arac,

@@ -1,43 +1,36 @@
 ---
 name: ajan3-isleme
-description: Ajan 2 kampanya önerilerinde CPA tavanını, perakendeci–marka–fiyat segment uyumunu ve (isteğe bağlı) ham veriden bağımsız yeniden hesaplanan metrikleri denetler.
+description: Önerilen ürünün yerli üretici kataloğunda bulunduğunu, fiyatının istenen bantta olduğunu ve trend artışının günlük sayılarla doğrulandığını denetler; onay ya da red kararı verir.
 ---
 
 # Ajan 3 - İşleme
 
 ## Amaç
-Her kampanya için `simule_cpa_tl > hedef_cpa_max` kuralını uygular. Eşiği aşan kampanyaları gerekçeli red kaydı olarak döndürür; aşmayanları nihai rapora dahil eder.
+Ajan 2'nin yazdığına güvenmeden her ürünü, üreticiyi, fiyatı ve trend sayısını ham veriyle karşılaştırır (`src/ajan3_bagimsiz.py`). Tek bir ihlal bile varsa zarf `red` olur; bütün ihlaller aynı zarfta listelenir.
 
-## Kural
-- Karşılaştırma: `simule_cpa_tl <= hedef_cpa_max`
-- Her sorun `kampanya_kodu`, `alan`, `hata_turu=esik_asimi`, mevcut değer, beklenen üst sınır ve Türkçe mesaj içerir.
-- Bir kampanya eşiği aşarsa zarfın genel durumu `red` olur.
-- Tüm kampanyalar eşik altında veya eşitse nihai rapor `onay` olur.
+## Zorunlu ürün alanları
+`uretici`, `urun_adi`, `urun_tipi`, `fiyat_tl`, `urun_url`, `trend_kanit`, `trend_gerekcesi`. Katalogda fiyat yoksa `fiyat_tl` `null` olur.
 
-## Segment Uyumu Denetimi (#118, `src/ajan3_bagimsiz.py`)
-Her modda: başlık, metin, marka, ürün ve trend gerekçesinde **lüks marka** (Hermès, Gucci vb.) veya **spor/maç gündemi** (Kocaelispor, "puan durumu", Süper Lig vb.) varsa `hata_turu=segment_uyumsuzlugu`. "Spor ayakkabı" ve "sneaker" giyim ürünüdür, elenmez.
+## 1. Ürün ve fiyat bandı
+- `uretici`, `data/yerli-ureticiler.csv` listesinde olmalı.
+- `fiyat_tl`, istenen bandın (`aktuel_fiyat_min_tl`–`aktuel_fiyat_max_tl`) içinde olmalı.
+- Lüks marka (Hermès, Gucci vb.) veya maç gündemi (Kocaelispor, "puan durumu" vb.) geçmemeli. "Spor ayakkabı" ve "sneaker" elenmez.
+- Aynı ürün iki kez önerilemez.
 
-Perakende modunda (zarfta `hedef_perakendeci` veya kampanyada `yerli_marka` / `urun_tipi` / `aktuel_fiyat_bandi_tl` / `trend_gerekcesi` varsa) ek olarak:
-- `hedef_perakendeci` A101, BİM, Şok veya Migros olmalı.
-- `yerli_marka` yerli giyim–ayakkabı marka listesinde olmalı (LC Waikiki, DeFacto, Koton, FLO, Kinetix, Polaris, Penti, Lumberjack, Mavi, Colin's, Hotiç, İnci, Loft).
-- `kategori` `Moda` olmalı.
-- Önerilen aktüel fiyat bandı, istenen bandın (`aktuel_fiyat_min_tl`–`aktuel_fiyat_max_tl`) içinde kalmalı.
-- Dört perakende alanından biri boşsa `hata_turu=eksik_alan`.
+## 2. Katalog eşleşmesi (#135, #138)
+- `urun_url`, Ajan 1'in topladığı katalog kayıtlarında bulunmalı ve üreticinin kendi sitesine gitmeli.
+- `uretici`, `urun_adi`, `urun_tipi` ve `fiyat_tl` o kayıtla aynı olmalı (fiyatta ±0,50 TL).
+- Katalogda fiyat yoksa öneriye fiyat yazılamaz.
 
-## Ham Veriden Bağımsız Denetim (#121, isteğe bağlı girdiler)
-Ajan 3, Ajan 2'nin hesaplarına güvenmeden ham veriden yeniden hesaplar. Uyuşmazlık `hata_turu=ham_veri_uyumsuzlugu` üretir.
-- `--sirket data/kampanya-simulasyon-g3.csv`: Kanalın geçmiş CPA'sı (Σ harcama / Σ dönüşüm) tüm veri, kategori ve kategori+bölge alt kümelerinde hesaplanır. `beklenen_donusum` bu CPA aralığının desteklediği dönüşüm aralığında (±1) olmalı. Kanal şirket verisinde yoksa red.
-- `--ajan1 <Ajan 1 çıktısı>`: `benzerlik_skoru` Ajan 1 rakip metinlerinden TF-IDF kosinüsle yeniden hesaplanır (±0.05). Kategori ve bölge Ajan 1 verisiyle eşleşmeli. Perakende önerisinde `yerli_marka` + `urun_tipi` Ajan 1 kayıtlarında bulunmalı ve önerilen bant Ajan 1'in gözlediği fiyatlarla örtüşmeli.
+## 3. Trend kanıtı (#136)
+**Artış = son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1**
 
-Marka/spor listeleri ve TF-IDF hesabı bilinçli olarak Ajan 1/Ajan 2 kodundan import edilmez; önceki ajandaki bir hata Ajan 3'e taşınmaz.
+- Artış `data/trend-gunluk.csv` içindeki günlük sayılardan yeniden hesaplanır. `trend_artis_yuzdesi` ±1 puan içinde, `trend_tarihi` verinin son günüyle aynı olmalı.
+- Hesaplanabilen en yeni çekim kullanılır; 35 günün biri eksikse o çekim atlanır.
+- Veri yoksa, sayı yazılmamışsa veya aramalar artmamışsa ürün trend diye önerilemez: `trend_kaniti_yok`.
+- `trend_kanit=mevsimsel` olan ürün trend sayılmaz. Onaylanırsa kodu `nihai_rapor.mevsimsel_urun_kodlari` listesinde ayrıca verilir.
 
-## Senaryolar
-- Kırmızı: `CMP-OPT-03`, 123.46 TL > 80.00 TL
-- Onay: `CMP-OPT-01` ve `CMP-OPT-02`, her ikisi de 80.00 TL tavanının altında
-- Segment reddi: 13 Aralık koşusu (`runs/run-20261213-122027-957d98/tur4-ajan2-cikti.json`) "Kocaelispor Gençlerbirliği" ve "Elazığspor" kampanyalarını taşır; ikisi de `segment_uyumsuzlugu` ile reddedilir.
+Sınırlar ve hesaplar Ajan 1 / Ajan 2 kodundan import edilmez; önceki ajandaki bir hata Ajan 3'e taşınmaz.
 
-## Çıktı
-İşleme sonucunda `src/ajan3_isle.py` kapsamında kampanya listesi filtrelenir ve nihai rapor nesnesi hazırlanır.
-Onay zarfı `hedef_ajan=kullanici` ve `nihai_rapor` alanlarını taşır. Eşik aşımı varsa standart red zarfı `hedef_ajan=ajan2`, `gerekce` ve `sorunlu_alanlar` alanlarıyla üretilir.
-Çekirdek/ACP çalıştırmasında girdi ve çıktı dosyaları depo köküne göre göreli yollarla belirtilir; Ajan 3 CLI sonucu JSON dosyasına yazar.
-Python çalıştırmaları `.venv` içindeki platform-bağımsız yorumlayıcıyla yapılmalı; sabit Windows/macOS/Linux kullanıcı yolu veya OS'e özel komut varsayılmamalıdır.
+## Önceki biçim
+Hiçbir öneride ürün bağlantısı, ürün adı veya üretici yoksa #118 alanları (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) denetlenir ve `denetimler.trend_kaniti` değeri `calistirilmadi` olur. Ajan 2 katalog alanlarına geçince bu bölüm kaldırılacaktır.
