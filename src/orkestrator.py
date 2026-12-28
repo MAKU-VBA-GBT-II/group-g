@@ -38,8 +38,8 @@ from cekirdek import (  # noqa: E402
 
 
 AJAN_ETIKETLERI = {
-    "ajan1": "Ajan 1 (Web Veri Toplama)",
-    "ajan2": "Ajan 2 (Birleştirme ve Analiz)",
+    "ajan1": "Ajan 1 (Katalog ve Trend Toplama)",
+    "ajan2": "Ajan 2 (Ürün Öneri ve Sıralama)",
     "ajan3": "Ajan 3 (Denetim ve Son Çıktı)",
 }
 
@@ -61,8 +61,8 @@ class GorevIstegi:
     """Kullanıcının programa verdiği tekil iş tanımı."""
 
     gorev_metni: str = (
-        "Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, "
-        "yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle."
+        "Yerli üretici kataloglarından güncel giyim/ayakkabı ürünlerini ve arama trendlerini topla, "
+        "hedef fiyat bandına uygun ürün önerileri oluştur ve katalog, fiyat bandı ile trend kanıtına göre denetle."
     )
     kategori: str = "Moda"
     hedef_bolge: str = "TR-Marmara"
@@ -73,7 +73,7 @@ class GorevIstegi:
     arac_adi: Optional[str] = None
     max_red_turu: Optional[int] = None
     sorgu: Optional[str] = None
-    haric_kanallar: List[str] = field(default_factory=list)
+    haric_urunler: List[str] = field(default_factory=list)
 
 
 def _anonimize_et(deger: Any, kok: Path) -> Any:
@@ -179,48 +179,68 @@ def zarf_dogrula(ajan: str, zarf: Dict[str, Any]) -> Tuple[bool, str]:
                 "Ajan 2 onay zarfında uretim_zamani geçerli ISO 8601 UTC biçiminde "
                 f"(YYYY-MM-DDTHH:MM:SSZ) olmalıdır (gelen: {zarf.get('uretim_zamani')!r})."
             )
-        kampanyalar = zarf.get("onerilen_kampanyalar")
-        if not isinstance(kampanyalar, list) or not kampanyalar:
-            return False, "Ajan 2 onay zarfında 'onerilen_kampanyalar' boş olamaz."
+        urunler = (
+            zarf.get("onerilen_urunler")
+            if "onerilen_urunler" in zarf
+            else zarf.get("onerilen_kampanyalar")
+        )
+        if not isinstance(urunler, list) or not urunler:
+            return False, "Ajan 2 onay zarfında 'onerilen_urunler' boş olamaz."
     elif ajan == "ajan3":
         rapor = zarf.get("nihai_rapor")
-        if not isinstance(rapor, dict) or not isinstance(rapor.get("onaylanan_kampanyalar"), list):
-            return False, "Ajan 3 onay zarfında 'nihai_rapor.onaylanan_kampanyalar' bulunamadı."
+        onaylanan = None
+        if isinstance(rapor, dict):
+            onaylanan = (
+                rapor.get("onaylanan_urunler")
+                if "onaylanan_urunler" in rapor
+                else rapor.get("onaylanan_kampanyalar")
+            )
+        if not isinstance(onaylanan, list):
+            return False, "Ajan 3 onay zarfında 'nihai_rapor.onaylanan_urunler' bulunamadı."
 
     return True, "ok"
 
 
-def red_kanallarini_cikar(
+def red_urunlerini_cikar(
     red_zarfi: Dict[str, Any],
     son_ajan2_zarfi: Optional[Dict[str, Any]],
 ) -> List[str]:
-    """Ajan 3 red zarfındaki yalnızca CPA eşik aşımı (esik_asimi) kampanya kanallarını çıkarır.
+    """Ajan 3 red zarfındaki uygunsuz ürünlerin urun_url değerlerini çıkarır (#131, #138).
 
-    Segment uyumu (segment_uyumsuzlugu), ham veri tutarlılığı (ham_veri_uyumsuzlugu) veya eksik
-    alan (eksik_alan) redleri kanal kaynaklı olmadığı için pazarlama kanallarını hariç tutmaz.
+    Reddedilen ürünlerin yerine Ajan 2'nin başka katalog ürünleri önermesi için kullanılır.
     """
-    if not son_ajan2_zarfi:
-        return []
-    kampanyalar = son_ajan2_zarfi.get("onerilen_kampanyalar", [])
-    kod_kanal = {
-        k.get("kampanya_kodu"): k.get("kanal")
-        for k in kampanyalar
-        if isinstance(k, dict) and k.get("kampanya_kodu") and k.get("kanal")
-    }
-    kanallar: List[str] = []
+    kod_url: Dict[str, str] = {}
+    if son_ajan2_zarfi:
+        liste = (
+            son_ajan2_zarfi.get("onerilen_urunler")
+            or son_ajan2_zarfi.get("onerilen_kampanyalar")
+            or []
+        )
+        for u in liste:
+            if not isinstance(u, dict):
+                continue
+            url = str(u.get("urun_url") or "").strip()
+            if not url:
+                continue
+            for anahtar in (u.get("kampanya_kodu"), u.get("urun_adi"), str(u.get("sira")) if u.get("sira") is not None else None):
+                if anahtar:
+                    kod_url[str(anahtar)] = url
+
+    urunler: List[str] = []
     for sorun in red_zarfi.get("sorunlu_alanlar", []):
         if not isinstance(sorun, dict):
             continue
-        hata_turu = sorun.get("hata_turu")
-        alan = sorun.get("alan")
-        cpa_esik_hatasi = (hata_turu == "esik_asimi") or (not hata_turu and alan == "simule_cpa_tl")
-        if not cpa_esik_hatasi:
-            continue
-        kod = sorun.get("kampanya_kodu") or sorun.get("kayit_id")
-        kanal = kod_kanal.get(kod)
-        if kanal and kanal not in kanallar:
-            kanallar.append(kanal)
-    return kanallar
+        url = str(sorun.get("urun_url") or "").strip()
+        if not url:
+            kayit_id = str(sorun.get("kayit_id") or "").strip()
+            if kayit_id.startswith(("http://", "https://")):
+                url = kayit_id
+            else:
+                kod = str(sorun.get("kampanya_kodu") or kayit_id).strip()
+                url = kod_url.get(kod, "")
+        if url and url not in urunler:
+            urunler.append(url)
+    return urunler
 
 
 def _komut_bicimle(parcalar: List[str]) -> str:
@@ -372,7 +392,7 @@ class ZincirOrkestrator:
         girdi_yol: str,
         cikti_yol: str,
         red_yol: str,
-        haric_kanallar: List[str],
+        haric_urunler: List[str],
         red_zarfi: Optional[Dict[str, Any]],
     ) -> str:
         komut_parcalari = [
@@ -380,8 +400,6 @@ class ZincirOrkestrator:
             str(Path("src") / "ajan2_calistir.py"),
             "--girdi",
             girdi_yol,
-            "--sirket",
-            "data/kampanya-simulasyon-g3.csv",
             "--cikti",
             cikti_yol,
             "--red_cikti",
@@ -389,9 +407,9 @@ class ZincirOrkestrator:
             "--kampanya_sayisi",
             str(istek.kampanya_sayisi),
         ]
-        if haric_kanallar:
-            komut_parcalari.append("--haric_kanallar")
-            komut_parcalari.extend(haric_kanallar)
+        if haric_urunler:
+            komut_parcalari.append("--haric_urunler")
+            komut_parcalari.extend(haric_urunler)
         komut = _komut_bicimle(komut_parcalari)
 
         red_notu = ""
@@ -401,17 +419,17 @@ class ZincirOrkestrator:
                 f"- Gönderen: {red_zarfi.get('gonderen_ajan')}\n"
                 f"- Gerekçe: {red_zarfi.get('gerekce')}\n"
                 f"- Sorunlu alanlar: {json.dumps(red_zarfi.get('sorunlu_alanlar', []), ensure_ascii=False)}\n"
-                f"- Hariç tutulan kanallar: {', '.join(haric_kanallar) if haric_kanallar else 'yok'}\n"
-                "Lütfen reddedilen ürünlerin yerine trende ve fiyat bandına uygun başka ürünler önererek çıktıyı yeniden üret.\n"
+                f"- Hariç tutulan ürünler: {', '.join(haric_urunler) if haric_urunler else 'yok'}\n"
+                "Lütfen reddedilen ürünlerin yerine trende ve fiyat bandına uygun başka katalog ürünleri önererek çıktıyı yeniden üret.\n"
             )
 
         return (
-            "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Birleştirme ve Analiz) rolündesin.\n"
+            "[PRIMEBEE-AJAN2] Sen PrimeBee Ajan 2 (Ürün Öneri ve Sıralama) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
             f"Aktüel fiyat bandı: {istek.aktuel_fiyat_min_tl:.0f}-{istek.aktuel_fiyat_max_tl:.0f} TL\n"
             "Skill dosyaların: skills/ajan2-alma/SKILL.md, skills/ajan2-isleme/SKILL.md, skills/ajan2-teslim/SKILL.md.\n"
             f"{red_notu}"
-            f"Lütfen Ajan 1'in gerçek çıktısını ({girdi_yol}) şirketin sentetik verisiyle birleştirmek için şu komutu çalıştır:\n"
+            f"Lütfen Ajan 1'in çıktısındaki ({girdi_yol}) katalog ürünlerini trend artışına ve fiyat bandına göre sıralayıp önermek için şu komutu çalıştır:\n"
             f"KOMUT: {komut}\n"
             f"Onay çıktı dosyası: {cikti_yol} | Red çıktı dosyası: {red_yol}\n"
             "Çalıştırma tamamlandığında sonucu kısaca Türkçe özetle."
@@ -424,7 +442,6 @@ class ZincirOrkestrator:
         onay_yol: str,
         red_yol: str,
         ajan1_yol: Optional[str] = None,
-        sirket_yol: str = "data/kampanya-simulasyon-g3.csv",
     ) -> str:
         komut_parcalari = [
             sys.executable,
@@ -438,12 +455,10 @@ class ZincirOrkestrator:
         ]
         if ajan1_yol:
             komut_parcalari.extend(["--ajan1", ajan1_yol])
-        if sirket_yol:
-            komut_parcalari.extend(["--sirket", sirket_yol])
         komut = _komut_bicimle(komut_parcalari)
         ham_veri_bilgi = ""
         if ajan1_yol:
-            ham_veri_bilgi = f" Ajan 1 ham çıktısı ({ajan1_yol}) ve şirket verisi ({sirket_yol}) ile bağımsız denetim yap."
+            ham_veri_bilgi = f" Ajan 1 ham çıktısı ({ajan1_yol}) ve günlük trend kayıtlarıyla bağımsız denetim yap."
         return (
             "[PRIMEBEE-AJAN3] Sen PrimeBee Ajan 3 (Denetim ve Son Çıktı) rolündesin.\n"
             f"Kullanıcı görevi: {istek.gorev_metni}\n"
@@ -557,8 +572,7 @@ class ZincirOrkestrator:
         baslangic_zamani = utc_now()
         adimlar: List[Dict[str, Any]] = []
         red_gecmisi: List[Dict[str, Any]] = []
-        haric_kanallar: List[str] = list(istek.haric_kanallar)
-        aktif_kampanya_sayisi = istek.kampanya_sayisi
+        haric_urunler: List[str] = list(istek.haric_urunler)
         son_ajan1_yol: Optional[Path] = None
         son_ajan2_yol: Optional[Path] = None
         son_ajan2_zarfi: Optional[Dict[str, Any]] = None
@@ -720,15 +734,15 @@ class ZincirOrkestrator:
                         hedef_bolge=istek.hedef_bolge,
                         aktuel_fiyat_min_tl=istek.aktuel_fiyat_min_tl,
                         aktuel_fiyat_max_tl=istek.aktuel_fiyat_max_tl,
-                        kampanya_sayisi=aktif_kampanya_sayisi,
+                        kampanya_sayisi=istek.kampanya_sayisi,
                         limit=istek.limit,
                         arac_adi=istek.arac_adi,
                         max_red_turu=istek.max_red_turu,
                         sorgu=istek.sorgu,
-                        haric_kanallar=haric_kanallar,
+                        haric_urunler=haric_urunler,
                     )
                     prompt = self._ajan2_prompt_hazirla(
-                        guncel_istek, girdi_rel, cikti_rel, red_rel, haric_kanallar, son_red_zarfi
+                        guncel_istek, girdi_rel, cikti_rel, red_rel, haric_urunler, son_red_zarfi
                     )
                     self._olay_yaz(
                         log_dosyasi,
@@ -739,7 +753,7 @@ class ZincirOrkestrator:
                             "girdi_dosya": girdi_rel,
                             "hedef_dosya": cikti_rel,
                             "red_dosya": red_rel,
-                            "haric_kanallar": haric_kanallar,
+                            "haric_urunler": haric_urunler,
                             "red_baglami": son_red_zarfi,
                         },
                         aktif_ajan="ajan2",
@@ -866,7 +880,6 @@ class ZincirOrkestrator:
                             "ajan": "ajan3",
                             "girdi_dosya": girdi_rel,
                             "ajan1_dosya": ajan1_rel,
-                            "sirket_dosya": "data/kampanya-simulasyon-g3.csv",
                             "onay_dosya": onay_rel,
                             "red_dosya": red_rel,
                         },
@@ -926,20 +939,10 @@ class ZincirOrkestrator:
                             nihai_durum = "hata"
                             nihai_mesaj = f"Ajan 3 red zarfında geçersiz hedef_ajan: {hedef!r}"
                             break
-                        yeni_haric = red_kanallarini_cikar(zarf, son_ajan2_zarfi)
-                        for k in yeni_haric:
-                            if k not in haric_kanallar:
-                                haric_kanallar.append(k)
-                        esik_ihlal_sayisi = sum(
-                            1
-                            for s in zarf.get("sorunlu_alanlar", [])
-                            if isinstance(s, dict) and s.get("hata_turu") == "esik_asimi"
-                        )
-                        if esik_ihlal_sayisi > 0 and son_ajan2_zarfi:
-                            onceki_adet = len(son_ajan2_zarfi.get("onerilen_kampanyalar", []))
-                            uygun_adet = onceki_adet - esik_ihlal_sayisi
-                            if uygun_adet >= 1:
-                                aktif_kampanya_sayisi = min(aktif_kampanya_sayisi, uygun_adet)
+                        yeni_haric = red_urunlerini_cikar(zarf, son_ajan2_zarfi)
+                        for u in yeni_haric:
+                            if u not in haric_urunler:
+                                haric_urunler.append(u)
 
                         red_turu += 1
                         red_gecmisi.append({"tur": tur, "red_turu": red_turu, "zarf": zarf})
@@ -972,7 +975,7 @@ class ZincirOrkestrator:
                                 "gonderen_ajan": "ajan3",
                                 "hedef_ajan": hedef,
                                 "gerekce": zarf.get("gerekce"),
-                                "haric_kanallar": haric_kanallar,
+                                "haric_urunler": haric_urunler,
                                 "sorunlu_alanlar": zarf.get("sorunlu_alanlar", []),
                             },
                             aktif_ajan="ajan3",
@@ -982,11 +985,19 @@ class ZincirOrkestrator:
                         aktif_ajan = hedef
                         continue
 
-                    nihai_durum = "onay"
-                    nihai_mesaj = (
-                        f"Zincir başarıyla tamamlandı: "
-                        f"{zarf['nihai_rapor'].get('toplam_kampanya', 0)} kampanya onaylandı."
+                    rapor = zarf["nihai_rapor"]
+                    onayli = (
+                        rapor.get("onaylanan_urunler")
+                        if "onaylanan_urunler" in rapor
+                        else rapor.get("onaylanan_kampanyalar")
                     )
+                    toplam = (
+                        len(onayli)
+                        if isinstance(onayli, list)
+                        else rapor.get("toplam_urun", rapor.get("toplam_kampanya", 0))
+                    )
+                    nihai_durum = "onay"
+                    nihai_mesaj = f"Zincir başarıyla tamamlandı: {toplam} ürün önerisi onaylandı."
                     son_cikti = zarf
                     break
         except IptalEdildiHatasi as exc:
@@ -1036,7 +1047,7 @@ class ZincirOrkestrator:
                 "toplam_adim": len(adimlar),
                 "red_turu": red_turu,
                 "max_red_turu": max_red,
-                "haric_kanallar": haric_kanallar,
+                "haric_urunler": haric_urunler,
                 "istek": {
                     "gorev_metni": istek.gorev_metni,
                     "kategori": istek.kategori,
@@ -1091,7 +1102,14 @@ def main() -> int:
     parser.add_argument("--hedef-bolge", type=str, default="TR-Marmara", help="Hedef coğrafi pazar")
     parser.add_argument("--fiyat-min", type=float, default=150.0, help="Aktüel fiyat bandı alt sınırı (TL)")
     parser.add_argument("--fiyat-max", type=float, default=750.0, help="Aktüel fiyat bandı üst sınırı (TL)")
-    parser.add_argument("--kampanya-sayisi", type=int, default=3, help="Önerilecek kampanya sayısı")
+    parser.add_argument(
+        "--oneri-sayisi",
+        "--kampanya-sayisi",
+        dest="kampanya_sayisi",
+        type=int,
+        default=3,
+        help="Önerilecek ürün sayısı",
+    )
     parser.add_argument("--limit", type=int, default=4, help="Ajan 1 maksimum kayıt sayısı")
     parser.add_argument("--max-red-turu", type=int, default=None, help="Maksimum geri gönderme turu (varsayılan: 2)")
     parser.add_argument("--otomatik-onay", action="store_true", help="İzin isteklerini otomatik onayla")

@@ -799,6 +799,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
     table { width: 100%; border-collapse: collapse; font-size: 1rem; background: var(--surface-solid); color: var(--text); }
     th, td { border-bottom: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
     th { background: var(--surface-soft); color: var(--text); font-weight: 600; font-size: 0.9rem; }
+    .sonuc-tablosu .sayi { text-align: right; white-space: nowrap; }
+    .sonuc-tablosu .tek-satir { white-space: nowrap; }
+    .sonuc-tablosu .alt-bilgi { font-size: 0.85rem; color: var(--muted); margin-top: 2px; }
     tbody tr { transition: background 0.15s var(--ease); }
     tbody tr:hover { background: var(--surface-soft); }
     tr:last-child td { border-bottom: 0; }
@@ -931,9 +934,9 @@ HTML_SAYFASI = """<!DOCTYPE html>
         </div>
       </div>
       <div class="header-pills">
-        <span class="pill">Ajan 1: Moda Trend &amp; Yerli Marka</span>
-        <span class="pill">Ajan 2: Trend &amp; Fiyat Bandı Eşleştirme</span>
-        <span class="pill">Ajan 3: Trend, Fiyat &amp; Uyum Denetimi</span>
+        <span class="pill">Ajan 1: Yerli Üretici Katalog &amp; Trend</span>
+        <span class="pill">Ajan 2: Trend &amp; Fiyat Bandı Sıralama</span>
+        <span class="pill">Ajan 3: Katalog, Fiyat &amp; Trend Denetimi</span>
       </div>
     </div>
   </header>
@@ -962,7 +965,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div id="ayar_mesaj" class="toast"></div>
 
         <label for="gorev">Görev Tanımı</label>
-        <textarea id="gorev">Yerli perakendeci için güncel giyim/ayakkabı moda trendlerini topla, yerli markalardan hedef aktüel fiyat bandına uygun ürün önerileri oluştur ve trend gerekçesi ile fiyat bandına göre denetle.</textarea>
+        <textarea id="gorev">Yerli üretici kataloglarından güncel giyim/ayakkabı ürünlerini ve arama trendlerini topla, hedef fiyat bandına uygun ürün önerileri oluştur ve katalog, fiyat bandı ile trend kanıtına göre denetle.</textarea>
 
         <div class="row">
           <div>
@@ -1035,17 +1038,17 @@ HTML_SAYFASI = """<!DOCTYPE html>
         <div class="pipeline">
           <div id="st_ajan1" class="step">
             <div class="step-top"><strong>Ajan 1</strong><span id="st_lbl_ajan1" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Moda trendleri + yerli marka fiyat bandı toplar</div>
+            <div class="step-desc">Yerli üretici katalogları + arama trendlerini toplar</div>
           </div>
           <div class="pipe-arrow">›</div>
           <div id="st_ajan2" class="step">
             <div class="step-top"><strong>Ajan 2</strong><span id="st_lbl_ajan2" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Yerli marka eşleştirme, NLP metin &amp; trend sıralaması</div>
+            <div class="step-desc">Katalog ürünlerini trend artışına ve fiyat bandına göre sıralar</div>
           </div>
           <div class="pipe-arrow">›</div>
           <div id="st_ajan3" class="step">
             <div class="step-top"><strong>Ajan 3</strong><span id="st_lbl_ajan3" class="step-state">Bekliyor</span></div>
-            <div class="step-desc">Trend, fiyat bandı, marka uyumu ve ham veriyi denetler</div>
+            <div class="step-desc">Katalog, üretici, fiyat bandı ve trend kanıtını denetler</div>
           </div>
         </div>
 
@@ -1253,6 +1256,48 @@ HTML_SAYFASI = """<!DOCTYPE html>
       return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
     }
 
+    // Sonuç tablosu (#135, #136, #138)
+    function sayiTr(n, basamak) {
+      return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: basamak, maximumFractionDigits: basamak });
+    }
+
+    function fiyatMetni(k, varsayilanBant) {
+      if (k.fiyat_tl != null && k.fiyat_tl !== '' && !isNaN(Number(k.fiyat_tl))) return `${sayiTr(k.fiyat_tl, 2)} TL`;
+      if ('fiyat_tl' in k) return 'fiyat yok';
+      if (k.aktuel_fiyat_bandi_tl) return k.aktuel_fiyat_bandi_tl;
+      if (k.aktuel_fiyat_min_tl != null && k.aktuel_fiyat_max_tl != null) return `${k.aktuel_fiyat_min_tl}-${k.aktuel_fiyat_max_tl} TL`;
+      return varsayilanBant;
+    }
+
+    function trendHucresi(k) {
+      const yuzde = k.trend_artis_yuzdesi;
+      if (yuzde != null && yuzde !== '' && !isNaN(Number(yuzde))) {
+        const n = Number(yuzde);
+        const tarih = k.trend_tarihi ? `<div class="alt-bilgi">${escapeHtml(k.trend_tarihi)}</div>` : '';
+        return `<strong>${n > 0 ? '+' : ''}%${escapeHtml(sayiTr(n, 1))}</strong>${tarih}`;
+      }
+      if (k.trend_kanit === 'mevsimsel') return 'Mevsimsel<div class="alt-bilgi">trend kanıtı değil</div>';
+      return escapeHtml(k.trend_notu || '-');
+    }
+
+    function denetimNotu(denetimler) {
+      const adlar = { segment_uyumu: 'fiyat bandı', katalog_eslesmesi: 'katalog', trend_kaniti: 'trend' };
+      const d = denetimler || {};
+      const birlestir = l => l.length > 1 ? `${l.slice(0, -1).join(', ')} ve ${l[l.length - 1]}` : (l[0] || '');
+      const gecen = Object.keys(adlar).filter(a => d[a] === 'gecti').map(a => adlar[a]);
+      const calismayan = Object.keys(adlar).filter(a => d[a] === 'calistirilmadi').map(a => adlar[a]);
+      if (!gecen.length && !calismayan.length) return 'Öneriler Ajan 3 denetiminden geçti.';
+      let metin = gecen.length ? `Öneriler ${birlestir(gecen)} denetiminden geçti.` : '';
+      if (calismayan.length) metin += `${metin ? ' ' : ''}Bu koşuda ${birlestir(calismayan)} denetimi çalışmadı.`;
+      return metin;
+    }
+
+    function katalogBaglantisi(url) {
+      const adres = String(url || '').trim();
+      if (!/^https?:[/][/]/i.test(adres)) return '-';
+      return `<a href="${escapeHtml(adres)}" target="_blank" rel="noopener noreferrer">Ürün sayfası</a>`;
+    }
+
     function olayEtiketi(ev) {
       if (ev.includes('permission')) return { cls: 'perm', ad: 'izin' };
       if (ev.includes('geri_gonderme') || ev.includes('hata') || ev.includes('sinir')) return { cls: 'err', ad: ev };
@@ -1340,7 +1385,6 @@ HTML_SAYFASI = """<!DOCTYPE html>
           <div class="red-banner">
             <strong>Geri Gönderme #${idx + 1} (${escapeHtml(rg.zarf?.gonderen_ajan)} → ${escapeHtml(rg.zarf?.hedef_ajan)}):</strong>
             ${escapeHtml(rg.zarf?.gerekce || '')}
-            ${rg.haric_kanallar && rg.haric_kanallar.length ? `<br/><em>Hariç tutulan kanal: ${escapeHtml(rg.haric_kanallar.join(', '))}</em>` : ''}
           </div>
         `).join('');
       } else {
@@ -1410,7 +1454,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
       if (d.ozet && d.ozet.son_cikti) {
         const sc = d.ozet.son_cikti;
         if (sc.durum === 'onay' && sc.nihai_rapor) {
-          const kamp = sc.nihai_rapor.onaylanan_kampanyalar || [];
+          const kamp = sc.nihai_rapor.onaylanan_urunler || sc.nihai_rapor.onaylanan_kampanyalar || [];
           const istekBilgi = (d.ozet && d.ozet.istek) || {};
           const varsayilanBant = (istekBilgi.aktuel_fiyat_min_tl != null && istekBilgi.aktuel_fiyat_max_tl != null)
             ? `${istekBilgi.aktuel_fiyat_min_tl}-${istekBilgi.aktuel_fiyat_max_tl} TL`
@@ -1418,32 +1462,26 @@ HTML_SAYFASI = """<!DOCTYPE html>
           sonucDiv.innerHTML = `
             <div class="kpi-grid">
               <div class="kpi"><span>Nihai Durum</span><strong style="color:var(--ok-text);">ONAYLANDI</strong></div>
-              <div class="kpi"><span>Onaylanan Öneri</span><strong>${kamp.length} adet (Red: ${d.ozet.red_turu ?? 0}/${d.ozet.max_red_turu ?? 2})</strong></div>
+              <div class="kpi"><span>Önerilen Ürün</span><strong>${kamp.length} adet (Red: ${d.ozet.red_turu ?? 0}/${d.ozet.max_red_turu ?? 2})</strong></div>
               <div class="kpi"><span>Hedef Fiyat Bandı</span><strong>${escapeHtml(varsayilanBant)}</strong></div>
             </div>
             <div class="table-wrap">
-              <table>
-                <thead><tr><th>Yerli Marka</th><th>Ürün</th><th>Aktüel Fiyat Bandı</th><th>Trend Gerekçesi</th></tr></thead>
+              <table class="sonuc-tablosu">
+                <thead><tr><th class="sayi">Sıra</th><th>Ürün</th><th>Üretici</th><th class="sayi">Fiyat</th><th>Trend</th><th>Neden önerildi?</th><th class="tek-satir">Katalog</th></tr></thead>
                 <tbody>
-                  ${kamp.map(k => {
-                    const marka = k.yerli_marka || k.kanal || '-';
-                    const urun = k.urun_tipi || k.uretilmis_baslik || '-';
-                    const fiyatBandi = k.aktuel_fiyat_bandi_tl
-                      || (k.aktuel_fiyat_min_tl != null && k.aktuel_fiyat_max_tl != null
-                        ? `${k.aktuel_fiyat_min_tl}-${k.aktuel_fiyat_max_tl} TL`
-                        : varsayilanBant);
-                    const gerekce = k.trend_gerekcesi || k.uretilmis_metin || `Benzerlik: ${k.benzerlik_skoru ?? '-'}`;
-                    return `<tr>
-                      <td><strong>${escapeHtml(marka)}</strong><div style="font-size:0.85rem;color:var(--text);">${escapeHtml(k.kampanya_kodu || '')}</div></td>
-                      <td>${escapeHtml(urun)}</td>
-                      <td>${escapeHtml(fiyatBandi)}</td>
-                      <td>${escapeHtml(gerekce)}</td>
-                    </tr>`;
-                  }).join('')}
+                  ${kamp.map((k, i) => `<tr>
+                      <td class="sayi">${escapeHtml(k.sira ?? i + 1)}</td>
+                      <td><strong>${escapeHtml(k.urun_adi || k.urun_tipi || '-')}</strong>${k.urun_adi && k.urun_tipi ? `<div class="alt-bilgi">${escapeHtml(k.urun_tipi)}</div>` : ''}</td>
+                      <td>${escapeHtml(k.uretici || k.yerli_marka || '-')}</td>
+                      <td class="sayi">${escapeHtml(fiyatMetni(k, varsayilanBant))}</td>
+                      <td>${trendHucresi(k)}</td>
+                      <td>${escapeHtml(k.trend_gerekcesi || '-')}</td>
+                      <td class="tek-satir">${katalogBaglantisi(k.urun_url)}</td>
+                    </tr>`).join('')}
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">Tüm öneriler trend, fiyat bandı ve ham veri denetiminden geçti.</div>`;
+            <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">${escapeHtml(denetimNotu(sc.nihai_rapor.denetimler))}</div>`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
