@@ -22,6 +22,7 @@ Bu skill, PrimeBee (Grup G) çok ajanlı sisteminin ilk adımı olarak, herkese 
 - Ürünleri mağazalardan değil, `data/yerli-ureticiler.csv` listesindeki yerli üreticilerin kataloglarından okur (#135). Listede her üreticinin sitesi, üretici olduğunun kanıtı, `robots.txt` durumu ve katalog sayfaları vardır.
 - Her katalog sayfasından önce o sitenin `robots.txt` dosyasını kontrol eder; filtreli ve sayfa numaralı (`?`) adresleri kullanmaz. Bot koruması gösteren site atlanır, koruma **aşılmaz**.
 - Açılmayan site programı durdurmaz; diğer üreticilerle devam edilir ve eksik üretici nedeniyle birlikte `eksik_kaynaklar` alanına yazılır.
+- Arama artışını SerpApi üzerinden alır (`src/ajan1_trend.py`, #136): bir sorguda en fazla 5 kelime, aynı gün aynı ürün tipi yeniden istenmez. Anahtar yalnız `SERPAPI_API_KEY` ortam değişkeninden okunur; komuta, koda ya da kayda **yazılmaz**. Anahtar yoksa ya da sorgu hakkı bittiyse sayı uydurulmaz, tarihi belli son kayıt kullanılır.
 - Yeni üretici eklemek için CSV'ye satır eklemek yeterlidir; Ajan 3 de aynı dosyayı okur.
 
 ## Güvenlik, robots.txt ve KVKK Kuralları
