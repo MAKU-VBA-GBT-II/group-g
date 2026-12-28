@@ -66,7 +66,7 @@ Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
 ### Örnek çıktı (2 farklı Zed ACP aracıyla gerçek uçtan uca koşular)
 
-Aynı iş hem **Google Antigravity (`agy acp`)** hem de **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile uçtan uca (doğrudan onay + geri gönderme döngüsü) doğrulanmıştır. Ayrıntılı süre/davranış karşılaştırması: [`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md).
+Yeni yerli üretici kataloğu ve SerpApi trend akışı **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile canlı olarak doğrulanmıştır; önceki akışta **Google Antigravity (`agy acp`)** ile iki araçlı karşılaştırma da yapılmıştır ([`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md)).
 
 - **Claude Code (`claude-agent-acp`) — yeni katalog + SerpApi trend akışı + 3/3 bağımsız denetim (`150–1500 TL`, 28 Aralık 2026):** [`runs/run-20261228-171000-8ec93f/`](runs/run-20261228-171000-8ec93f/)
 - **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüleri (arşiv):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/) · [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
