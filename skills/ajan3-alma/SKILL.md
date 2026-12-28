@@ -18,9 +18,9 @@ Okunamayan dosya açık bir `HATA:` mesajıyla durur; sessizce atlanmaz.
 
 ## Kurallar
 - Üst zarf `durum=onay`, `gonderen_ajan=ajan2`, `hedef_ajan=ajan3` olmalıdır.
-- `oneri_id`, `kaynak`, `uretim_zamani`, `zaman_damgasi` ve `onerilen_kampanyalar` boş olamaz.
+- `oneri_id`, `kaynak`, `uretim_zamani`, `zaman_damgasi` ve `onerilen_urunler` boş olamaz.
 - Zamanlar ISO 8601 UTC biçiminde olmalı, gelecekte ya da 48 saatten eski olmamalıdır.
-- Her önerinin `kampanya_kodu` dolu ve benzersiz olmalıdır.
+- `onerilen_urunler` boş olmayan bir ürün listesi olmalıdır.
 
 ## Çalıştırma
 ```bash
@@ -30,4 +30,4 @@ Okunamayan dosya açık bir `HATA:` mesajıyla durur; sessizce atlanmaz.
 Windows, macOS ve Linux'ta `.venv` içindeki Python yorumlayıcısını kullanın; sabit kullanıcı yolu, `python`/`python3` varsayımı veya işletim sistemine özel ayraç kullanmayın. Komut depo kökünden çalıştırılır; göreli yollar depo köküne göre çözülür. `--simdi` yalnızca sabit saatli testler içindir.
 
 ## Reddetme
-Bozuk zarf, eksik alan, eski tarih veya yinelenen kod standart red zarfı üretir (`hedef_ajan=ajan2`).
+Bozuk zarf, eksik alan, eski tarih veya boş liste standart red zarfı üretir (`hedef_ajan=ajan2`).

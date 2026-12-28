@@ -27,11 +27,11 @@ class Ajan3Testleri(unittest.TestCase):
         mesaj = self._zarf()
         sonuc = isleme.denetle(mesaj, self.simdi, trend=[])
         self.assertEqual((sonuc["durum"], sonuc["gonderen_ajan"], sonuc["hedef_ajan"]), ("onay", "ajan3", "kullanici"))
-        self.assertEqual(sonuc["nihai_rapor"]["onaylanan_kampanyalar"], mesaj["onerilen_kampanyalar"])
+        self.assertEqual(sonuc["nihai_rapor"]["onaylanan_urunler"], mesaj["onerilen_urunler"])
 
     def test_red_zarfi_sozlesme_alanlarini_tasir(self):
         mesaj = self._zarf()
-        mesaj["onerilen_kampanyalar"][0]["fiyat_tl"] = 9999.0
+        mesaj["onerilen_urunler"][0]["fiyat_tl"] = 9999.0
         sonuc = isleme.denetle(mesaj, self.simdi, trend=[])
         self.assertEqual(
             set(sonuc),
@@ -39,23 +39,25 @@ class Ajan3Testleri(unittest.TestCase):
         )
         self.assertEqual((sonuc["durum"], sonuc["hedef_ajan"]), ("red", "ajan2"))
 
-    def test_bayat_ve_yinelenen_kod_reddedilir(self):
+    def test_bayat_zarf_reddedilir(self):
         mesaj = self._zarf()
         mesaj["uretim_zamani"] = "2026-12-20T10:00:00Z"
-        mesaj["onerilen_kampanyalar"][1]["kampanya_kodu"] = mesaj["onerilen_kampanyalar"][0]["kampanya_kodu"]
-        turler = [s["hata_turu"] for s in alma.dogrula(mesaj, self.simdi)]
-        self.assertEqual(turler, ["bayat_veri", "yinelenen_kayit"])
+        self.assertEqual([s["hata_turu"] for s in alma.dogrula(mesaj, self.simdi)], ["bayat_veri"])
 
-    def test_gecersiz_kampanya_kodu_hata_vermeden_red_uretir(self):
-        for kod in ([], None, " ", 7):
-            with self.subTest(kod=kod):
-                mesaj = self._zarf()
-                mesaj["onerilen_kampanyalar"][0]["kampanya_kodu"] = kod
+    def test_bozuk_urun_listesi_hata_vermeden_red_uretir(self):
+        for liste in ([], {}, "x", [None], ["x"]):
+            with self.subTest(liste=liste):
+                mesaj = {**self._zarf(), "onerilen_urunler": liste}
                 sorunlar = alma.dogrula(mesaj, self.simdi)
-                self.assertIn("kampanya_kodu", [sorun["alan"] for sorun in sorunlar])
+                self.assertTrue(sorunlar)
                 self.assertEqual(alma.red_zarfi(sorunlar, self.simdi)["hedef_ajan"], "ajan2")
 
-    def test_cli_goreli_yolla_ve_kampanya_dosyasi_olmadan_calisir(self):
+    def test_eski_kampanya_listesi_kabul_edilmez(self):
+        mesaj = self._zarf()
+        mesaj["onerilen_kampanyalar"] = mesaj.pop("onerilen_urunler")
+        self.assertIn("onerilen_urunler", [s["alan"] for s in alma.dogrula(mesaj, self.simdi)])
+
+    def test_cli_goreli_yolla_calisir(self):
         with tempfile.TemporaryDirectory() as gecici_dizin:
             onay_yolu = Path(gecici_dizin) / "nested" / "ajan3-onay.json"
             red_yolu = Path(gecici_dizin) / "nested" / "ajan3-red.json"
@@ -63,7 +65,6 @@ class Ajan3Testleri(unittest.TestCase):
                 [
                     sys.executable, str(self.kok / "src" / "ajan3_calistir.py"),
                     "--girdi", "tests/veri/ajan2-katalog.json",
-                    "--sirket", "data/olmayan-kampanya-dosyasi.csv",  # #138: bayrak geçer, dosya okunmaz
                     "--trend", str(Path(gecici_dizin) / "yok.csv"),
                     "--cikti", str(onay_yolu), "--red_cikti", str(red_yolu),
                     "--simdi", "2026-12-26T12:00:00Z",

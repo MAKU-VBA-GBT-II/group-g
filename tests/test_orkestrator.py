@@ -59,20 +59,19 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertEqual([a["ajan"] for a in ozet["adimlar"]], ["ajan1", "ajan2", "ajan3"])
             self.assertEqual(ozet["son_cikti"]["durum"], "onay")
             rapor = ozet["son_cikti"]["nihai_rapor"]
-            self.assertEqual(rapor["toplam_kampanya"], 2)
+            self.assertEqual(rapor["toplam_urun"], 2)
             self.assertEqual(
                 rapor.get("denetimler"),
                 {
                     "segment_uyumu": "gecti",
                     "katalog_eslesmesi": "gecti",
-                    "trend_kaniti": "calistirilmadi",
+                    "trend_kaniti": "gecti",
                 },
             )
-            for kampanya in rapor["onaylanan_kampanyalar"]:
-                self.assertIn(kampanya.get("yerli_marka"), ("Koton", "Penti"))
-                self.assertTrue(kampanya.get("urun_tipi"))
-                self.assertTrue(kampanya.get("aktuel_fiyat_bandi_tl"))
-                self.assertTrue(kampanya.get("trend_gerekcesi"))
+            for urun in rapor["onaylanan_urunler"]:
+                self.assertGreater(urun["trend_artis_yuzdesi"], 0)
+                self.assertTrue(urun["trend_tarihi"])
+                self.assertTrue(urun["urun_url"].startswith("https://"))
 
             log_yol = Path(gecici_dizin) / ozet["oturum_id"] / "session.jsonl"
             self.assertTrue(log_yol.exists())
@@ -108,10 +107,12 @@ class TestZincirOrkestrator(unittest.TestCase):
 
             self.assertEqual(ozet["durum"], "onay")
             self.assertEqual(ozet["red_turu"], 1)
-            self.assertEqual(ozet["haric_urunler"], [])
             self.assertNotIn("haric_kanallar", ozet)
             sorun = ozet["red_gecmisi"][0]["zarf"]["sorunlu_alanlar"][0]
-            self.assertEqual((sorun["alan"], sorun["hata_turu"]), ("aktuel_fiyat_bandi_tl", "segment_uyumsuzlugu"))
+            self.assertEqual((sorun["alan"], sorun["hata_turu"]), ("fiyat_tl", "segment_uyumsuzlugu"))
+            self.assertEqual(ozet["haric_urunler"], [sorun["urun_url"]])
+            onaylanan = [u["urun_url"] for u in ozet["son_cikti"]["nihai_rapor"]["onaylanan_urunler"]]
+            self.assertNotIn(sorun["urun_url"], onaylanan)  # reddedilen ürün geri gelmez
             self.assertEqual(len(ozet["red_gecmisi"]), 1)
             self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["gonderen_ajan"], "ajan3")
             self.assertEqual(ozet["red_gecmisi"][0]["zarf"]["hedef_ajan"], "ajan2")

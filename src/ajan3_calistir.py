@@ -35,8 +35,6 @@ def main():
                         help="Ajan 1 çıktısı: ürün, üretici ve fiyat ham kayıtlarla karşılaştırılır")
     parser.add_argument("--trend", type=Path, default=bagimsiz.TREND_CSV,
                         help="Günlük arama ilgisi (varsayılan: data/trend-gunluk.csv); artış bundan yeniden hesaplanır")
-    # Çekirdek bu bayrağı hâlâ gönderiyor; #138 ile kampanya verisi kalktı, dosya okunmaz.
-    parser.add_argument("--sirket", type=Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args()
 
     args.girdi = args.girdi if args.girdi.is_absolute() else KOK / args.girdi
@@ -91,7 +89,7 @@ def main():
         guvenli_yazdir(f"RED: {sonuc['gerekce']} ({len(sonuc['sorunlu_alanlar'])} sorun) -> {hedef}")
     else:
         guvenli_yazdir(
-            f"ONAY: {sonuc['nihai_rapor']['toplam_kampanya']} ürün nihai rapora dahil -> {hedef}"
+            f"ONAY: {sonuc['nihai_rapor']['toplam_urun']} ürün nihai rapora dahil -> {hedef}"
         )
 
 

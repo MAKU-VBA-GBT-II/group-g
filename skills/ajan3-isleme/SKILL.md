@@ -6,10 +6,10 @@ description: Önerilen ürünün yerli üretici kataloğunda bulunduğunu, fiyat
 # Ajan 3 - İşleme
 
 ## Amaç
-Ajan 2'nin yazdığına güvenmeden her ürünü, üreticiyi, fiyatı ve trend sayısını ham veriyle karşılaştırır (`src/ajan3_bagimsiz.py`). Tek bir ihlal bile varsa zarf `red` olur; bütün ihlaller aynı zarfta listelenir.
+Ajan 2'nin yazdığına güvenmeden her ürünü, üreticiyi, fiyatı ve trend sayısını ham veriyle karşılaştırır (`src/ajan3_bagimsiz.py`). Tek bir ihlal bile varsa zarf `red` olur; bütün ihlaller aynı zarfta listelenir. Her ihlal ürünün `urun_url` ve `sira` değerini taşır; Çekirdek reddedilen ürünü bu bağlantıyla dışarıda bırakır, Ajan 2 yerine başkasını önerir.
 
 ## Zorunlu ürün alanları
-`uretici`, `urun_adi`, `urun_tipi`, `fiyat_tl`, `urun_url`, `trend_kanit`, `trend_gerekcesi`. Katalogda fiyat yoksa `fiyat_tl` `null` olur.
+`onerilen_urunler` listesindeki her üründe: `uretici`, `urun_adi`, `urun_tipi`, `fiyat_tl`, `urun_url`, `trend_kanit`, `trend_gerekcesi`. Katalogda fiyat yoksa `fiyat_tl` `null` olur.
 
 ## 1. Ürün ve fiyat bandı
 - `uretici`, `data/yerli-ureticiler.csv` listesinde olmalı.
@@ -28,9 +28,6 @@ Ajan 2'nin yazdığına güvenmeden her ürünü, üreticiyi, fiyatı ve trend s
 - Artış `data/trend-gunluk.csv` içindeki günlük sayılardan yeniden hesaplanır. `trend_artis_yuzdesi` ±1 puan içinde, `trend_tarihi` verinin son günüyle aynı olmalı.
 - Hesaplanabilen en yeni çekim kullanılır; 35 günün biri eksikse o çekim atlanır.
 - Veri yoksa, sayı yazılmamışsa veya aramalar artmamışsa ürün trend diye önerilemez: `trend_kaniti_yok`.
-- `trend_kanit=mevsimsel` olan ürün trend sayılmaz. Onaylanırsa kodu `nihai_rapor.mevsimsel_urun_kodlari` listesinde ayrıca verilir.
+- `trend_kanit=mevsimsel` olan ürün trend sayılmaz. Onaylanırsa bağlantısı `nihai_rapor.mevsimsel_urunler` listesinde ayrıca verilir.
 
 Sınırlar ve hesaplar Ajan 1 / Ajan 2 kodundan import edilmez; önceki ajandaki bir hata Ajan 3'e taşınmaz.
-
-## Önceki biçim
-Hiçbir öneride ürün bağlantısı, ürün adı veya üretici yoksa #118 alanları (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) denetlenir ve `denetimler.trend_kaniti` değeri `calistirilmadi` olur. Ajan 2 katalog alanlarına geçince bu bölüm kaldırılacaktır.

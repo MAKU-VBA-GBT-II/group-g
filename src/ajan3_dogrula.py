@@ -1,7 +1,7 @@
 """Ajan 3 - ALMA: Ajan 2 JSON zarfının yapısını ve güncelliğini doğrular. Ürün alanlarını ajan3_bagimsiz denetler."""
 from datetime import datetime, timedelta, timezone
 
-ZORUNLU_UST = ["durum", "gonderen_ajan", "hedef_ajan", "zaman_damgasi", "oneri_id", "kaynak", "uretim_zamani", "onerilen_kampanyalar"]
+ZORUNLU_UST = ["durum", "gonderen_ajan", "hedef_ajan", "zaman_damgasi", "oneri_id", "kaynak", "uretim_zamani", "onerilen_urunler"]
 METIN_UST = ("oneri_id", "kaynak")
 BAYATLIK_SAAT = 48
 
@@ -56,24 +56,13 @@ def dogrula(mesaj, simdi=None):
         elif simdi - tarih > timedelta(hours=BAYATLIK_SAAT):
             sorunlar.append(_sorun("-", alan, "bayat_veri", f"{alan} {BAYATLIK_SAAT} saatten eski olamaz."))
 
-    kampanyalar = mesaj.get("onerilen_kampanyalar")
-    if not isinstance(kampanyalar, list) or not kampanyalar:
-        sorunlar.append(_sorun("-", "onerilen_kampanyalar", "eksik_alan", "onerilen_kampanyalar boş olmayan bir liste olmalı."))
+    urunler = mesaj["onerilen_urunler"]
+    if not isinstance(urunler, list) or not urunler:
+        sorunlar.append(_sorun("-", "onerilen_urunler", "eksik_alan", "onerilen_urunler boş olmayan bir liste olmalı."))
         return sorunlar
-
-    kodlar = set()
-    for kampanya in kampanyalar:
-        kid = kampanya.get("kampanya_kodu") or "?" if isinstance(kampanya, dict) else "?"
-        if not isinstance(kampanya, dict):
-            sorunlar.append(_sorun(kid, "kampanya", "zarf_hatasi", "Kampanya kaydı bir JSON nesnesi olmalı."))
-            continue
-        if not _metin_dolu(kampanya.get("kampanya_kodu")):
-            sorunlar.append(_sorun(kid, "kampanya_kodu", "eksik_alan", "kampanya_kodu boş olmayan bir metin olmalı."))
-        kod = kampanya.get("kampanya_kodu")
-        if isinstance(kod, str) and kod:
-            if kod in kodlar:
-                sorunlar.append(_sorun(kid, "kampanya_kodu", "yinelenen_kayit", "kampanya_kodu benzersiz olmalı."))
-            kodlar.add(kod)
+    for sira, urun in enumerate(urunler, start=1):
+        if not isinstance(urun, dict):
+            sorunlar.append(_sorun(str(sira), "urun", "zarf_hatasi", "Ürün kaydı bir JSON nesnesi olmalı."))
     return sorunlar
 
 
