@@ -32,7 +32,9 @@ from typing import Any, Callable, Dict, List, Optional
 ACP_PROTOCOL_VERSION = 1
 VARSAYILAN_YANIT_ZAMAN_ASIMI_SN = 300.0
 
-# ACP alt sürecine yerel makineden sızabilecek LLM/sağlayıcı API anahtarları (#120)
+# ACP alt sürecine yerel makineden sızabilecek LLM/sağlayıcı API anahtarları (#120).
+# Not: SERPAPI_API_KEY (#136) Ajan 1'in trend verisi çekebilmesi için bilerek burada
+# temizlenmez; bunun yerine oturum kayıtlarına sızmaması için yollari_anonimize_et() ile maskelenir.
 TEMIZLENECEK_API_ANAHTARLARI = frozenset({
     "OPENAI_API_KEY",
     "CODEX_API_KEY",
@@ -98,8 +100,14 @@ def _kok_varyantlari(dizin: Path) -> List[str]:
     return sorted((a for a in adaylar if a), key=len, reverse=True)
 
 
+_GIZLI_ANAHTAR_DESENLERI = (
+    (re.compile(r"(?i)([?&]api_key=)[^&\s\"'<>)\]]+"), r"\1<API_KEY>"),
+    (re.compile(r"(?i)\b(SERPAPI_API_KEY\s*=\s*)[^\s\"'<>)\]]+"), r"\1<SERPAPI_API_KEY>"),
+)
+
+
 def yollari_anonimize_et(deger: Any, calisma_dizini: Path) -> Any:
-    """Repo kökü ve repo dışındaki mutlak kullanıcı dizini yollarını (file:// dahil) maskeler."""
+    """Repo kökü, repo dışındaki kullanıcı yolları ve API anahtarlarını (SERPAPI_API_KEY / api_key=) maskeler."""
     if isinstance(deger, dict):
         return {anahtar: yollari_anonimize_et(alt, calisma_dizini) for anahtar, alt in deger.items()}
     if isinstance(deger, list):
@@ -108,6 +116,12 @@ def yollari_anonimize_et(deger: Any, calisma_dizini: Path) -> Any:
         return deger
 
     metin = deger
+    serpapi_key = (os.environ.get("SERPAPI_API_KEY") or "").strip()
+    if len(serpapi_key) >= 6:
+        metin = metin.replace(serpapi_key, "<SERPAPI_API_KEY>")
+    for desen, yedek in _GIZLI_ANAHTAR_DESENLERI:
+        metin = desen.sub(yedek, metin)
+
     for kok in _kok_varyantlari(calisma_dizini):
         bayrak = re.IGNORECASE if (os.name == "nt" or ":" in kok) else 0
         metin = re.sub(re.escape(kok), lambda _m: "<REPO>", metin, flags=bayrak)
