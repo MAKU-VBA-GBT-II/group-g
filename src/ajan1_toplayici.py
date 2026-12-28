@@ -893,9 +893,11 @@ def perakende_verisi_topla(
     hatalar.extend(f"{e['uretici']}: {e['neden']}" for e in eksik_kaynaklar)
     tarih = datetime.now(timezone.utc).strftime("%d.%m.%Y")
     # #136: her katalog ürünü, ürün tipinin arama artışını taşır; Ajan 2 alternatif ürünü de buna göre seçebilir
+    bugun, tipler = arama_trendi.turkiye_bugun(), {u["urun_tipi"] for u in katalog_urunleri}
+    for sorun in arama_trendi.serpapi_topla(tipler, bugun, arama_trendi.TREND_CSV):
+        _guvenli_yazdir(f"[Ajan 1 Uyarı] {arama_trendi.VERI_YOK}: {sorun}")
     gunluk = arama_trendi.kayitlari_oku(arama_trendi.TREND_CSV)
-    bugun = datetime.now(timezone.utc).date()
-    artislar = {t: arama_trendi.trend_bilgisi(t, gunluk, bugun) for t in {u["urun_tipi"] for u in katalog_urunleri}}
+    artislar = {t: arama_trendi.trend_bilgisi(t, gunluk, bugun) for t in tipler}
     for u in katalog_urunleri:
         u.update(artislar[u["urun_tipi"]])
     uretici_sayisi = len({u["uretici"] for u in katalog_urunleri})
@@ -1018,6 +1020,8 @@ def perakende_kayitlari_isle(
                 "trend_artis_yuzdesi": u["trend_artis_yuzdesi"],
                 "trend_tarihi": u["trend_tarihi"],
                 "trend_notu": u["trend_notu"],
+                "trend_kaynagi": u["trend_kaynagi"],
+                "trend_cekim_tarihi": u["trend_cekim_tarihi"],
             }
         )
     return islenmis

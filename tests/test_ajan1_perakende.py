@@ -197,6 +197,7 @@ class TestPerakendeAkisi(unittest.TestCase):
             cikti = Path(tmp) / "ajan1-cikti.json"
             with patch.dict(sys.modules, {"playwright": types.ModuleType("playwright"), "playwright.sync_api": modul}), \
                     patch("ajan1_toplayici.robots_kontrol_et", return_value=(True, "OK")), \
+                    patch.dict("os.environ", {"SERPAPI_API_KEY": ""}), \
                     patch("ajan1_toplayici.time.sleep"):
                 zarf = a1.calistir(cikti_yolu=cikti, **kw)
             self.assertEqual(json.loads(cikti.read_text(encoding="utf-8"))["durum"], zarf["durum"])
@@ -214,7 +215,7 @@ class TestPerakendeAkisi(unittest.TestCase):
         self.assertEqual(len(zarf["katalog_urunleri"]), 2)
 
     def test_trend_alanlari_her_katalog_urununde_ve_kayitta(self):
-        bugun = datetime.now(timezone.utc).date()
+        bugun = tr.turkiye_bugun()
         gunluk = [{"cekim_tarihi": bugun, "urun_tipi": "Çorap", "arama": "çorap",
                    "tarih": bugun - timedelta(days=i), "ilgi": 60 if i <= 7 else 40} for i in range(1, 36)]
         with tempfile.TemporaryDirectory() as d, patch.object(tr, "TREND_CSV", Path(d) / "trend.csv"):

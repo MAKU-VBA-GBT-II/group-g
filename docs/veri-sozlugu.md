@@ -116,7 +116,7 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 
 ## 6. Günlük Arama İlgisi (#136)
 
-`data/trend-gunluk.csv`: Google Trends Keşfet'ten (Türkiye, son 90 gün) alınan günlük sayılar. Dosya ilk gerçek veri eklendiğinde oluşur. Hesap `src/ajan1_trend.py` içindedir:
+`data/trend-gunluk.csv`: Google Trends'in günlük sayıları (Türkiye, son 90 gün), SerpApi'nin ücretsiz planıyla alınır. Anahtar yalnız `SERPAPI_API_KEY` ortam değişkeninden okunur, depoya yazılmaz. Dosya ilk gerçek veri eklendiğinde oluşur. Hesap `src/ajan1_trend.py` içindedir:
 
 **Artış = son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1**
 
@@ -124,7 +124,7 @@ Bu iki metrik **aynı şey değildir** ve sunum/analizlerde birbirine karıştı
 |---|---|
 | `cekim_tarihi` | Verinin alındığı gün; aynı gün aynı ürün tipi ikinci kez eklenmez |
 | `urun_tipi` | Katalogdaki ürün tipi |
-| `arama` | Keşfet'te aranan kelime |
+| `arama` | Google Trends'te aranan kelime (bir sorguda en fazla 5) |
 | `tarih` | Sayının ait olduğu gün (çekim günü bitmediği için alınmaz) |
 | `ilgi` | 0–100 arası ilgi; `<1` değeri 0,5 yazılır. Farklı aramaların ham sayıları karşılaştırılmaz, artış yüzdeleri karşılaştırılır |
 

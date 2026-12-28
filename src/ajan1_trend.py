@@ -2,28 +2,37 @@
 
 Artış = son 7 günün ortalaması ÷ önceki 28 günün ortalaması − 1
 
-Günlük ilgi sayıları Google Trends Keşfet'ten (Türkiye, son 90 gün) alınan CSV dosyasından okunur ve çekim
-tarihiyle `data/trend-gunluk.csv` içinde saklanır; Ajan 3 artışı aynı sayılardan yeniden hesaplayabilir.
+Günlük ilgi sayıları (Türkiye, son 90 gün) SerpApi üzerinden alınır ve çekim tarihiyle `data/trend-gunluk.csv`
+içinde saklanır; Ajan 3 artışı aynı sayılardan yeniden hesaplar. Aynı gün aynı ürün tipi yeniden istenmez.
+Anahtar yalnız `SERPAPI_API_KEY` ortam değişkeninden okunur; koda, kayda ya da komut satırına yazılmaz.
 Sayı yoksa uydurulmaz: artış null kalır, not "trend verisi alınamadı" olur.
 
-Elle: python src/ajan1_trend.py --ekle multiTimeline.csv --cekim-tarihi 2026-12-26
+Elle: python src/ajan1_trend.py
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
-import re
-from datetime import date, timedelta
+import json
+import os
+import urllib.error
+import urllib.request
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlencode
 
 TREND_CSV = Path(__file__).resolve().parent.parent / "data" / "trend-gunluk.csv"
 ALANLAR = ("cekim_tarihi", "urun_tipi", "arama", "tarih", "ilgi")
 SON_GUN, ONCEKI_GUN = 7, 28
 VERI_YOK = "trend verisi alınamadı"
+KAYNAK = "Google Trends (SerpApi üzerinden)"
+SERPAPI_URL = "https://serpapi.com/search.json"
+ANAHTAR_ADI = "SERPAPI_API_KEY"
+TR_SAATI = timezone(timedelta(hours=3))  # günler Türkiye saatine göredir (sorguda tz=-180)
 
-# Katalogdaki ürün tipi -> Keşfet'te aranacak kelime (tek aramada en fazla 5 kelime karşılaştırılır)
+# Katalogdaki ürün tipi -> Google Trends'te aranacak kelime (tek aramada en fazla 5 kelime karşılaştırılır)
 ARAMALAR: dict[str, str] = {
     "Termal Giyim": "termal içlik", "Ev Ayakkabısı": "ev ayakkabısı", "Bot": "kadın bot",
     "Spor Ayakkabı": "spor ayakkabı", "Terlik": "terlik", "Ayakkabı": "ayakkabı",
@@ -47,31 +56,68 @@ def artis_hesapla(gunluk: dict[date, float]) -> tuple[float, date] | None:
     return round((sum(degerler[:SON_GUN]) / SON_GUN / onceki - 1) * 100, 1), son
 
 
-def kesfet_csv_coz(metin: str, cekim_tarihi: date) -> list[dict[str, Any]]:
-    """Keşfet'ten indirilen CSV'yi günlük satırlara çevirir; çekim günü henüz bitmediği için alınmaz."""
-    satirlar = [s for s in csv.reader(metin.lstrip("\ufeff").splitlines()) if len(s) >= 2]
-    if not satirlar:
-        return []  # grafik boş geldi
-    tipler = {arama: tip for tip, arama in ARAMALAR.items()}
-    aramalar = [re.sub(r":\s*\(.*\)$", "", s).strip() for s in satirlar[0][1:]]
-    taninmayan = [a for a in aramalar if a not in tipler]
-    if taninmayan:
-        raise ValueError(f"Listede olmayan arama: {', '.join(taninmayan)}")
+def turkiye_bugun() -> date:
+    return datetime.now(TR_SAATI).date()
+
+
+def _satir(cekim: date, arama: str, tarih: date, deger: str) -> dict[str, Any]:
+    tip = next(t for t, a in ARAMALAR.items() if a == arama)
+    ilgi = 0.5 if deger.strip().startswith("<") else float(deger)  # Google 1'in altını "<1" yazar
+    return {"cekim_tarihi": cekim, "urun_tipi": tip, "arama": arama, "tarih": tarih, "ilgi": ilgi}
+
+
+def serpapi_yaniti_coz(yanit: dict[str, Any], grup: list[str], cekim_tarihi: date) -> list[dict[str, Any]]:
+    """SerpApi yanıtını günlük satırlara çevirir; bitmemiş gün (çekim günü / partial_data) alınmaz."""
     sonuc = []
-    for gun, *degerler in satirlar[1:]:
-        try:
-            tarih = date.fromisoformat(gun.strip())
-        except ValueError as exc:
-            raise ValueError(f"Günlük veri bekleniyordu, '{gun}' geldi; Keşfet'te son 90 günü seçin") from exc
-        if tarih >= cekim_tarihi:
+    for nokta in (yanit.get("interest_over_time") or {}).get("timeline_data") or []:
+        tarih = datetime.fromtimestamp(int(nokta["timestamp"]), TR_SAATI).date()
+        if tarih >= cekim_tarihi or nokta.get("partial_data"):
             continue
-        for arama, deger in zip(aramalar, degerler):
-            if not deger.strip():
-                continue
-            ilgi = 0.5 if deger.strip().startswith("<") else float(deger)  # Google 1'in altını "<1" yazar
-            sonuc.append({"cekim_tarihi": cekim_tarihi, "urun_tipi": tipler[arama], "arama": arama,
-                          "tarih": tarih, "ilgi": ilgi})
+        for i, d in enumerate(nokta["values"]):
+            # tek kelimelik sorguda yanıt "query" alanını taşımaz; sıra sorgudaki sıradır
+            sonuc.append(_satir(cekim_tarihi, grup[d.get("query_index", i)], tarih, str(d["value"])))
     return sonuc
+
+
+def _serpapi_iste(grup: list[str], anahtar: str) -> dict[str, Any]:
+    sorgu = urlencode({
+        "engine": "google_trends", "data_type": "TIMESERIES", "geo": "TR", "date": "today 3-m", "tz": "-180",
+        "q": ",".join(grup), "api_key": anahtar,
+    })
+    with urllib.request.urlopen(f"{SERPAPI_URL}?{sorgu}", timeout=60) as yanit:
+        return json.loads(yanit.read().decode("utf-8"))
+
+
+def serpapi_topla(urun_tipleri: set[str], bugun: date, yol: Path) -> list[str]:
+    """Bugün alınmamış ürün tiplerini SerpApi'den ister ve kaydeder; sorunların listesini döner.
+
+    Hata programı durdurmaz. Hata metnine adres yazılmaz, çünkü adres anahtarı içerir.
+    """
+    gruplar = eksik_gruplar(urun_tipleri, kayitlari_oku(yol), bugun)
+    if not gruplar:
+        return []
+    anahtar = os.environ.get(ANAHTAR_ADI, "").strip()
+    if not anahtar:
+        return [f"{ANAHTAR_ADI} ortam değişkeni tanımlı değil"]
+    sorunlar = []
+    for grup in gruplar:
+        ad = ", ".join(grup)
+        try:
+            yanit = _serpapi_iste(grup, anahtar)
+            satirlar = serpapi_yaniti_coz(yanit, grup, bugun)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (401, 403, 429):  # anahtar geçersiz ya da sorgu hakkı bitti: kalan gruplar da istenmez
+                return [*sorunlar, f"SerpApi isteği kabul etmedi (HTTP {exc.code}): anahtar geçersiz ya da sorgu hakkı bitmiş"]
+            sorunlar.append(f"{ad}: SerpApi HTTP {exc.code}")
+            continue
+        except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
+            sorunlar.append(f"{ad}: SerpApi yanıtı alınamadı ({type(exc).__name__})")
+            continue
+        if satirlar:
+            kayitlari_ekle(satirlar, yol)
+        else:
+            sorunlar.append(f"{ad}: SerpApi boş yanıt döndü")
+    return sorunlar
 
 
 def kayitlari_oku(yol: Path = TREND_CSV) -> list[dict[str, Any]]:
@@ -97,7 +143,7 @@ def kayitlari_ekle(yeni: list[dict[str, Any]], yol: Path = TREND_CSV) -> int:
 
 
 def eksik_gruplar(urun_tipleri: set[str], kayitlar: list[dict[str, Any]], bugun: date) -> list[list[str]]:
-    """Bugün henüz alınmamış aramalar, Keşfet'in sınırına göre 5'erli gruplar halinde."""
+    """Bugün henüz alınmamış aramalar, sorgu sınırına göre 5'erli gruplar halinde."""
     alinan = {k["urun_tipi"] for k in kayitlar if k["cekim_tarihi"] == bugun}
     aramalar = [a for tip, a in ARAMALAR.items() if tip in urun_tipleri and tip not in alinan]
     return [aramalar[i:i + 5] for i in range(0, len(aramalar), 5)]
@@ -113,20 +159,22 @@ def trend_bilgisi(urun_tipi: str, kayitlar: list[dict[str, Any]], bugun: date) -
         sonuc = artis_hesapla(cekimler[cekim])
         if sonuc:
             notu = "güncel" if cekim == bugun else f"{VERI_YOK}; {cekim.isoformat()} tarihli son kayıt kullanıldı"
-            return {"trend_artis_yuzdesi": sonuc[0], "trend_tarihi": sonuc[1].isoformat(), "trend_notu": notu}
-    return {"trend_artis_yuzdesi": None, "trend_tarihi": None, "trend_notu": VERI_YOK}
+            return {"trend_artis_yuzdesi": sonuc[0], "trend_tarihi": sonuc[1].isoformat(), "trend_notu": notu,
+                    "trend_kaynagi": KAYNAK, "trend_cekim_tarihi": cekim.isoformat()}
+    return {"trend_artis_yuzdesi": None, "trend_tarihi": None, "trend_notu": VERI_YOK,
+            "trend_kaynagi": None, "trend_cekim_tarihi": None}
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Keşfet CSV'sini günlük trend kaydına ekler (#136)")
-    parser.add_argument("--ekle", type=Path, required=True, help="Keşfet'ten indirilen CSV")
-    parser.add_argument("--cekim-tarihi", type=date.fromisoformat, required=True, help="İndirme tarihi (YYYY-AA-GG)")
-    args = parser.parse_args()
-    yeni = kesfet_csv_coz(args.ekle.read_text(encoding="utf-8"), args.cekim_tarihi)
-    print(f"{kayitlari_ekle(yeni)} satır eklendi" if yeni else VERI_YOK)
+    parser = argparse.ArgumentParser(description=f"Günlük arama ilgisini SerpApi'den alıp kaydeder (#136); anahtar: {ANAHTAR_ADI}")
+    parser.parse_args()
+    bugun = turkiye_bugun()
+    for sorun in serpapi_topla(set(ARAMALAR), bugun, TREND_CSV):
+        print(f"[Uyarı] {VERI_YOK}: {sorun}")
     kayitlar = kayitlari_oku()
-    for tip in sorted({k["urun_tipi"] for k in yeni}, key=list(ARAMALAR).index):
-        print(f"  {tip}: {trend_bilgisi(tip, kayitlar, args.cekim_tarihi)}")
+    for tip in ARAMALAR:
+        bilgi = trend_bilgisi(tip, kayitlar, bugun)
+        print(f"  {tip}: {bilgi['trend_artis_yuzdesi']} | {bilgi['trend_tarihi']} | {bilgi['trend_notu']}")
 
 
 if __name__ == "__main__":
