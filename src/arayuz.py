@@ -1292,6 +1292,22 @@ HTML_SAYFASI = """<!DOCTYPE html>
       return metin;
     }
 
+    function kaynakNotu(sc, kamp) {
+      const rapor = (sc && sc.nihai_rapor) || {};
+      const trendKaynak = rapor.trend_kaynagi || (sc && sc.trend_kaynagi) || '';
+      const kaynak = (sc && sc.kaynak) || trendKaynak;
+      const tamKaynak = (kaynak && trendKaynak && !kaynak.includes(trendKaynak))
+        ? `${kaynak} (${trendKaynak})`
+        : kaynak;
+      const cekim = rapor.trend_cekim_tarihi || (sc && sc.trend_cekim_tarihi) || '';
+      const trendTarih = (kamp || []).map(k => k.trend_tarihi).find(Boolean) || '';
+      const parcalar = [];
+      if (tamKaynak) parcalar.push(`Kaynak: ${tamKaynak}`);
+      if (cekim) parcalar.push(`Çekim tarihi: ${cekim}`);
+      else if (trendTarih) parcalar.push(`Veri tarihi: ${trendTarih}`);
+      return parcalar.join(' · ');
+    }
+
     function katalogBaglantisi(url) {
       const adres = String(url || '').trim();
       if (!/^https?:[/][/]/i.test(adres)) return '-';
@@ -1481,7 +1497,8 @@ HTML_SAYFASI = """<!DOCTYPE html>
                 </tbody>
               </table>
             </div>
-            <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">${escapeHtml(denetimNotu(sc.nihai_rapor.denetimler))}</div>`;
+            <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">${escapeHtml(denetimNotu(sc.nihai_rapor.denetimler))}</div>
+            ${kaynakNotu(sc, kamp) ? `<div style="font-size:0.84rem;color:var(--subtle);margin-top:4px;">${escapeHtml(kaynakNotu(sc, kamp))}</div>` : ''}`;
         } else {
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>

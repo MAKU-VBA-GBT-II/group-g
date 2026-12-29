@@ -6,6 +6,8 @@ Depo kökünden çalıştırma:
 
 import http.client
 import json
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
@@ -58,8 +60,11 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertEqual(ozet["red_turu"], 0)
             self.assertEqual([a["ajan"] for a in ozet["adimlar"]], ["ajan1", "ajan2", "ajan3"])
             self.assertEqual(ozet["son_cikti"]["durum"], "onay")
+            self.assertIn("Google Trends (SerpApi üzerinden)", ozet["son_cikti"]["kaynak"])
             rapor = ozet["son_cikti"]["nihai_rapor"]
             self.assertEqual(rapor["toplam_urun"], 2)
+            self.assertEqual(rapor.get("trend_kaynagi"), "Google Trends (SerpApi üzerinden)")
+            self.assertRegex(str(rapor.get("trend_cekim_tarihi") or ""), r"^\d{4}-\d{2}-\d{2}$")
             self.assertEqual(
                 rapor.get("denetimler"),
                 {
@@ -300,6 +305,56 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertIn("--ajan1 runs/test/tur1-ajan1-cikti.json", prompt3)
             self.assertNotIn("--sirket", prompt3)
             self.assertNotIn("kampanya-simulasyon-g3.csv", prompt3)
+
+    def test_program_kampanya_dosyasi_olmadan_calisir(self) -> None:
+        """#138 / #136: Program data/kampanya-simulasyon-g3.csv hiç olmadan uçtan uca çalışır ve SerpApi kaynağını raporlar."""
+        with tempfile.TemporaryDirectory() as gecici_dizin:
+            kopya = Path(gecici_dizin) / "primebee-kopya"
+            shutil.copytree(KOK / "src", kopya / "src", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copy2(KOK / "config.example.json", kopya / "config.example.json")
+            (kopya / "data").mkdir(parents=True, exist_ok=True)
+            for dosya in ("yerli-ureticiler.csv", "trend-gunluk.csv"):
+                shutil.copy2(KOK / "data" / dosya, kopya / "data" / dosya)
+
+            self.assertFalse((kopya / "data" / "kampanya-simulasyon-g3.csv").exists())
+
+            sonuc = subprocess.run(
+                [
+                    sys.executable,
+                    str(kopya / "src" / "orkestrator.py"),
+                    "--config",
+                    str(kopya / "config.example.json"),
+                    "--arac",
+                    "mock",
+                    "--otomatik-onay",
+                    "--oneri-sayisi",
+                    "2",
+                ],
+                cwd=str(kopya),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            self.assertEqual(sonuc.returncode, 0, msg=f"STDOUT:\n{sonuc.stdout}\nSTDERR:\n{sonuc.stderr}")
+            ozet_dosyalari = list((kopya / "runs").glob("run-*/ozet.json"))
+            self.assertEqual(len(ozet_dosyalari), 1)
+            ozet = json.loads(ozet_dosyalari[0].read_text(encoding="utf-8"))
+            self.assertEqual(ozet["durum"], "onay")
+            son_cikti = ozet["son_cikti"]
+            self.assertIn("Google Trends (SerpApi üzerinden)", son_cikti["kaynak"])
+            rapor = son_cikti["nihai_rapor"]
+            self.assertEqual(rapor.get("trend_kaynagi"), "Google Trends (SerpApi üzerinden)")
+            self.assertRegex(str(rapor.get("trend_cekim_tarihi") or ""), r"^\d{4}-\d{2}-\d{2}$")
+            self.assertEqual(
+                rapor.get("denetimler"),
+                {
+                    "segment_uyumu": "gecti",
+                    "katalog_eslesmesi": "gecti",
+                    "trend_kaniti": "gecti",
+                },
+            )
 
     def test_zarf_dogrula_bozuk_yon_kimlik_ve_zaman_reddeder(self) -> None:
         """PR #89 incelemesi: gonderen_ajan, hedef_ajan ve zaman_damgasi sözleşmeye aykırıysa reddedilmeli."""

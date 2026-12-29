@@ -13,7 +13,7 @@ from collections import Counter
 
 import ajan2_dogrula as dogrulama
 
-KAYNAK = "Yerli Üretici Katalogları + Google Trends"
+KAYNAK = "Yerli Üretici Katalogları + Google Trends (SerpApi üzerinden)"
 
 
 def tr_kucuk(metin):
@@ -109,8 +109,9 @@ def uret(mesaj, simdi, oneri_sayisi=5, haric_urunler=(), min_artis=0.0):
     if not adaylar:
         return dogrulama.red_zarfi([_red_sorunu(sayac, len(urunler))], simdi)
 
+    secilen = sec(adaylar, oneri_sayisi)
     oneriler = []
-    for sira, u in enumerate(sec(adaylar, oneri_sayisi), start=1):
+    for sira, u in enumerate(secilen, start=1):
         oneriler.append({
             "sira": sira,
             "uretici": u["uretici"],
@@ -126,6 +127,12 @@ def uret(mesaj, simdi, oneri_sayisi=5, haric_urunler=(), min_artis=0.0):
     zarf = {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3",
             "zaman_damgasi": dogrulama.zaman_yaz(simdi), "oneri_id": f"PROP-{simdi:%Y%m}-01",
             "kaynak": KAYNAK, "uretim_zamani": dogrulama.zaman_yaz(simdi)}
+    trend_kaynagi = next((u.get("trend_kaynagi") for u in secilen if u.get("trend_kaynagi")), None) or mesaj.get("trend_kaynagi")
+    trend_cekim = next((u.get("trend_cekim_tarihi") for u in secilen if u.get("trend_cekim_tarihi")), None) or mesaj.get("trend_cekim_tarihi")
+    if trend_kaynagi:
+        zarf["trend_kaynagi"] = trend_kaynagi
+    if trend_cekim:
+        zarf["trend_cekim_tarihi"] = trend_cekim
     for alan in ("aktuel_fiyat_min_tl", "aktuel_fiyat_max_tl"):
         if mesaj.get(alan) is not None:
             zarf[alan] = mesaj[alan]

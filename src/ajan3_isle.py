@@ -37,18 +37,34 @@ def denetle(mesaj, simdi=None, ajan1=None, trend=None):
                 "sorunlu_alanlar": sorunlar}
 
     kabul_edilen = list(mesaj["onerilen_urunler"])
+    rapor = {
+        "toplam_urun": len(kabul_edilen),
+        "onaylanan_urunler": kabul_edilen,
+        "mevsimsel_urunler": [u["urun_url"] for u in kabul_edilen if u.get("trend_kanit") == bagimsiz.MEVSIMSEL],
+        "denetimler": {
+            "segment_uyumu": "gecti",
+            "katalog_eslesmesi": "gecti" if ajan1 is not None else "calistirilmadi",
+            "trend_kaniti": "gecti",
+        },
+    }
+    ajan1_kayitlar = []
+    if isinstance(ajan1, dict):
+        ajan1_kayitlar = list(ajan1.get("katalog_urunleri") or []) + list(ajan1.get("veriler") or [])
+    trend_kaynagi = mesaj.get("trend_kaynagi") or next(
+        (k.get("trend_kaynagi") for k in ajan1_kayitlar if isinstance(k, dict) and k.get("trend_kaynagi")),
+        None,
+    )
+    trend_cekim = mesaj.get("trend_cekim_tarihi") or next(
+        (k.get("trend_cekim_tarihi") for k in ajan1_kayitlar if isinstance(k, dict) and k.get("trend_cekim_tarihi")),
+        None,
+    )
+    if trend_kaynagi:
+        rapor["trend_kaynagi"] = trend_kaynagi
+    if trend_cekim:
+        rapor["trend_cekim_tarihi"] = trend_cekim
     return {
         "durum": "onay", "gonderen_ajan": "ajan3", "hedef_ajan": "kullanici",
         "zaman_damgasi": simdi.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "oneri_id": mesaj["oneri_id"], "kaynak": mesaj["kaynak"],
-        "nihai_rapor": {
-            "toplam_urun": len(kabul_edilen),
-            "onaylanan_urunler": kabul_edilen,
-            "mevsimsel_urunler": [u["urun_url"] for u in kabul_edilen if u.get("trend_kanit") == bagimsiz.MEVSIMSEL],
-            "denetimler": {
-                "segment_uyumu": "gecti",
-                "katalog_eslesmesi": "gecti" if ajan1 is not None else "calistirilmadi",
-                "trend_kaniti": "gecti",
-            },
-        },
+        "nihai_rapor": rapor,
     }
