@@ -131,31 +131,39 @@ Bant içinde hiç üretici ürünü bulunamazsa Ajan 1 `hata_turu: "segment_uyum
 
 ---
 
-## 3. Ajan 2 ➔ Ajan 3 Mesaj Formatı (Zenginleştirilmiş Analiz ve Kampanya Önerisi)
+## 3. Ajan 2 ➔ Ajan 3 Mesaj Formatı (Trende Göre Ürün Önerisi)
 
-Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin sentetik geçmiş performans verisi (`data/kampanya-simulasyon-g3.csv`) ile birleştirir; Python/NLP ile yeni metin türetir ve TF-IDF Cosine Similarity ile benzerlik skorunu hesaplayarak Ajan 3'e teslim eder:
+Ajan 2 (İşleme ve Birleştirme), Ajan 1'in yerli üretici kataloglarından topladığı ürünleri (`katalog_urunleri`) arama artışına göre sıralar ve en güçlü trendli ürünleri, gerekçesiyle birlikte Ajan 3'e teslim eder. Öneri belli bir katalog ürünüdür: üretici, ürün adı, fiyat ve ürün bağlantısı yazar (#135, #136, #138).
 
 ### 3.1. Şema Alanları
 
+**Üst zarf**
+
 | Alan Adı | Tip | Zorunlu? | Açıklama |
 |---|---|:---:|---|
-| `oneri_id` | String | Evet | Öneri paket kimliği (Örn: `PROP-202611-01`) |
-| `kaynak` | String | Evet | `PrimeBee Sentetik + Meta Ad Library NLP` |
-| `uretim_zamani` | String | Evet | Analiz ve türetim zamanı (ISO 8601) |
-| `kanal` | String | Evet | Önerilen kanal (`Meta Ads`, `Google Ads` vb.) |
-| `kategori` | String | Evet | Kampanya sektörü |
-| `hedef_bolge` | String | Evet | Hedef pazar |
-| `uretilmis_baslik`| String | Evet | Yeni türetilen reklam başlığı |
-| `uretilmis_metin` | String | Evet | Yeni türetilen reklam metni |
-| `benzerlik_skoru` | Float | Evet | Rakip metinlere anlamsal benzerlik ($0.00 - 1.00$, tam 2 basamak) |
-| `yerli_marka` | String | Koşullu | Perakende kaydında Ajan 1'in önerdiği yerli marka (Örn: `Koton`) |
-| `urun_tipi` | String | Koşullu | Perakende kaydında moda/giyim-ayakkabı ürün tipi (Örn: `Çorap`) |
-| `aktuel_fiyat_bandi_tl` | String | Koşullu | Aktüel fiyat bandı (Örn: `200–580 TL`) |
-| `trend_gerekcesi` | String | Koşullu | Ajan 1'in trend gerekçesi; `mevsimsel` kayıtta "şu an trend" iddiası taşımaz |
+| `oneri_id` | String | Evet | Öneri paket kimliği (Örn: `PROP-202612-01`) |
+| `kaynak` | String | Evet | `Yerli Üretici Katalogları + Google Trends` |
+| `uretim_zamani` | String | Evet | Önerinin üretildiği zaman (ISO 8601) |
+| `aktuel_fiyat_min_tl` | Float | Koşullu | Ajan 1 zarfında varsa taşınır; istenen aktüel fiyat bandının alt sınırı |
+| `aktuel_fiyat_max_tl` | Float | Koşullu | Ajan 1 zarfında varsa taşınır; istenen aktüel fiyat bandının üst sınırı |
+| `onerilen_urunler` | List | Evet | Aşağıdaki alanlara sahip öneriler; `sira` 1'den başlar, en güçlü trend en üstte |
 
-> **Koşullu alanlar:** Dört kampanya alanı (`yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi`) yalnızca Ajan 1 kaydı perakendeyse (`hedef_perakendeci`, `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl`, `trend_gerekcesi` dolu) kampanya satırına eklenir ve mevcut alanların sonuna gelir. Aynı durumda Ajan 2 üst zarfının sonuna `hedef_perakendeci` eklenir; Ajan 1 zarfında varsa `aktuel_fiyat_min_tl` ve `aktuel_fiyat_max_tl` de taşınır (Ajan 3 bağımsız denetimi için). Perakende olmayan kayıtlarda çıktı eskisi gibidir.
+**Öneri (`onerilen_urunler` öğesi)**
 
-> **Öneri seçimi ve sıralaması (#131):** CPA tavanı ve reklam bütçesi kaldırıldı; kampanya satırında maliyet, harcama veya dönüşüm alanı bulunmaz. Öneriler reklam kanalının maliyetine göre değil, trend kanıtının gücüne (`trend_kanit`, `trend_puani`) ve istenen aktüel fiyat bandına uygunluğa göre seçilir ve sıralanır. Ajan 3 bir ürünü reddederse Ajan 2 reklam kanalını değil, **o ürünü** uygun başka bir ürünle değiştirir.
+| Alan Adı | Tip | Zorunlu? | Açıklama |
+|---|---|:---:|---|
+| `sira` | Integer | Evet | Trend artışına göre sıra (1 = en yüksek artış) |
+| `uretici` | String | Evet | Ürünün üreticisi; `data/yerli-ureticiler.csv` listesinden |
+| `urun_adi` | String | Evet | Katalogdaki ürün adı |
+| `urun_tipi` | String | Evet | Ürün tipi (Örn: `Kadın Bot`, `Polar`) |
+| `fiyat_tl` | Float | Evet | Katalogdaki güncel fiyat. Fiyatı olmayan ürün önerilmez |
+| `urun_url` | String | Evet | Ürünün katalogdaki bağlantısı; öneriyi tanımlayan anahtardır |
+| `trend_kanit` | String | Evet | Şu an daima `canli_trend` (arama artışı gerçek veriden gelir) |
+| `trend_artis_yuzdesi` | Float | Evet | Son 7 günün ortalamasının önceki 28 güne göre artışı (%, 1 ondalık; Örn: `51.9`) |
+| `trend_tarihi` | String | Evet | Artışın hesaplandığı gün |
+| `trend_gerekcesi` | String | Evet | Ürüne özel gerekçe; gerçek yüzdeyi ve tarihi yazar |
+
+> **Sayı uydurulmaz:** `trend_artis_yuzdesi` ve `trend_tarihi` Ajan 1'den gelir, Ajan 2 yeniden hesaplamaz. Ajan 3 artışı saklanan günlük sayılardan bağımsız hesaplar. Yüzde gerekçede en yakın tam sayıya yuvarlanır (51.9 → `%52`).
 
 ### 3.2. Örnek JSON Zarfı (`Ajan 2 ➔ Ajan 3`)
 
@@ -164,32 +172,48 @@ Ajan 2 (İşleme ve Birleştirme), Ajan 1'den gelen piyasa verilerini şirketin 
   "durum": "onay",
   "gonderen_ajan": "ajan2",
   "hedef_ajan": "ajan3",
-  "zaman_damgasi": "2026-11-27T10:20:00Z",
-  "oneri_id": "PROP-202611-01",
-  "kaynak": "PrimeBee Sentetik + Meta Ad Library NLP",
-  "uretim_zamani": "2026-11-27T10:19:45Z",
-  "onerilen_kampanyalar": [
+  "zaman_damgasi": "2026-12-28T10:00:00Z",
+  "oneri_id": "PROP-202612-01",
+  "kaynak": "Yerli Üretici Katalogları + Google Trends",
+  "uretim_zamani": "2026-12-28T10:00:00Z",
+  "aktuel_fiyat_min_tl": 150.0,
+  "aktuel_fiyat_max_tl": 1500.0,
+  "onerilen_urunler": [
     {
-      "kampanya_kodu": "CMP-OPT-01",
-      "kanal": "Meta Ads",
-      "kategori": "Moda",
-      "hedef_bolge": "TR-Marmara",
-      "uretilmis_baslik": "Kışa Özel Prime Koleksiyonu — %40 Avantajla",
-      "uretilmis_metin": "Soğuk günlerde tarzınızdan ödün vermeyin. Yeni sezon su geçirmez montlarda lansmana özel avantajlar.",
-      "benzerlik_skoru": 0.42
+      "sira": 1,
+      "uretici": "Vicco",
+      "urun_adi": "Vicco Kadın Kışlık Bot",
+      "urun_tipi": "Kadın Bot",
+      "fiyat_tl": 1260.0,
+      "urun_url": "https://www.vicco.com.tr/vicco-kadin-kislik-bot",
+      "trend_kanit": "canli_trend",
+      "trend_artis_yuzdesi": 51.9,
+      "trend_tarihi": "2026-12-28",
+      "trend_gerekcesi": "Kadın bot aramaları son 7 günde %52 arttı (2026-12-28 itibarıyla). Vicco kataloğunda 1260.00 TL, aktüel bandın (150–1500 TL) içinde."
     },
     {
-      "kampanya_kodu": "CMP-OPT-02",
-      "kanal": "Google Ads",
-      "kategori": "Moda",
-      "hedef_bolge": "TR-Marmara",
-      "uretilmis_baslik": "Termal Konfor Şimdi Kapınızda — 3 Al 2 Öde",
-      "uretilmis_metin": "Kış soğuklarına karşı üstün koruma sağlayan termal giyim serisi sepette sürpriz hediyelerle sizi bekliyor.",
-      "benzerlik_skoru": 0.38
+      "sira": 2,
+      "uretici": "Dagi",
+      "urun_adi": "Dagi Polar Üst",
+      "urun_tipi": "Polar",
+      "fiyat_tl": 900.0,
+      "urun_url": "https://www.dagi.com.tr/dagi-polar-ust",
+      "trend_kanit": "canli_trend",
+      "trend_artis_yuzdesi": 37.7,
+      "trend_tarihi": "2026-12-28",
+      "trend_gerekcesi": "Polar aramaları son 7 günde %38 arttı (2026-12-28 itibarıyla). Dagi kataloğunda 900.00 TL, aktüel bandın (150–1500 TL) içinde."
     }
   ]
 }
 ```
+
+### 3.3. Ürün Seçimi, Sıralama ve Ürün Değiştirme (#131, #136)
+
+1. **Adaylar:** Ajan 1'in `katalog_urunleri` listesindeki bütün ürünler.
+2. **Elenenler:** `trend_artis_yuzdesi` boş olan, artışı sıfır ya da negatif olan (ya da `--min_artis` eşiğinin altında kalan), fiyatı bilinmeyen ve aktüel fiyat bandının dışında kalan ürünler.
+3. **Sıralama:** Ürün tipleri arama artışına göre sıralanır. Her tipten tek ürün seçilir ve farklı üreticiler tercih edilir; tip sayısı yetmezse kalan en iyi ürünlerle tamamlanır.
+4. **Trend verisi yoksa:** Hiçbir üründe artış yüzdesi yoksa öneri onaylanmaz; `hata_turu: "trend_verisi_alinamadi"` gerekçeli red zarfı (Ajan 2 ➔ Ajan 1) döner. Fiyat bandına ve trende uyan ürün kalmazsa `uygun_urun_yok` döner. Boş liste onaylanmaz.
+5. **Ürün değiştirme:** Ajan 3 bir ürünü reddederse Ajan 2 o ürünü (`urun_url` ile) dışarıda bırakır ve yerine uygun başka bir ürün seçer (`--haric_urunler`).
 
 ---
 
@@ -210,66 +234,88 @@ Duyuru 11 uyarınca, Ajan 2 veya Ajan 3 gelen girdide eksik alan, geçersiz say�
 
 ### 4.2. Örnek Red Zarfı (Ajan 2'nin Ajan 1'i Reddetmesi)
 
+Ajan 2, Ajan 1'in mesajında zorunlu ürün alanı eksikse, veri 48 saatten eskiyse ya da biçim hatalıysa girdiyi işlemez. Üründe `urun_url` boşsa `kayit_id` yerine ürün adı yazılır.
+
 ```json
 {
   "durum": "red",
   "gonderen_ajan": "ajan2",
   "hedef_ajan": "ajan1",
-  "zaman_damgasi": "2026-11-27T10:16:10Z",
-  "gerekce": "Girdide zorunlu alanlar eksik veya veri güncelliğini yitirmiş.",
+  "zaman_damgasi": "2026-12-28T10:00:00Z",
+  "gerekce": "Girdide zorunlu alanlar eksik ve veri güncelliğini yitirmiş.",
   "sorunlu_alanlar": [
     {
-      "kayit_id": "RAD-202611-002",
-      "alan": "trend_puani",
+      "kayit_id": "Vicco Kadın Kışlık Bot",
+      "alan": "urun_url",
       "hata_turu": "eksik_alan",
-      "mesaj": "trend_puani alanı boş veya null bırakılamaz."
+      "mesaj": "urun_url alanı boş veya null bırakılamaz."
     },
     {
-      "kayit_id": "RAD-202611-002",
-      "alan": "uretim_zamani",
+      "kayit_id": "https://www.dagi.com.tr/dagi-polar-ust",
+      "alan": "toplama_zamani",
       "hata_turu": "bayat_veri",
-      "mesaj": "Veri uretim_zamani 48 saatten daha eski olamaz."
+      "mesaj": "Veri toplama_zamani 48 saatten daha eski olamaz."
     }
   ]
 }
 ```
 
+Ajan 2 girdiyi kabul ettikten sonra da öneri çıkaramazsa red verir (#136):
+
+| `hata_turu` | Ne zaman |
+|---|---|
+| `trend_verisi_alinamadi` | Hiçbir üründe `trend_artis_yuzdesi` yok. Boş liste onaylanmaz |
+| `uygun_urun_yok` | Eleme sonrası ürün kalmadı: trendi olmayan, artışı sıfır ya da negatif olan, fiyatı bilinmeyen, aktüel fiyat bandı dışında kalan ya da Ajan 3'ün reddettiği ürünler |
+
+```json
+{
+  "kayit_id": "-",
+  "alan": "trend_artis_yuzdesi",
+  "hata_turu": "trend_verisi_alinamadi",
+  "mesaj": "trend verisi alınamadı: hiçbir üründe trend_artis_yuzdesi yok."
+}
+```
+
 ### 4.3. Örnek Red Zarfı (Ajan 3'ün Ajan 2'yi Reddetmesi)
+
+Ajan 3 ürünü `urun_url` ile tanır; her red kaydı `urun_url` ve `sira` taşır. Ajan 2, reddedilen ürünün bağlantısını `--haric_urunler` ile alıp o ürünün yerine uygun başka bir ürün seçer. Önerinin diğer ürünleri değişmez.
 
 ```json
 {
   "durum": "red",
   "gonderen_ajan": "ajan3",
   "hedef_ajan": "ajan2",
-  "zaman_damgasi": "2026-11-27T10:22:40Z",
+  "zaman_damgasi": "2026-12-28T10:05:00Z",
   "gerekce": "Önerilen ürün istenen aktüel fiyat bandının dışında.",
   "sorunlu_alanlar": [
     {
-      "kampanya_kodu": "CMP-OPT-03",
-      "alan": "aktuel_fiyat_bandi_tl",
+      "urun_url": "https://www.dagi.com.tr/dagi-mont",
+      "sira": 3,
+      "alan": "fiyat_tl",
       "hata_turu": "segment_uyumsuzlugu",
-      "mesaj": "Önerilen bant 1799.00–2499.00 TL, istenen aktüel bant 150.00–1500.00 TL dışında."
+      "mesaj": "Ürün fiyatı 2499.00 TL, istenen aktüel bant 150.00–1500.00 TL dışında."
     }
   ]
 }
 ```
 
-### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#118, #121, #131)
+### 4.4. Ajan 3 Bağımsız Denetim Hata Türleri (#131, #135, #136, #138)
 
-Ajan 3'ün red kararı trend gerekçesine, fiyat bandına, marka–perakendeci uyumuna ve ham veriyle tutarlılığa dayanır. CPA eşiği (`esik_asimi`) ve dönüşüm sayısı kontrolü #131 ile kaldırıldı. Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir.
+Ajan 3'ün red kararı trend kanıtına, fiyat bandına, ürünün yerli üretici kataloğunda bulunmasına ve ham veriyle tutarlılığa dayanır. Tüm ihlaller tek zarfta toplanır; `hedef_ajan` her zaman `ajan2`'dir. Ürün `urun_url` ile tanınır.
 
-| `hata_turu` | Ne zaman | Ek alanlar |
-|---|---|---|
-| `segment_uyumsuzlugu` | Lüks marka veya spor/maç gündemi içeren kampanya; desteklenmeyen perakendeci; yerli listede olmayan marka; `Moda` dışı kategori; istenen aktüel bant dışında fiyat | `mevcut_metin` (metin taramasında) |
-| `ham_veri_uyumsuzlugu` | `benzerlik_skoru` Ajan 1 metinlerinden yeniden hesaplananla ±0.05 içinde değil; kategori/bölge veya `yerli_marka`+`urun_tipi` Ajan 1 verisinde yok; bant Ajan 1'in gözlediği fiyatlarla örtüşmüyor | `mevcut_deger` + `yeniden_hesaplanan` |
-| `eksik_alan` | Perakende modunda `yerli_marka`, `urun_tipi`, `aktuel_fiyat_bandi_tl` veya `trend_gerekcesi` boş | — |
+| `hata_turu` | Ne zaman |
+|---|---|
+| `segment_uyumsuzlugu` | Lüks marka ya da spor/maç gündemi içeren ürün; üretici `data/yerli-ureticiler.csv` listesinde yok; `Moda` dışı kategori; fiyat istenen aktüel bandın dışında |
+| `ham_veri_uyumsuzlugu` | Ürün, üretici, fiyat ya da trend artışı Ajan 1'in ham verisiyle (katalog kaydı, günlük trend sayıları) uyuşmuyor; `urun_url` katalogda yok ya da üreticinin sitesine gitmiyor |
+| `trend_kaniti_yok` | Ürünün trend artışı yok, saklanan günlük sayılardan yeniden hesaplanamıyor ya da arama artmamış; ürün trend diye önerilemez |
+| `eksik_alan` | Öneride zorunlu ürün alanı (`uretici`, `urun_adi`, `urun_tipi`, `fiyat_tl`, `urun_url`) boş |
 
 ```json
 {
-  "kampanya_kodu": "CMP-OPT-01",
-  "alan": "uretilmis_baslik",
-  "hata_turu": "segment_uyumsuzlugu",
-  "mevcut_metin": "Size Özel Kocaelispor Genclerbirligi Kampanya Duyurusu",
-  "mesaj": "'gençlerbirliği' spor/maç gündemi; giyim–ayakkabı aktüel kampanyasıyla ilgisiz."
+  "urun_url": "https://www.cottonhill.com/ornek-urun",
+  "sira": 2,
+  "alan": "trend_kaniti",
+  "hata_turu": "trend_kaniti_yok",
+  "mesaj": "Ürün tipi için saklanan günlük sayılardan artış yeniden hesaplanamadı; ürün trend diye önerilemez."
 }
 ```
