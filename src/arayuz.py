@@ -1301,10 +1301,12 @@ HTML_SAYFASI = """<!DOCTYPE html>
         : kaynak;
       const cekim = rapor.trend_cekim_tarihi || (sc && sc.trend_cekim_tarihi) || '';
       const trendTarih = (kamp || []).map(k => k.trend_tarihi).find(Boolean) || '';
+      const esik = rapor.trend_min_artis_yuzdesi ?? (sc && sc.trend_min_artis_yuzdesi);
       const parcalar = [];
       if (tamKaynak) parcalar.push(`Kaynak: ${tamKaynak}`);
       if (cekim) parcalar.push(`Çekim tarihi: ${cekim}`);
       else if (trendTarih) parcalar.push(`Veri tarihi: ${trendTarih}`);
+      if (esik != null && Number(esik) > 0) parcalar.push(`Trend alt eşiği: >= %${Number(esik)}`);
       return parcalar.join(' · ');
     }
 
@@ -1509,9 +1511,15 @@ HTML_SAYFASI = """<!DOCTYPE html>
             <div style="font-size:0.9rem;color:var(--muted);margin-top:8px;">${escapeHtml(denetimNotu(sc.nihai_rapor.denetimler))}</div>
             ${kaynakNotu(sc, kamp) ? `<div style="font-size:0.84rem;color:var(--subtle);margin-top:4px;">${escapeHtml(kaynakNotu(sc, kamp))}</div>` : ''}`;
         } else {
+          const sorunlar = Array.isArray(sc.sorunlu_alanlar) ? sc.sorunlu_alanlar : [];
+          const aciklama = sc.gerekce || d.mesaj || '';
+          const sorunHtml = sorunlar.length
+            ? `<ul style="margin:6px 0 10px 18px;font-size:0.88rem;color:var(--muted);">${sorunlar.map(s => `<li>${escapeHtml(s.mesaj || '')}</li>`).join('')}</ul>`
+            : '';
           sonucDiv.innerHTML = `
             <div class="badge err" style="margin-bottom:8px;">${escapeHtml(durumMetni)}</div>
-            <p style="margin:6px 0 10px;">${escapeHtml(d.mesaj)}</p>
+            <p style="margin:6px 0 8px;font-weight:500;">${escapeHtml(aciklama)}</p>
+            ${sorunHtml}
             <pre class="log-box">${escapeHtml(JSON.stringify(sc, null, 2))}</pre>`;
         }
       } else if (d.durum === 'calisiyor') {

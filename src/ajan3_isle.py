@@ -18,17 +18,19 @@ def gerekce_yaz(sorunlar):
     return "Ürün önerileri: " + ", ".join(GEREKCE_PARCALARI.get(t, t) for t in turler) + "."
 
 
-def denetle(mesaj, simdi=None, ajan1=None, trend=None):
+def denetle(mesaj, simdi=None, ajan1=None, trend=None, min_artis=None):
     """Ajan 2 zarfını denetler.
 
     ajan1: Ajan 1 zarfı verilirse ürün, üretici ve fiyat ham kayıtlarla karşılaştırılır.
     trend: günlük trend satırları; verilmezse data/trend-gunluk.csv okunur.
+    min_artis: en az trend artışı (%); verilmezse ayar dosyasından (trend_min_artis_yuzdesi) okunur.
     """
     simdi = simdi or datetime.now(timezone.utc).replace(microsecond=0)
+    esik = bagimsiz.varsayilan_min_artis() if min_artis is None else float(min_artis)
     sorunlar = bagimsiz.segment_denetle(mesaj, ajan1)
     if ajan1 is not None:
         sorunlar += bagimsiz.katalog_denetle(mesaj, ajan1)
-    sorunlar += bagimsiz.trend_denetle(mesaj, trend)
+    sorunlar += bagimsiz.trend_denetle(mesaj, trend, min_artis=esik)
 
     if sorunlar:
         return {"durum": "red", "gonderen_ajan": "ajan3", "hedef_ajan": "ajan2",
@@ -62,6 +64,7 @@ def denetle(mesaj, simdi=None, ajan1=None, trend=None):
         rapor["trend_kaynagi"] = trend_kaynagi
     if trend_cekim:
         rapor["trend_cekim_tarihi"] = trend_cekim
+    rapor["trend_min_artis_yuzdesi"] = esik
     return {
         "durum": "onay", "gonderen_ajan": "ajan3", "hedef_ajan": "kullanici",
         "zaman_damgasi": simdi.strftime("%Y-%m-%dT%H:%M:%SZ"),

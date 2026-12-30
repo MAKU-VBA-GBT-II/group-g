@@ -180,6 +180,14 @@ class TrendDenetimiTestleri(unittest.TestCase):
         self.assertEqual(self._denetle(trend("Ev Ayakkabısı", 30, 60)), [("trend_artis_yuzdesi", "trend_kaniti_yok")])
         self.assertEqual(self._denetle(trend("Ev Ayakkabısı", 60, 30), trend_artis_yuzdesi=-50), [("trend_artis_yuzdesi", "trend_kaniti_yok")])
 
+    def test_esik_alti_trend_reddedilir_ve_ayar_dosyasiyla_uyumlu(self):
+        """#136: Ajan 2 ve Ajan 3 aynı %10 eşiğini ayar dosyasından okur; eşik altı (+%3,7) reddedilir."""
+        esik = bagimsiz.varsayilan_min_artis(ROOT / "config.example.json")
+        self.assertEqual(esik, 10.0)
+        self.assertEqual(esik, ajan2_isle.varsayilan_min_artis(ROOT / "config.example.json"))
+        kayitlar = trend("Ev Ayakkabısı", 56.8, 58.7)  # ~+%3.3 (< %10)
+        self.assertEqual(self._denetle(kayitlar, trend_artis_yuzdesi=3.3), [("trend_artis_yuzdesi", "trend_kaniti_yok")])
+
     def test_mevsimsel_urun_trend_verisi_istemez_ama_yanlis_sayi_tasiyamaz(self):
         self.assertEqual(bagimsiz.trend_denetle(zarf(), []), [])
         kayitlar = trend("Ev Ayakkabısı", 60, 30)

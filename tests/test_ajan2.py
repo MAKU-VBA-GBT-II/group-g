@@ -57,7 +57,7 @@ def uc_urun():
 
 class Ajan2Testleri(unittest.TestCase):
     def test_urunler_trend_artisina_gore_siralanir(self):
-        cikti = isleme.uret(mesaj(uc_urun() + [urun("Terlik", "Ceyo", "Ceyo Terlik", 650.0, 3.3)]), SIMDI)
+        cikti = isleme.uret(mesaj(uc_urun() + [urun("Terlik", "Ceyo", "Ceyo Terlik", 650.0, 3.3)]), SIMDI, min_artis=0.0)
         self.assertEqual(cikti["durum"], "onay")
         self.assertEqual([o["urun_tipi"] for o in cikti["onerilen_urunler"]],
                          ["Kadın Bot", "Polar", "Pijama Takımı", "Terlik"])
@@ -65,7 +65,7 @@ class Ajan2Testleri(unittest.TestCase):
 
     def test_gerekcede_gercek_artis_yuzdesi_yazar(self):
         urunler = uc_urun() + [urun("Terlik", "Ceyo", "Ceyo Terlik", 650.0, 3.3)]
-        cikti = isleme.uret(mesaj(urunler), SIMDI)
+        cikti = isleme.uret(mesaj(urunler), SIMDI, min_artis=0.0)
         nedenler = {o["urun_tipi"]: o["trend_gerekcesi"] for o in cikti["onerilen_urunler"]}
         self.assertIn("Kadın bot aramaları son 7 günde %52 arttı", nedenler["Kadın Bot"])
         self.assertIn("Polar aramaları son 7 günde %38 arttı", nedenler["Polar"])
@@ -146,6 +146,31 @@ class Ajan2Testleri(unittest.TestCase):
         cikti = isleme.uret(mesaj(urunler), SIMDI, min_artis=10.0)
         self.assertNotIn("Terlik", [o["urun_tipi"] for o in cikti["onerilen_urunler"]])
         self.assertEqual({o["trend_kanit"] for o in cikti["onerilen_urunler"]}, {"canli_trend"})
+
+    def test_varsayilan_esik_ayar_dosyasindan_10_okunur_ve_liste_doldurulmaz(self):
+        """#136: Varsayılan %10 eşiği ayar dosyasından okunur; eşik altı ürünler listeyi doldurmak için eklenmez."""
+        self.assertEqual(isleme.varsayilan_min_artis(ROOT / "config.example.json"), 10.0)
+        urunler = [
+            urun("Pijama", "Cottonhill", "Cottonhill Pijama", 725.0, 14.1),
+            urun("Gecelik", "Yeni İnci", "Viskon Gecelik", 1260.0, 3.7),
+            urun("Korse", "Emay", "Emay Korse", 355.0, 3.6),
+        ]
+        cikti = isleme.uret(mesaj(urunler), SIMDI, oneri_sayisi=3)
+        self.assertEqual(cikti["durum"], "onay")
+        self.assertEqual(cikti["trend_min_artis_yuzdesi"], 10.0)
+        self.assertEqual([o["urun_tipi"] for o in cikti["onerilen_urunler"]], ["Pijama"])
+
+    def test_esigi_gecen_urun_yoksa_acikca_yazar(self):
+        """#136: %10 eşiğini geçen hiç ürün yoksa gerekçe ve sorun mesajında açıkça belirtilir."""
+        urunler = [
+            urun("Gecelik", "Yeni İnci", "Viskon Gecelik", 1260.0, 3.7),
+            urun("Korse", "Emay", "Emay Korse", 355.0, 3.6),
+        ]
+        cikti = isleme.uret(mesaj(urunler), SIMDI, oneri_sayisi=3)
+        self.assertEqual(cikti["durum"], "red")
+        self.assertIn("%10", cikti["gerekce"])
+        self.assertIn("eşiğini geçen", cikti["gerekce"])
+        self.assertIn("%10", cikti["sorunlu_alanlar"][0]["mesaj"])
 
     def test_fiyat_bandi_zarfa_tasinir(self):
         cikti = isleme.uret(mesaj(uc_urun()), SIMDI)

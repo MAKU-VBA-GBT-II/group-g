@@ -35,6 +35,8 @@ def main():
                         help="Ajan 1 çıktısı: ürün, üretici ve fiyat ham kayıtlarla karşılaştırılır")
     parser.add_argument("--trend", type=Path, default=bagimsiz.TREND_CSV,
                         help="Günlük arama ilgisi (varsayılan: data/trend-gunluk.csv); artış bundan yeniden hesaplanır")
+    parser.add_argument("--min-artis", "--min_artis", dest="min_artis", type=float, default=None,
+                        help="En az trend artışı (%%); verilmezse ayar dosyasından (trend_min_artis_yuzdesi) okunur")
     args = parser.parse_args()
 
     args.girdi = args.girdi if args.girdi.is_absolute() else KOK / args.girdi
@@ -81,7 +83,7 @@ def main():
         guvenli_yazdir(f"RED: {red['gerekce']} ({len(sorunlar)} sorun) -> {args.red_cikti}")
         return
 
-    sonuc = isleme.denetle(mesaj, simdi, ajan1=ajan1, trend=trend)
+    sonuc = isleme.denetle(mesaj, simdi, ajan1=ajan1, trend=trend, min_artis=args.min_artis)
     hedef = args.red_cikti if sonuc["durum"] == "red" else args.cikti
     hedef.parent.mkdir(parents=True, exist_ok=True)
     teslim.json_yaz(sonuc, hedef)

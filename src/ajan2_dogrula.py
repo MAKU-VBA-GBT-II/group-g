@@ -111,6 +111,9 @@ def red_zarfi(sorunlar, simdi):
         parcalar.append("veri güncelliğini yitirmiş")
     if "trend_verisi_alinamadi" in turler:
         parcalar.append("trend verisi alınamadı")
+    if turler == {"uygun_urun_yok"} and len(sorunlar) == 1 and "eşiğini geçen" in str(sorunlar[0].get("mesaj", "")):
+        return {"durum": "red", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan1", "zaman_damgasi": zaman_yaz(simdi),
+                "gerekce": str(sorunlar[0]["mesaj"]), "sorunlu_alanlar": sorunlar}
     if "uygun_urun_yok" in turler:
         parcalar.append("fiyat bandına ve trende uyan ürün kalmadı")
     if turler - {"eksik_alan", "bayat_veri", "trend_verisi_alinamadi", "uygun_urun_yok"}:

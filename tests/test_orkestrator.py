@@ -64,6 +64,7 @@ class TestZincirOrkestrator(unittest.TestCase):
             rapor = ozet["son_cikti"]["nihai_rapor"]
             self.assertEqual(rapor["toplam_urun"], 2)
             self.assertEqual(rapor.get("trend_kaynagi"), "Google Trends (SerpApi üzerinden)")
+            self.assertEqual(rapor.get("trend_min_artis_yuzdesi"), 10.0)
             self.assertRegex(str(rapor.get("trend_cekim_tarihi") or ""), r"^\d{4}-\d{2}-\d{2}$")
             self.assertEqual(
                 rapor.get("denetimler"),
@@ -294,6 +295,7 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertNotIn("kampanya-simulasyon-g3.csv", prompt2)
             self.assertNotIn("--haric_kanallar", prompt2)
             self.assertIn("--haric_urunler https://emaykorse.com/u1", prompt2)
+            self.assertIn("--min_artis 10", prompt2)
 
             prompt3 = ork._ajan3_prompt_hazirla(
                 GorevIstegi(kategori="Moda"),
@@ -303,6 +305,7 @@ class TestZincirOrkestrator(unittest.TestCase):
                 ajan1_yol="runs/test/tur1-ajan1-cikti.json",
             )
             self.assertIn("--ajan1 runs/test/tur1-ajan1-cikti.json", prompt3)
+            self.assertIn("--min-artis 10", prompt3)
             self.assertNotIn("--sirket", prompt3)
             self.assertNotIn("kampanya-simulasyon-g3.csv", prompt3)
 
@@ -346,6 +349,7 @@ class TestZincirOrkestrator(unittest.TestCase):
             self.assertIn("Google Trends (SerpApi üzerinden)", son_cikti["kaynak"])
             rapor = son_cikti["nihai_rapor"]
             self.assertEqual(rapor.get("trend_kaynagi"), "Google Trends (SerpApi üzerinden)")
+            self.assertEqual(rapor.get("trend_min_artis_yuzdesi"), 10.0)
             self.assertRegex(str(rapor.get("trend_cekim_tarihi") or ""), r"^\d{4}-\d{2}-\d{2}$")
             self.assertEqual(
                 rapor.get("denetimler"),

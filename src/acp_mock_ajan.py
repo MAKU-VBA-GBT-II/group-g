@@ -95,7 +95,9 @@ def _mock_katalog(fiyat_min: float, fiyat_max: float, simdi: str) -> list[dict]:
     """Bant içinde uydurma test ürünleri; artış, Ajan 3 doğrulayabilsin diye saklanan günlük sayılardan hesaplanır."""
     gunluk, bugun = ajan1_trend.kayitlari_oku(), ajan1_trend.turkiye_bugun()
     tipler = {t: ajan1_trend.trend_bilgisi(t, gunluk, bugun) for t in ajan1_trend.ARAMALAR}
-    artanlar = [t for t, b in tipler.items() if (b["trend_artis_yuzdesi"] or 0) > 0]
+    artanlar = [t for t, b in tipler.items() if (b["trend_artis_yuzdesi"] or 0) >= 10.0]
+    if not artanlar:
+        artanlar = [t for t, b in tipler.items() if (b["trend_artis_yuzdesi"] or 0) > 0]
     siteler = (("Cottonhill", "www.cottonhill.com.tr"), ("Emay", "www.emaykorse.com"), ("Yeni İnci", "www.yeniinci.com"))
     urunler = []
     for i in range(6):

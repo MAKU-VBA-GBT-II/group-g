@@ -1,0 +1,58 @@
+{
+  "durum": "onay",
+  "gonderen_ajan": "ajan3",
+  "hedef_ajan": "kullanici",
+  "zaman_damgasi": "2026-12-30T22:20:18Z",
+  "oneri_id": "PROP-202612-01",
+  "kaynak": "Yerli Üretici Katalogları + Google Trends (SerpApi üzerinden)",
+  "nihai_rapor": {
+    "toplam_urun": 3,
+    "onaylanan_urunler": [
+      {
+        "sira": 1,
+        "uretici": "Cottonhill",
+        "urun_adi": "Gül Kurusu Ayıcık Desenli Ekose Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+        "urun_tipi": "Pijama",
+        "fiyat_tl": 725.0,
+        "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 14.1,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Cottonhill kataloğunda 725.00 TL, aktüel bandın (150–1500 TL) içinde."
+      },
+      {
+        "sira": 2,
+        "uretici": "Anıl",
+        "urun_adi": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307",
+        "urun_tipi": "Pijama",
+        "fiyat_tl": 1354.9,
+        "urun_url": "https://www.anil.com.tr/anil-11307-pamuklu-kislik-uzun-kol-kadin-pijama-takim",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 14.1,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Anıl kataloğunda 1354.90 TL, aktüel bandın (150–1500 TL) içinde."
+      },
+      {
+        "sira": 3,
+        "uretici": "Anıl",
+        "urun_adi": "Anıl 11221 Kadın Uzun Kol V Yaka Pijama Takımı",
+        "urun_tipi": "Pijama",
+        "fiyat_tl": 1372.9,
+        "urun_url": "https://www.anil.com.tr/anil-11221-kadin-uzun-kol-v-yaka-pijama-takimi",
+        "trend_kanit": "canli_trend",
+        "trend_artis_yuzdesi": 14.1,
+        "trend_tarihi": "2026-12-27",
+        "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Anıl kataloğunda 1372.90 TL, aktüel bandın (150–1500 TL) içinde."
+      }
+    ],
+    "mevsimsel_urunler": [],
+    "denetimler": {
+      "segment_uyumu": "gecti",
+      "katalog_eslesmesi": "gecti",
+      "trend_kaniti": "gecti"
+    },
+    "trend_kaynagi": "Google Trends (SerpApi üzerinden)",
+    "trend_cekim_tarihi": "2026-12-28",
+    "trend_min_artis_yuzdesi": 10.0
+  }
+}
