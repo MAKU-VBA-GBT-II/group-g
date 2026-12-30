@@ -9,6 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+import ajan1_trend  # noqa: E402  (yalnızca uyum testinde)
 import ajan2_isle  # noqa: E402  (yalnızca uyum testinde)
 import ajan3_bagimsiz as bagimsiz  # noqa: E402
 import ajan3_isle as isleme  # noqa: E402
@@ -187,6 +188,19 @@ class TrendDenetimiTestleri(unittest.TestCase):
         self.assertEqual(esik, ajan2_isle.varsayilan_min_artis(ROOT / "config.example.json"))
         kayitlar = trend("Ev Ayakkabısı", 56.8, 58.7)  # ~+%3.3 (< %10)
         self.assertEqual(self._denetle(kayitlar, trend_artis_yuzdesi=3.3), [("trend_artis_yuzdesi", "trend_kaniti_yok")])
+
+    def test_esik_siniri_ajan1_yuvarlamasiyla_ayni_karari_verir(self):
+        """#136: Ajan 1 artışı 1 ondalığa yuvarlar; Ajan 2'nin %10,0 görüp önerdiği %9,96'yı Ajan 3 reddetmemeli."""
+        for son, yazilan, gecer in ((109.94, 9.9, False), (109.96, 10.0, True), (110.0, 10.0, True), (110.04, 10.0, True)):
+            with self.subTest(son=son):
+                kayitlar = trend("Ev Ayakkabısı", 100, son)
+                gunluk = {k["tarih"]: k["ilgi"] for k in kayitlar}
+                self.assertEqual(ajan1_trend.artis_hesapla(gunluk)[0], yazilan)
+                mesaj = zarf(trend_kanit="canli_trend", trend_tarihi=SON.isoformat(), trend_artis_yuzdesi=yazilan)
+                adaylar, _ = ajan2_isle.aday_ayikla(mesaj["onerilen_urunler"], 0, 10**6, set(), 10.0)
+                self.assertEqual(bool(adaylar), gecer)
+                beklenen = [] if gecer else [("trend_artis_yuzdesi", "trend_kaniti_yok")]
+                self.assertEqual(hatalar(bagimsiz.trend_denetle(mesaj, kayitlar, min_artis=10.0)), beklenen)
 
     def test_mevsimsel_urun_trend_verisi_istemez_ama_yanlis_sayi_tasiyamaz(self):
         self.assertEqual(bagimsiz.trend_denetle(zarf(), []), [])

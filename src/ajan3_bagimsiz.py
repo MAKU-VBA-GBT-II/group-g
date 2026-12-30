@@ -298,10 +298,11 @@ def trend_denetle(
             sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, f"{urun.get('urun_tipi')!r} için yeterli günlük trend verisi yok; artış doğrulanamıyor."))
             continue
         artis, tarih = hesap
-        if trend_iddiasi and (artis <= 0 or artis < esik):
+        karar_artisi = round(artis, 1)  # Ajan 1 ve 2 ile aynı hassasiyet; %9,96 ikisinde de %10,0 sayılır
+        if trend_iddiasi and (karar_artisi <= 0 or karar_artisi < esik):
             mesaj_metin = (
                 f"Arama artışı (%{artis:.1f}) belirlenen %{esik:g} trend alt eşiğinin altında; ürün trend diye önerilemez."
-                if esik > 0 and artis > 0
+                if esik > 0 and karar_artisi > 0
                 else f"Aramalar artmamış (%{artis:.1f}); ürün trend diye önerilemez."
             )
             sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, mesaj_metin, yeniden_hesaplanan=round(artis, 2)))
