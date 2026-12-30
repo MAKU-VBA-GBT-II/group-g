@@ -1347,11 +1347,20 @@ HTML_SAYFASI = """<!DOCTYPE html>
       return JSON.stringify(d).slice(0, 140);
     }
 
-    async function durumuGuncelle() {
+    async function durumuGuncelle(formuEsitle = false) {
       if (!aktifOturumId) return;
       const r = await fetch(`/api/runs/${encodeURIComponent(aktifOturumId)}`);
       if (!r.ok) return;
       const d = await r.json();
+
+      if (formuEsitle && d.ozet && d.ozet.istek) {
+        const ist = d.ozet.istek;
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el && val != null) el.value = val; };
+        setVal('fiyat_min', ist.aktuel_fiyat_min_tl);
+        setVal('fiyat_max', ist.aktuel_fiyat_max_tl);
+        setVal('kampanya', ist.kampanya_sayisi);
+        if (ist.hedef_bolge) setVal('bolge', ist.hedef_bolge);
+      }
 
       document.getElementById('oid_lbl').textContent = d.oturum_id;
       document.getElementById('arac_lbl').textContent = d.arac || '-';
@@ -1546,7 +1555,7 @@ HTML_SAYFASI = """<!DOCTYPE html>
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
       aktifOturumId = oid;
       gecmisiYukle();
-      durumuGuncelle();
+      durumuGuncelle(true);
     }
 
     configYukle();

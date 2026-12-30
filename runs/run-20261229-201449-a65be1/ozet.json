@@ -1,0 +1,103 @@
+{
+  "oturum_id": "run-20261229-201449-a65be1",
+  "durum": "onay",
+  "mesaj": "Zincir başarıyla tamamlandı: 3 ürün önerisi onaylandı.",
+  "arac": "claude",
+  "baslangic_zamani": "2026-12-29T20:14:49.350496+00:00",
+  "bitis_zamani": "2026-12-29T20:18:55.311200+00:00",
+  "toplam_adim": 3,
+  "red_turu": 0,
+  "max_red_turu": 2,
+  "haric_urunler": [],
+  "istek": {
+    "gorev_metni": "Yerli üretici kataloglarından güncel giyim/ayakkabı ürünlerini ve arama trendlerini topla, hedef fiyat bandına uygun ürün önerileri oluştur ve katalog, fiyat bandı ile trend kanıtına göre denetle.",
+    "kategori": "Moda",
+    "hedef_bolge": "TR-Marmara",
+    "aktuel_fiyat_min_tl": 150.0,
+    "aktuel_fiyat_max_tl": 1500.0,
+    "kampanya_sayisi": 3,
+    "limit": 4
+  },
+  "log_dosyasi": "runs/run-20261229-201449-a65be1/session.jsonl",
+  "adimlar": [
+    {
+      "tur": 1,
+      "ajan": "ajan1",
+      "durum": "onay",
+      "dosya": "runs/run-20261229-201449-a65be1/tur1-ajan1-cikti.json",
+      "acp_ozet": "Komut sorunsuz tamamlandı (çıkış kodu 0), ancak trend verisi bu turda canlı çekilmedi; aşağıda ayrıntısı var. Çıktı `runs/run-20261229-201449-a65be1/tur1-ajan1-cikti.json` dosyasına yazıldı. Ajan 2'ye giden zarfın durumu **onay**.\n\n**Sonuçlar**\n- **Fiyat bandı:** 150–1500 TL. Taranan 162 katalog ürününden **8 ürün** seçildi.\n- **Elenenler:** 30 trend elendi.\n- **Eksik kaynak:** Anıl'ın sayfalarında ürün bulunamadı. Jump pasif durumda, çünkü ürün listesi tarayıcıda boş geliyor.\n\n| Üretici | Ürün tipi | Fiyat (TL) | Arama artışı | Kanıt |\n|---|---|---|---|---|\n| Cottonhill | Pijama | 1319,00 | +%14,1 | canlı trend |\n| Yeni İnci | Gecelik | 1260,00 | +%3,7 | canlı trend |\n| Emay | Korse | 400,00 | +%3,6 | canlı trend |\n| Ceyo | Terlik | 1300,00 | −%3,6 | mevsimsel |\n| Cottonhill | Külotlu çorap | 329,00 | −%5,2 | mevsimsel |\n| Bross | Çorap | 349,90 | −%6,8 | mevsimsel |\n| Cottonhill | Çorap | 195,00 | −%6,8 | mevsimsel |\n| Dagi | Termal giyim | 1299,95 | −%62,7 | mevsimsel |\n\n**Dikkat edilmesi gerekenler**\n- **Trend verisi eski:** `SERPAPI_API_KEY` ortam değişkeni tanımlı olmadığı için Google Trends verisi canlı çekilemedi. Bunun yerine 2026-12-28 tarihli son kayıt kullanıldı ve her kaydın `trend_notu` alanında bu belirtiliyor. Güncel trend için anahtarı tanımlayıp komutu tekrar çalıştırmak gerekiyor.\n- **Ürün sayısı beklenenden fazla:** Komutta `--urun-sayisi 3` istendi ama çıktıda 8 ürün var. Bu parametrenin ürün tipi başına mı uygulandığını kodda kontrol etmedim; Ajan 2 tarafında dikkate alınmalı.\n- **Ajan 3 bazı ürünleri reddedebilir:** 8 ürünün 5'i yalnızca \"mevsimsel\" olarak işaretli, yani arama artışı kanıtı yok. Ajan 3'ün trend kanıtı denetiminde bu ürünler red alabilir."
+    },
+    {
+      "tur": 2,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261229-201449-a65be1/tur2-ajan2-cikti.json",
+      "acp_ozet": "Ajan 2 sorunsuz çalıştı ve onay çıktısı üretildi. Fiyat bandı 150–1500 TL, öneri sayısı 3.\n\n| # | Üretici | Ürün | Fiyat | Arama artışı (tarih) |\n|---|---|---|---|---|\n| 1 | Cottonhill | Pijama | 725,00 TL | +%14,1 (2026-12-27) |\n| 2 | Yeni İnci | Gecelik | 1260,00 TL | +%3,7 (2026-12-27) |\n| 3 | Emay | Korse | 355,00 TL | +%3,6 (2026-12-27) |\n\n- **Sonuç:** Üç ürünün fiyatı da bantta ve hepsinin trend artışı pozitif. Sıralama arama artışına göre yapıldı.\n- **Onay çıktısı:** `runs/run-20261229-201449-a65be1/tur2-ajan2-cikti.json`\n- **Red:** Komut çıktısında red bildirilmedi.\n\nÖneriler Ajan 3'ün katalog, fiyat ve trend denetimine hazır."
+    },
+    {
+      "tur": 3,
+      "ajan": "ajan3",
+      "durum": "onay",
+      "dosya": "runs/run-20261229-201449-a65be1/tur3-ajan3-onay.json",
+      "acp_ozet": "Ajan 3 denetimi bitti ve **ONAY** verildi. Komut hatasız tamamlandı (çıkış kodu 0). Red zarfı oluşmadı.\n\nÖnerilen 3 ürün de katalog, fiyat bandı (150–1500 TL) ve trend kanıtı denetimlerinden geçti:\n\n| Sıra | Üretici | Ürün | Fiyat | 7 günlük trend artışı |\n|---|---|---|---|---|\n| 1 | Cottonhill | Ekose kadın pijama takımı | 725,00 TL | %14,1 |\n| 2 | Yeni İnci | Viskon gecelik | 1260,00 TL | %3,7 |\n| 3 | Emay | Ergonomik bel korsesi | 355,00 TL | %3,6 |\n\nTrend verisi SerpApi üzerinden Google Trends'ten 2026-12-28'de çekildi ve 2026-12-27 tarihli. Mevsimsel ürün yok.\n\nNihai rapor: `runs/run-20261229-201449-a65be1/tur3-ajan3-onay.json`"
+    }
+  ],
+  "red_gecmisi": [],
+  "son_cikti": {
+    "durum": "onay",
+    "gonderen_ajan": "ajan3",
+    "hedef_ajan": "kullanici",
+    "zaman_damgasi": "2026-12-29T20:18:47Z",
+    "oneri_id": "PROP-202612-01",
+    "kaynak": "Yerli Üretici Katalogları + Google Trends (SerpApi üzerinden)",
+    "nihai_rapor": {
+      "toplam_urun": 3,
+      "onaylanan_urunler": [
+        {
+          "sira": 1,
+          "uretici": "Cottonhill",
+          "urun_adi": "Gül Kurusu Ayıcık Desenli Ekose Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+          "urun_tipi": "Pijama",
+          "fiyat_tl": 725.0,
+          "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 14.1,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Cottonhill kataloğunda 725.00 TL, aktüel bandın (150–1500 TL) içinde."
+        },
+        {
+          "sira": 2,
+          "uretici": "Yeni İnci",
+          "urun_adi": "Viskon Gecelik",
+          "urun_tipi": "Gecelik",
+          "fiyat_tl": 1260.0,
+          "urun_url": "https://www.yeniinci.com/viskon-gecelik-cicek-desenli",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 3.7,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Gecelik aramaları son 7 günde %4 arttı (2026-12-27 itibarıyla). Yeni İnci kataloğunda 1260.00 TL, aktüel bandın (150–1500 TL) içinde."
+        },
+        {
+          "sira": 3,
+          "uretici": "Emay",
+          "urun_adi": "TEN MI Emay 2024 Ergonomik Bel Korse",
+          "urun_tipi": "Korse",
+          "fiyat_tl": 355.0,
+          "urun_url": "https://www.emaykorse.com/ten-mi-emay-2024-ergonomik-bel-korse",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 3.6,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Korse aramaları son 7 günde %4 arttı (2026-12-27 itibarıyla). Emay kataloğunda 355.00 TL, aktüel bandın (150–1500 TL) içinde."
+        }
+      ],
+      "mevsimsel_urunler": [],
+      "denetimler": {
+        "segment_uyumu": "gecti",
+        "katalog_eslesmesi": "gecti",
+        "trend_kaniti": "gecti"
+      },
+      "trend_kaynagi": "Google Trends (SerpApi üzerinden)",
+      "trend_cekim_tarihi": "2026-12-28"
+    }
+  }
+}

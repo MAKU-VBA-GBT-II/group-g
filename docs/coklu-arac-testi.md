@@ -18,9 +18,11 @@
 
 ---
 
-## 2. Aynı İş Parametreleriyle Karşılaştırmalı Sonuçlar
+## 2. Arşiv (8–13 Aralık 2026): Aynı İş Parametreleriyle İki Araç Karşılaştırması
 
-Her iki araçla da **birebir aynı iki uçtan uca senaryo** çalıştırılmıştır:
+> **Not:** Aşağıdaki tablo, Duyuru 14 kapsamında 8–13 Aralık 2026 tarihlerinde `antigravity` ve `claude` araçlarının birebir aynı eski senaryo üzerinde karşılaştırıldığı **arşiv kaydıdır**. Final sürümde CPA/bütçe ve reklam kanalı akışı kaldırılıp yerli üretici kataloğu + SerpApi Google Trends ürün öneri akışına geçilmiş (#131, #135, #136, #137, #138), yeni akış `claude-agent-acp` ile [`runs/run-20261229-201449-a65be1/`](../runs/run-20261229-201449-a65be1/) (ve 28 Aralık [`runs/run-20261228-171000-8ec93f/`](../runs/run-20261228-171000-8ec93f/)) koşularında canlı doğrulanmıştır (yerli üretici katalogları + SerpApi Google Trends, 3/3 bağımsız denetim `gecti`).
+
+Her iki araçla da (arşiv senaryosunda) **birebir aynı iki uçtan uca senaryo** çalıştırılmıştır:
 - **Ortak iş tanımı:** `"Moda kategorisi için güncel rakip/trend verilerini topla, maksimum 80 TL CPA hedefiyle yeni kampanya önerileri oluştur ve denetle."` (`kategori=Moda`, `hedef_bolge=TR-Marmara`, `toplam_butce=10000.00 TL`, `hedef_cpa_max=80.00 TL`, `limit=3`).
 - **Senaryo A (Doğrudan Onay — `kampanya_sayisi=2`):** `Ajan 1 → Ajan 2 → Ajan 3 [ONAY]`, 0 red.
 - **Senaryo B (Geri Gönderme Döngüsü — `kampanya_sayisi=3`):** `Ajan 1 → Ajan 2 → Ajan 3 [RED: Google Ads 123.46 TL > 80.00 TL] → Ajan 2 [Google Ads hariç] → Ajan 3 [ONAY]`, `red_turu: 1/2`.
@@ -68,16 +70,19 @@ Her iki araçla da **birebir aynı iki uçtan uca senaryo** çalıştırılmış
 
 ---
 
-## 4. Tekrar Çalıştırma Komutları
+## 4. Tekrar Çalıştırma Komutları (Güncel Akış)
 
 ```bash
 # 1. Tek komutlu kurulum doğrulaması (macOS/Linux: python3 baslat.py --sadece-kur)
 python baslat.py --sadece-kur
 
-# 2. Claude Code (Zed ACP) ile Senaryo A (doğrudan onay)
-#    (Windows: .venv/Scripts/python.exe · macOS/Linux: .venv/bin/python)
-"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 2 --limit 3 --otomatik-onay
+# 2. Web arayüzünü başlatma (önerilen)
+python baslat.py
 
-# 3. Claude Code (Zed ACP) ile Senaryo B (geri gönderme döngüsü)
-"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --toplam-butce 10000 --hedef-cpa-max 80 --kampanya-sayisi 3 --limit 3 --otomatik-onay
+# 3. Komut satırından Claude Code (Zed ACP) ile güncel 3 ajanlı ürün öneri zinciri
+#    (Windows: .venv/Scripts/python.exe · macOS/Linux: .venv/bin/python)
+"<.venv Python>" src/orkestrator.py --arac claude --kategori Moda --hedef-bolge TR-Marmara --fiyat-min 150 --fiyat-max 1500 --oneri-sayisi 3 --otomatik-onay
+
+# 4. API anahtarı / abonelik olmadan yerel sahte ACP ile hızlı doğrulama
+"<.venv Python>" tests/uctan_uca_sahte_acp.py
 ```

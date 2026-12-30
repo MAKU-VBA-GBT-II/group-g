@@ -10,13 +10,15 @@
 
 ## 1. Giriş ve Genel Bakış
 
-PrimeBee Mini Ürünü; çok kanallı dijital pazarlama kampanyalarının performansını kontrollü, tekrarlanabilir ve sentetik olarak modelleyen, veri kalitesini denetleyen, 5 temel analitik metriği hesaplayan ve stratejik karar destek görselleri üreten entegre bir karar destek paketidir.
+**PrimeBee Çok Ajanlı Şirket Programı (Final Sürümü)**; yerli perakendeciler (**A101, BİM, Şok, Migros**) için arama artışı gösteren giyim–ayakkabı ürünlerini yerli üreticilerin kendi kataloglarından (`data/yerli-ureticiler.csv`) ve Google Trends (SerpApi üzerinden) günlük verilerinden derleyen, fiyat bandına göre sıralayan ve bağımsız olarak denetleyen üç ajanlı (**Ajan 1 → Ajan 2 → Ajan 3**) bir karar destek sistemidir.
 
-### Temel Bileşenler:
-- **Simülasyon Motoru (`src/simulasyon.py`):** Parametrik veri üretim katmanı.
-- **Kalite & Analiz Motoru (`src/analiz_g2.py`):** Şema doğrulama ve metrik hesaplama katmanı.
-- **Görselleştirme Motoru (`src/grafik_uret.py`):** 3'lü analitik grafik üretim katmanı.
-- **Raporlama Dokümanları (`docs/analiz-g2.md`, `docs/requirements.md`):** Analist ve yönetici çıktıları.
+### Aktif Final Bileşenleri:
+- **Tek Komutlu Başlatıcı ve Web Arayüzü (`baslat.py`, `src/arayuz.py`, `src/orkestrator.py`):** İzole `.venv` kurulumu, Zed ACP araç seçimi (`claude`, `codex`, `vibe`, `mock`), izin onay/red ekranı, canlı ilerleme ve ürün öneri sonuç tablosu.
+- **Ajan 1 (`src/ajan1_toplayici.py`, `src/ajan1_trend.py`):** Yerli üretici katalogları ve SerpApi Google Trends (`SERPAPI_API_KEY`) veri toplama katmanı.
+- **Ajan 2 (`src/ajan2_calistir.py`, `src/ajan2_isle.py`):** Fiyat bandı ve trend artışına göre ürün sıralama ve gerekçe üretimi.
+- **Ajan 3 (`src/ajan3_calistir.py`, `src/ajan3_bagimsiz.py`):** Segment, katalog ve trend kanıtı bağımsız denetimi (ihlalde geri gönderme döngüsü).
+
+> **Arşiv Notu:** Aşağıdaki §3–§5 bölümleri, dönem içi **Görev 2** kapsamında geliştirilen ve depoda geriye dönük kanıt olarak korunan simülasyon/analiz/grafik modüllerini (`src/simulasyon.py`, `src/analiz_g2.py`, `src/grafik_uret.py`) belgeler. Güncel 3 ajanlı ürün öneri akışı için §2'deki `python baslat.py` adımı yeterlidir.
 
 ---
 
@@ -42,7 +44,7 @@ python3 baslat.py       # macOS / Linux
 
 ---
 
-## 3. Adım Adım Kullanım Rehberi
+## 3. Arşiv — Görev 2 Modülleri (Simülasyon, Analiz ve Görselleştirme)
 
 ### Adım 1: Sentetik Kampanya Verisi Üretimi
 Varsayılan parametrelerle ($52 \text{ hafta} \times 5 \text{ kanal} = 260 \text{ satır}$) veri üretmek için:
