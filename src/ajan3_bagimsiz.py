@@ -14,6 +14,7 @@ Ajan 3'e taşınmaz. Yalnızca veri dosyaları ortaktır: data/yerli-ureticiler.
 from __future__ import annotations
 
 import csv
+import json
 import math
 import re
 import unicodedata
@@ -48,7 +49,25 @@ ZORUNLU_ALANLAR = ("uretici", "urun_adi", "urun_tipi", "urun_url", "trend_kanit"
 FIYAT_TOLERANSI_TL = 0.5
 TREND_TOLERANSI = 1.0  # yüzde puan; "%52" gibi yuvarlanmış yazım için
 SON_GUN, ONCEKI_GUN = 7, 28
+VARSAYILAN_MIN_ARTIS = 10.0
 MEVSIMSEL = "mevsimsel"
+
+
+def varsayilan_min_artis(ayar_yolu: Optional[Path] = None) -> float:
+    """Trend alt eşiğini (trend_min_artis_yuzdesi) tek ayar dosyasından bağımsız olarak okur (#136)."""
+    adaylar = [Path(ayar_yolu)] if ayar_yolu else [KOK / "config.json", KOK / "config.example.json"]
+    for yol in adaylar:
+        if not yol.exists():
+            continue
+        try:
+            veri = json.loads(yol.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        deger = veri.get("trend_min_artis_yuzdesi") if isinstance(veri, dict) else None
+        sayi = _sayi(deger)
+        if sayi is not None and sayi >= 0:
+            return sayi
+    return VARSAYILAN_MIN_ARTIS
 
 SEGMENT = "segment_uyumsuzlugu"
 HAM_VERI = "ham_veri_uyumsuzlugu"
@@ -258,13 +277,16 @@ def trend_artisi(urun_tipi: Any, kayitlar: List[Dict[str, Any]]) -> Optional[Tup
     return None
 
 
-def trend_denetle(mesaj: Dict[str, Any], kayitlar: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
-    """Artış yüzdesini saklanan günlük sayılardan doğrular; sayısı olmayan ürün trend diye önerilemez.
+def trend_denetle(
+    mesaj: Dict[str, Any], kayitlar: Optional[List[Dict[str, Any]]] = None, min_artis: Optional[float] = None
+) -> List[Dict[str, Any]]:
+    """Artış yüzdesini saklanan günlük sayılardan doğrular; sayısı olmayan ya da eşik altı ürün trend diye önerilemez.
 
     trend_kanit 'mevsimsel' ise ürün trend sayılmaz; yine de artış yazılmışsa sayının doğru olması gerekir.
     """
     sorunlar: List[Dict[str, Any]] = []
     kayitlar = trend_oku() if kayitlar is None else kayitlar
+    esik = varsayilan_min_artis() if min_artis is None else float(min_artis)
     for urun in mesaj["onerilen_urunler"]:
         kanit, yazilan = urun.get("trend_kanit"), urun.get("trend_artis_yuzdesi")
         trend_iddiasi = kanit != MEVSIMSEL
@@ -276,8 +298,14 @@ def trend_denetle(mesaj: Dict[str, Any], kayitlar: Optional[List[Dict[str, Any]]
             sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, f"{urun.get('urun_tipi')!r} için yeterli günlük trend verisi yok; artış doğrulanamıyor."))
             continue
         artis, tarih = hesap
-        if trend_iddiasi and artis <= 0:
-            sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, f"Aramalar artmamış (%{artis:.1f}); ürün trend diye önerilemez.", yeniden_hesaplanan=round(artis, 2)))
+        karar_artisi = round(artis, 1)  # Ajan 1 ve 2 ile aynı hassasiyet; %9,96 ikisinde de %10,0 sayılır
+        if trend_iddiasi and (karar_artisi <= 0 or karar_artisi < esik):
+            mesaj_metin = (
+                f"Arama artışı (%{artis:.1f}) belirlenen %{esik:g} trend alt eşiğinin altında; ürün trend diye önerilemez."
+                if esik > 0 and karar_artisi > 0
+                else f"Aramalar artmamış (%{artis:.1f}); ürün trend diye önerilemez."
+            )
+            sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, mesaj_metin, yeniden_hesaplanan=round(artis, 2)))
         sayi = _sayi(yazilan)
         if sayi is None:
             sorunlar.append(_sorun(urun, "trend_artis_yuzdesi", TREND, "Trend ürününde artış yüzdesi yazılmalı."))

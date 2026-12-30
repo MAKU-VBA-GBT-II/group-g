@@ -27,7 +27,7 @@ description: Doğrulanmış Ajan 1 katalogundaki ürünleri son 7 günlük arama
 6. **Ürün değiştirme:** Ajan 3 bir ürünü reddederse o ürünün `urun_url` bağlantısı `--haric_urunler` ile verilir; Ajan 2 yerine uygun başka bir ürün seçer.
 
 ## Parametreler (hepsi isteğe bağlı)
-`--oneri_sayisi 5` · `--min_artis 0` (önerilecek ürünün en az artışı, %) · `--haric_urunler <urun_url> [<urun_url> ...]` (Ajan 3'ün reddettiği ürünler)
+`--oneri_sayisi 5` · `--min_artis` (önerilecek ürünün en az artışı, %; verilmezse `config.json` / `config.example.json` içindeki `trend_min_artis_yuzdesi` = `10.0` okunur) · `--haric_urunler <urun_url> [<urun_url> ...]` (Ajan 3'ün reddettiği ürünler)
 
 ## Örnek giriş / çıktı
 **Giriş:** Dört ürün; artışlar Kadın Bot %51,9, Polar %37,7, Pijama %20,0, Terlik %3,3; hepsi 150–1500 TL bandında.
@@ -46,7 +46,7 @@ Ajan 3 birinci ürünü reddederse `--haric_urunler` ile yeniden üretilir; list
 - Trend artışı yalnızca Ajan 1'in verdiği sayıya dayanır; Ajan 1 trend alanlarını göndermemişse Ajan 2 öneri üretemez ve red döner.
 - Artış ürün tipine aittir, ürüne değil: aynı tipteki bütün ürünler aynı artışı taşır. Aynı tipten tek ürün seçilmesinin sebebi budur.
 - Fiyatı olmayan ürünler, fiyat bandına uygunluğu doğrulanamadığı için önerilmez.
-- `--min_artis` varsayılanı 0'dır; alt sınırı ekip belirler. Ajan 3'ün eşiği Ajan 2'ninkinden yüksek olmamalıdır, aksi hâlde Ajan 2'nin önerdiği ürün reddedilir.
+- `--min_artis` verilmezse ayar dosyasındaki (`config.json` / `config.example.json`) `trend_min_artis_yuzdesi` (**%10**) değeri okunur; Ajan 2 ve Ajan 3 aynı değeri kullanır. Eşik altındaki ürünler listeyi doldurmak için eklenmez; eşiği geçen ürün kalmazsa sonuçta açıkça belirtilir.
 
 ## Reddetme / durma durumları
 - `trend_verisi_alinamadi`: hiçbir üründe trend artışı yok.

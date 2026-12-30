@@ -10,10 +10,29 @@ Ajan 3 bir ürünü reddederse reklam kanalı değil, o ürün (urun_url) `haric
 import json
 import math
 from collections import Counter
+from pathlib import Path
 
 import ajan2_dogrula as dogrulama
 
+KOK = Path(__file__).resolve().parent.parent
 KAYNAK = "Yerli Üretici Katalogları + Google Trends (SerpApi üzerinden)"
+VARSAYILAN_MIN_ARTIS = 10.0
+
+
+def varsayilan_min_artis(ayar_yolu=None):
+    """Trend alt eşiğini (trend_min_artis_yuzdesi) tek ayar dosyasından okur (#136)."""
+    adaylar = [Path(ayar_yolu)] if ayar_yolu else [KOK / "config.json", KOK / "config.example.json"]
+    for yol in adaylar:
+        if not yol.exists():
+            continue
+        try:
+            veri = json.loads(yol.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+            continue
+        deger = veri.get("trend_min_artis_yuzdesi") if isinstance(veri, dict) else None
+        if dogrulama.sayi_mi(deger) and deger >= 0:
+            return float(deger)
+    return VARSAYILAN_MIN_ARTIS
 
 
 def tr_kucuk(metin):
@@ -54,8 +73,11 @@ def aday_ayikla(urunler, fiyat_min, fiyat_max, haric_urunler, min_artis=0.0):
         if not dogrulama.sayi_mi(artis):
             sayac["trend_yok"] += 1
             continue
-        if artis <= 0 or artis < min_artis:
+        if artis <= 0:
             sayac["trend_yukselmiyor"] += 1
+            continue
+        if artis < min_artis:
+            sayac["trend_esik_alti"] += 1
             continue
         fiyat = u.get("fiyat_tl")
         if not dogrulama.sayi_mi(fiyat):
@@ -83,31 +105,42 @@ def sec(adaylar, oneri_sayisi):
         secim = next((u for u in liste if u["uretici"] not in kullanilan), liste[0])
         kullanilan.add(secim["uretici"])
         secilen.append(secim)
-    if len(secilen) < oneri_sayisi:  # tip sayısı yetmezse kalan en iyi ürünlerle tamamla
+    if len(secilen) < oneri_sayisi:  # tip sayısı yetmezse yalnız eşiği geçen kalan ürünlerle tamamla (farklı üretici öncelikli)
         kalan = sorted((u for u in adaylar if u not in secilen), key=sira_anahtari)
-        secilen += kalan[: oneri_sayisi - len(secilen)]
+        farkli = [u for u in kalan if u["uretici"] not in kullanilan]
+        diger = [u for u in kalan if u["uretici"] in kullanilan]
+        for u in farkli + diger:
+            if len(secilen) >= oneri_sayisi:
+                break
+            kullanilan.add(u["uretici"])
+            secilen.append(u)
     return sorted(secilen, key=sira_anahtari)
 
 
-def _red_sorunu(sayac, toplam):
+def _red_sorunu(sayac, toplam, min_artis=0.0):
     kalan = toplam - sayac["reddedilmis"]
     if kalan > 0 and sayac["trend_yok"] == kalan:
         return {"kayit_id": "-", "alan": "trend_artis_yuzdesi", "hata_turu": "trend_verisi_alinamadi",
                 "mesaj": "trend verisi alınamadı: hiçbir üründe trend_artis_yuzdesi yok."}
     ozet = (f"trendi olmayan: {sayac['trend_yok']}, trendi yükselmeyen: {sayac['trend_yukselmiyor']}, "
+            f"eşik altı (<%{min_artis:g}): {sayac['trend_esik_alti']}, "
             f"fiyatı olmayan: {sayac['fiyat_yok']}, fiyat bandı dışı: {sayac['fiyat_bandi_disi']}, "
             f"reddedilmiş: {sayac['reddedilmis']}")
+    if min_artis > 0 and (sayac["trend_esik_alti"] > 0 or sayac["trend_yukselmiyor"] > 0):
+        return {"kayit_id": "-", "alan": "trend_artis_yuzdesi", "hata_turu": "uygun_urun_yok",
+                "mesaj": f"Belirlenen %{min_artis:g} trend artış eşiğini geçen uygun ürün bulunamadı ({ozet})."}
     return {"kayit_id": "-", "alan": "katalog_urunleri", "hata_turu": "uygun_urun_yok",
             "mesaj": f"Önerilecek uygun ürün kalmadı ({ozet})."}
 
 
-def uret(mesaj, simdi, oneri_sayisi=5, haric_urunler=(), min_artis=0.0):
+def uret(mesaj, simdi, oneri_sayisi=5, haric_urunler=(), min_artis=None):
     """Doğrulanmış Ajan 1 mesajından 'Ajan 2 -> Ajan 3' zarfını (docs/mesaj-bicimi.md §3) ya da red zarfını üretir."""
+    esik = varsayilan_min_artis() if min_artis is None else float(min_artis)
     urunler = dogrulama.urunleri_al(mesaj)
     fiyat_min, fiyat_max = mesaj.get("aktuel_fiyat_min_tl"), mesaj.get("aktuel_fiyat_max_tl")
-    adaylar, sayac = aday_ayikla(urunler, fiyat_min, fiyat_max, set(haric_urunler), min_artis)
+    adaylar, sayac = aday_ayikla(urunler, fiyat_min, fiyat_max, set(haric_urunler), esik)
     if not adaylar:
-        return dogrulama.red_zarfi([_red_sorunu(sayac, len(urunler))], simdi)
+        return dogrulama.red_zarfi([_red_sorunu(sayac, len(urunler), esik)], simdi)
 
     secilen = sec(adaylar, oneri_sayisi)
     oneriler = []
@@ -126,7 +159,8 @@ def uret(mesaj, simdi, oneri_sayisi=5, haric_urunler=(), min_artis=0.0):
         })
     zarf = {"durum": "onay", "gonderen_ajan": "ajan2", "hedef_ajan": "ajan3",
             "zaman_damgasi": dogrulama.zaman_yaz(simdi), "oneri_id": f"PROP-{simdi:%Y%m}-01",
-            "kaynak": KAYNAK, "uretim_zamani": dogrulama.zaman_yaz(simdi)}
+            "kaynak": KAYNAK, "uretim_zamani": dogrulama.zaman_yaz(simdi),
+            "trend_min_artis_yuzdesi": esik}
     trend_kaynagi = next((u.get("trend_kaynagi") for u in secilen if u.get("trend_kaynagi")), None) or mesaj.get("trend_kaynagi")
     trend_cekim = next((u.get("trend_cekim_tarihi") for u in secilen if u.get("trend_cekim_tarihi")), None) or mesaj.get("trend_cekim_tarihi")
     if trend_kaynagi:

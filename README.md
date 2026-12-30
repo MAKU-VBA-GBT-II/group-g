@@ -68,18 +68,18 @@ Ayrıntılı kurulum ve kullanım: [`docs/user-manual.md`](docs/user-manual.md).
 
 Yeni yerli üretici kataloğu ve SerpApi trend akışı **Claude Code (`npx -y @agentclientprotocol/claude-agent-acp`)** ile canlı olarak doğrulanmıştır; önceki akışta **Google Antigravity (`agy acp`)** ile iki araçlı karşılaştırma da yapılmıştır ([`docs/coklu-arac-testi.md`](docs/coklu-arac-testi.md)).
 
-- **Claude Code (`claude-agent-acp`) — güncel katalog + SerpApi trend akışı + 3/3 bağımsız denetim (`150–1500 TL`):** [`runs/run-20261229-201449-a65be1/`](runs/run-20261229-201449-a65be1/) (29 Aralık) · [`runs/run-20261228-171000-8ec93f/`](runs/run-20261228-171000-8ec93f/) (28 Aralık)
+- **Claude Code (`claude-agent-acp`) — güncel katalog + SerpApi trend akışı + %10 ortak alt eşiği + 3/3 bağımsız denetim (`150–1500 TL`):** [`runs/run-20261230-221756-431e46/`](runs/run-20261230-221756-431e46/) (31 Aralık, `%10` eşiği) · [`runs/run-20261229-201449-a65be1/`](runs/run-20261229-201449-a65be1/) (29 Aralık) · [`runs/run-20261228-171000-8ec93f/`](runs/run-20261228-171000-8ec93f/) (28 Aralık)
 - **Claude Code (`claude-agent-acp`) — önceki geri gönderme döngüleri (arşiv):** [`runs/run-20261222-211533-362c7e/`](runs/run-20261222-211533-362c7e/) · [`runs/run-20261213-122027-957d98/`](runs/run-20261213-122027-957d98/) · doğrudan onay: [`runs/run-20261213-121908-c7bdd9/`](runs/run-20261213-121908-c7bdd9/)
 - **Antigravity (`agy acp`) — geri gönderme döngüsü (arşiv):** [`runs/run-20261208-091234-7f19e1/`](runs/run-20261208-091234-7f19e1/) · doğrudan onay: [`runs/run-20261208-090956-8e4201/`](runs/run-20261208-090956-8e4201/)
 
 ```text
-Ajan 1 [150–1500 TL: yerli üretici katalogları (162 ürün) + Google Trends (SerpApi üzerinden, çekim: 2026-12-28)]
-  → Ajan 2 [3 katalog ürünü, trend artışına göre sıralı]
+Ajan 1 [150–1500 TL: yerli üretici katalogları + Google Trends (SerpApi üzerinden, çekim: 2026-12-28)]
+  → Ajan 2 [trend_min_artis_yuzdesi >= %10; yalnızca eşiği geçen Pijama (+%14,1) ürünleri]
   → Ajan 3 [ONAY: segment_uyumu / katalog_eslesmesi / trend_kaniti = gecti]
-durum: onay | red_turu: 0/2 | toplam_urun: 3
-  1. Cottonhill  Gül Kurusu Ayıcık Desenli Kadın Pijama Takımı    725,00 TL  +%14,1 (2026-12-27)
-  2. Yeni İnci   Viskon Gecelik                                 1.260,00 TL  +%3,7  (2026-12-27)
-  3. Emay        TEN MI Emay 2024 Ergonomik Bel Korse             355,00 TL  +%3,6  (2026-12-27)
+durum: onay | red_turu: 0/2 | toplam_urun: 3 | trend_min_artis_yuzdesi: 10.0
+  1. Cottonhill  Gül Kurusu Ayıcık Desenli Kadın Pijama Takımı     725,00 TL  +%14,1 (2026-12-27)
+  2. Anıl        Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı   1.354,90 TL  +%14,1 (2026-12-27)
+  3. Anıl        Kadın Uzun Kol V Yaka Pijama Takımı (11221)     1.372,90 TL  +%14,1 (2026-12-27)
 ```
 
 Özet: `runs/<oturum-id>/ozet.json` · Birleşik kayıt: `runs/<oturum-id>/session.jsonl`

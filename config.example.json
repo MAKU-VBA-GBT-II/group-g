@@ -70,5 +70,7 @@
   "oturum_log_dosyasi": "logs/session.jsonl",
   "runs_dizini": "runs",
   "max_red_turu": 2,
-  "yanit_zaman_asimi_sn": 300
+  "yanit_zaman_asimi_sn": 300,
+  "trend_min_artis_yuzdesi": 10.0,
+  "trend_min_artis_gerekcesi": "Günlük arama ilgisindeki küçük dalgalanmaları ve yuvarlama gürültüsünü elemek, yalnızca belirgin yükseliş gösteren ürün tiplerini önermek için %10 alt eşiği seçildi."
 }

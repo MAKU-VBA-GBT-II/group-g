@@ -1,0 +1,105 @@
+{
+  "oturum_id": "run-20261230-221756-431e46",
+  "durum": "onay",
+  "mesaj": "Zincir başarıyla tamamlandı: 3 ürün önerisi onaylandı.",
+  "arac": "claude",
+  "baslangic_zamani": "2026-12-30T22:17:56.055640+00:00",
+  "bitis_zamani": "2026-12-30T22:20:23.199252+00:00",
+  "toplam_adim": 3,
+  "red_turu": 0,
+  "max_red_turu": 2,
+  "haric_urunler": [],
+  "istek": {
+    "gorev_metni": "Yerli üretici kataloglarından güncel giyim/ayakkabı ürünlerini ve arama trendlerini topla, hedef fiyat bandına uygun ürün önerileri oluştur ve katalog, fiyat bandı ile trend kanıtına göre denetle.",
+    "kategori": "Moda",
+    "hedef_bolge": "TR-Marmara",
+    "aktuel_fiyat_min_tl": 150.0,
+    "aktuel_fiyat_max_tl": 1500.0,
+    "kampanya_sayisi": 3,
+    "limit": 4,
+    "trend_min_artis_yuzdesi": 10.0
+  },
+  "log_dosyasi": "runs/run-20261230-221756-431e46/session.jsonl",
+  "adimlar": [
+    {
+      "tur": 1,
+      "ajan": "ajan1",
+      "durum": "onay",
+      "dosya": "runs/run-20261230-221756-431e46/tur1-ajan1-cikti.json",
+      "acp_ozet": "Komutu çalıştırdım ve çıktı dosyası üretildi: `runs/run-20261230-221756-431e46/tur1-ajan1-cikti.json`. Zarfın durumu `onay`, yönü `ajan1 → ajan2`, kategorisi Moda ve 10 kayıt içeriyor.\n\n**Asıl sorun:** Trend verisi bu koşuda canlı çekilmedi. `SERPAPI_API_KEY` ortam değişkeni tanımlı olmadığı için betik 2026-12-28 tarihli son kayıtlı trend verisini kullandı (veri tarihi 2026-12-27). Bu yüzden trend yüzdeleri 3 gün eski. Bu durum her kaydın `trend_notu` alanına yazıldı.\n\n**Ürünler (hepsi 150–1500 TL bandında):**\n\n| Üretici | Ürün tipi | Fiyat (TL) | Arama artışı | Trend kanıtı |\n|---|---|---|---|---|\n| Cottonhill | Pijama | 1319,00 | +%14,1 | canlı trend |\n| Anıl | Pijama | 1354,90 | +%14,1 | canlı trend |\n| Yeni İnci | Gecelik | 1260,00 | +%3,7 | canlı trend |\n| Emay | Korse | 400,00 | +%3,6 | canlı trend |\n| Ceyo | Terlik | 1300,00 | −%3,6 | mevsimsel |\n| Bross | Çorap | 349,90 | −%6,8 | mevsimsel |\n| Cottonhill | Çorap | 195,00 | −%6,8 | mevsimsel |\n| Cottonhill | Külotlu çorap | 329,00 | −%5,2 | mevsimsel |\n| Anıl | Termal giyim | 749,90 | −%62,7 | mevsimsel |\n| Dagi | Termal giyim | 1299,95 | −%62,7 | mevsimsel |\n\n- **Trend kanıtı:** Arama artışı olan 4 ürün `canli_trend` olarak işaretlendi. Kalan 6 ürün yalnızca mevsime uygun diye listede; kayıtlarda \"trend kanıtı değildir\" yazıyor. \"Canlı trend\" etiketi burada artışın kaydedilmiş veride olduğunu gösteriyor, bugün çekildiğini değil.\n- **Ajan 2 için:** Ürün sıralaması için en güçlü adaylar artışı en yüksek olan iki pijama (Cottonhill ve Anıl, +%14,1).\n\nGüncel trend verisi için `SERPAPI_API_KEY` tanımlanıp komut yeniden çalıştırılmalı."
+    },
+    {
+      "tur": 2,
+      "ajan": "ajan2",
+      "durum": "onay",
+      "dosya": "runs/run-20261230-221756-431e46/tur2-ajan2-cikti.json",
+      "acp_ozet": "Ajan 2 başarıyla çalıştı (çıkış kodu 0) ve **onay** zarfı üretti. Red dosyası oluşmadı. 150–1500 TL bandına uyan ve en az %10 arama artışı olan 3 ürün önerildi:\n\n| Sıra | Üretici | Ürün | Fiyat | Trend artışı |\n|---|---|---|---|---|\n| 1 | Cottonhill | Gül Kurusu Ayıcık Desenli Ekose Kadın Pijama Takımı | 725,00 TL | +%14,1 |\n| 2 | Anıl | Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı (11307) | 1354,90 TL | +%14,1 |\n| 3 | Anıl | Kadın Uzun Kol V Yaka Pijama Takımı (11221) | 1372,90 TL | +%14,1 |\n\n- **Trend kanıtı:** Veriler SerpApi üzerinden Google Trends'ten 28 Aralık 2026'da çekilmiş. Artış, 27 Aralık itibarıyla son 7 günü gösteriyor.\n- **Çeşitlilik düşük:** Üç öneri de pijama ve ikisi aynı üreticiden. Artış yüzdesi ürünlere değil, \"Pijama\" ürün tipine ait olduğu için üçünde de aynı.\n\nÇıktı, Ajan 3 denetimi için hazır: `runs/run-20261230-221756-431e46/tur2-ajan2-cikti.json` (öneri no: `PROP-202612-01`)."
+    },
+    {
+      "tur": 3,
+      "ajan": "ajan3",
+      "durum": "onay",
+      "dosya": "runs/run-20261230-221756-431e46/tur3-ajan3-onay.json",
+      "acp_ozet": "**Karar: ONAY.** Ajan 2'nin önerdiği 3 ürünün üçü de denetimden geçti, reddedilen ürün yok.\n\n| # | Üretici | Ürün | Fiyat | Trend artışı |\n|---|---|---|---|---|\n| 1 | Cottonhill | Ayıcık desenli ekose pijama takımı | 725,00 TL | %14,1 |\n| 2 | Anıl | 11307 pamuklu kışlık pijama takımı | 1.354,90 TL | %14,1 |\n| 3 | Anıl | 11221 V yaka pijama takımı | 1.372,90 TL | %14,1 |\n\n- **Katalog eşleşmesi:** Geçti. Ürünler Ajan 1'in ham verisiyle eşleşiyor.\n- **Fiyat bandı:** Geçti. Tüm fiyatlar 150–1500 TL aralığında.\n- **Trend kanıtı:** Geçti. Artış, %10'luk alt eşiğin üzerinde. Kaynak SerpApi üzerinden Google Trends; trend tarihi 27.12.2026, veri çekim tarihi 28.12.2026.\n\n**Dikkat:** Üç ürün de pijama ve aynı trend verisine dayanıyor. Bu yüzden onay tek bir ürün tipini kapsıyor, çeşitlilik sınırlı.\n\nOnay raporu `runs/run-20261230-221756-431e46/tur3-ajan3-onay.json` dosyasına yazıldı. Red dosyası oluşmadı."
+    }
+  ],
+  "red_gecmisi": [],
+  "son_cikti": {
+    "durum": "onay",
+    "gonderen_ajan": "ajan3",
+    "hedef_ajan": "kullanici",
+    "zaman_damgasi": "2026-12-30T22:20:18Z",
+    "oneri_id": "PROP-202612-01",
+    "kaynak": "Yerli Üretici Katalogları + Google Trends (SerpApi üzerinden)",
+    "nihai_rapor": {
+      "toplam_urun": 3,
+      "onaylanan_urunler": [
+        {
+          "sira": 1,
+          "uretici": "Cottonhill",
+          "urun_adi": "Gül Kurusu Ayıcık Desenli Ekose Yumuşak Dokulu Gömlek Yaka Düğmeli Uzun Kollu Kadın Pijama Takımı",
+          "urun_tipi": "Pijama",
+          "fiyat_tl": 725.0,
+          "urun_url": "https://www.cottonhill.com.tr/milan-soft-desenli-gomlek-yaka-pijama-takimi-ch154-7422",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 14.1,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Cottonhill kataloğunda 725.00 TL, aktüel bandın (150–1500 TL) içinde."
+        },
+        {
+          "sira": 2,
+          "uretici": "Anıl",
+          "urun_adi": "Anıl Kadın Pamuklu Kışlık Uzun Kollu Pijama Takımı Yumuşak Dokulu Ev Giyimi 11307",
+          "urun_tipi": "Pijama",
+          "fiyat_tl": 1354.9,
+          "urun_url": "https://www.anil.com.tr/anil-11307-pamuklu-kislik-uzun-kol-kadin-pijama-takim",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 14.1,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Anıl kataloğunda 1354.90 TL, aktüel bandın (150–1500 TL) içinde."
+        },
+        {
+          "sira": 3,
+          "uretici": "Anıl",
+          "urun_adi": "Anıl 11221 Kadın Uzun Kol V Yaka Pijama Takımı",
+          "urun_tipi": "Pijama",
+          "fiyat_tl": 1372.9,
+          "urun_url": "https://www.anil.com.tr/anil-11221-kadin-uzun-kol-v-yaka-pijama-takimi",
+          "trend_kanit": "canli_trend",
+          "trend_artis_yuzdesi": 14.1,
+          "trend_tarihi": "2026-12-27",
+          "trend_gerekcesi": "Pijama aramaları son 7 günde %14 arttı (2026-12-27 itibarıyla). Anıl kataloğunda 1372.90 TL, aktüel bandın (150–1500 TL) içinde."
+        }
+      ],
+      "mevsimsel_urunler": [],
+      "denetimler": {
+        "segment_uyumu": "gecti",
+        "katalog_eslesmesi": "gecti",
+        "trend_kaniti": "gecti"
+      },
+      "trend_kaynagi": "Google Trends (SerpApi üzerinden)",
+      "trend_cekim_tarihi": "2026-12-28",
+      "trend_min_artis_yuzdesi": 10.0
+    }
+  }
+}

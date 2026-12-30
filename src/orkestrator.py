@@ -277,6 +277,7 @@ class ZincirOrkestrator:
         self.otomatik_onay = otomatik_onay
         cfg_max_red = int(self.config.get("max_red_turu", 2))
         self.max_red_turu = cfg_max_red if max_red_turu is None else max(0, int(max_red_turu))
+        self.trend_min_artis = self._trend_min_artis_oku()
         self.izin_callback = izin_callback
         self.olay_callback = olay_callback
         self.ek_env = dict(ek_env or {})
@@ -289,6 +290,21 @@ class ZincirOrkestrator:
             cfg_runs = Path(self.config.get("runs_dizini", "runs"))
             self.runs_dizini = cfg_runs if cfg_runs.is_absolute() else (self.calisma_dizini / cfg_runs)
         self.runs_dizini.mkdir(parents=True, exist_ok=True)
+
+    def _trend_min_artis_oku(self) -> float:
+        """Trend alt eşiğini (trend_min_artis_yuzdesi) aktif ayar dosyasından veya şablondan okur (#136)."""
+        deger = self.config.get("trend_min_artis_yuzdesi")
+        if deger is None:
+            ornek = self.calisma_dizini / "config.example.json"
+            if ornek.exists():
+                try:
+                    deger = json.loads(ornek.read_text(encoding="utf-8")).get("trend_min_artis_yuzdesi")
+                except (OSError, json.JSONDecodeError, UnicodeDecodeError):
+                    deger = None
+        try:
+            return float(deger) if deger is not None else 10.0
+        except (TypeError, ValueError):
+            return 10.0
 
     def _oturum_id_uret(self) -> str:
         zaman = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
@@ -403,6 +419,8 @@ class ZincirOrkestrator:
             red_yol,
             "--kampanya_sayisi",
             str(istek.kampanya_sayisi),
+            "--min_artis",
+            f"{getattr(self, 'trend_min_artis', 10.0):g}",
         ]
         if haric_urunler:
             komut_parcalari.append("--haric_urunler")
@@ -449,6 +467,8 @@ class ZincirOrkestrator:
             onay_yol,
             "--red-cikti",
             red_yol,
+            "--min-artis",
+            f"{getattr(self, 'trend_min_artis', 10.0):g}",
         ]
         if ajan1_yol:
             komut_parcalari.extend(["--ajan1", ajan1_yol])
@@ -1053,6 +1073,7 @@ class ZincirOrkestrator:
                     "aktuel_fiyat_max_tl": istek.aktuel_fiyat_max_tl,
                     "kampanya_sayisi": istek.kampanya_sayisi,
                     "limit": istek.limit,
+                    "trend_min_artis_yuzdesi": self.trend_min_artis,
                 },
                 "log_dosyasi": _goreceli_yol(log_dosyasi, self.calisma_dizini),
                 "adimlar": adimlar,
