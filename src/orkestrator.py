@@ -289,6 +289,7 @@ class ZincirOrkestrator:
         else:
             cfg_runs = Path(self.config.get("runs_dizini", "runs"))
             self.runs_dizini = cfg_runs if cfg_runs.is_absolute() else (self.calisma_dizini / cfg_runs)
+        self.runs_dizini.mkdir(parents=True, exist_ok=True)
 
     def _trend_min_artis_oku(self) -> float:
         """Trend alt eşiğini (trend_min_artis_yuzdesi) aktif ayar dosyasından veya şablondan okur (#136)."""
@@ -304,7 +305,6 @@ class ZincirOrkestrator:
             return float(deger) if deger is not None else 10.0
         except (TypeError, ValueError):
             return 10.0
-        self.runs_dizini.mkdir(parents=True, exist_ok=True)
 
     def _oturum_id_uret(self) -> str:
         zaman = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
